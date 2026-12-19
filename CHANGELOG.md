@@ -2,6 +2,11 @@
 
 Tokigami's own version numbers. Each release names the FilmCraft version it is built on.
 
+## Unreleased
+
+- The public repository is now the project itself: development happens here in the open, on
+  `next`, through pull requests. `DEVELOPMENT.md` explains how to take part.
+
 ## v0.1.0 (2026-12-19)
 
 The first public release, out to hear what trips people up. Built on FilmCraft 0.21.1.

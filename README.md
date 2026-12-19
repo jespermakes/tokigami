@@ -163,7 +163,8 @@ colour, sound, export. Tokigami adds the look, the Start page, Record, the agent
 small things for the way I cut. If you like the engine, go give them a star.
 
 The fork follows FilmCraft closely. The `AGENTS.md` rules in this repo are FilmCraft's and apply here
-too.
+too, with our own on top in `TOKIGAMI-AGENTS.md`. Want to help build it? `CONTRIBUTING.md` and
+`DEVELOPMENT.md` show the way in.
 
 ## Licence
 

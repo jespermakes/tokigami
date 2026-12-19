@@ -3,6 +3,8 @@
 
 Source: `standards/app-agents.md` in storytold/craft-contrib; do not edit this copy. Standards are https://github.com/storytold/craft-contrib/blob/main/standards/<name>.md.
 
+In Tokigami, only a rule in `TOKIGAMI-AGENTS.md` can override a rule in this file.
+
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119 and RFC 8174. When you depart from a SHOULD, say so and why in the PR.
 
 ## Authority

@@ -1,0 +1,33 @@
+<!-- The title starts with an id, then is a line in the release notes. Write it for a user:
+     "#31: Quick import: sync a folder into the film", not "update import.rs".
+     Ids: "#12:" is an issue in this repo, "REL-18:" is a feature id from the roadmap. Never mix
+     them up. Use the issue number when there is one. Commit subjects start with the same id. -->
+
+**Issue:** #<!-- number, or a link to the feature write-up -->
+
+## What and why
+
+<!-- Two or three sentences. What changes for the person cutting a film? -->
+
+## How I checked it
+
+<!-- By opening this PR you send it under MIT OR Apache-2.0, the project's own licences
+     (inbound = outbound). You keep your copyright. Only send work you have the right to give. -->
+
+<!-- Tick what ran. Leave unticked what did not, and say why. Never tick a check that did not run. -->
+- [ ] `cargo fmt --check`
+- [ ] `cargo clippy -p <crate> --all-targets -- -D warnings` for: <!-- crates -->
+- [ ] `cargo nextest run -p <crate> --no-fail-fast` for: <!-- crates -->, on: <!-- x86_64, aarch64, or both. CI runs both -->
+- [ ] leak guard (`scripts/leak-guard.sh`)
+- [ ] every commit subject starts with the id (`#12:` or `REL-18:`)
+- [ ] tried it in the app: <!-- what you did -->
+
+## Screenshots
+
+<!-- Required for anything a user sees. Before and after if it changed. Never real footage of
+     someone who did not agree to it. -->
+
+## Notes for the reviewer
+
+<!-- Anything inside an upstream file, anything that could slow playback (with numbers), anything
+     you are unsure of. Written by an agent? Say which one. -->
