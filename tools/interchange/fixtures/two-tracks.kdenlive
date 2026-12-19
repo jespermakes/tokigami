@@ -1,0 +1,132 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mlt LC_NUMERIC="C" producer="main_bin" version="7.41.0" root="/films/bench">
+ <profile description="HD 1080p 25 fps" frame_rate_num="25" frame_rate_den="1" width="1920" height="1080" progressive="1" sample_aspect_num="1" sample_aspect_den="1" display_aspect_num="16" display_aspect_den="9" colorspace="709"/>
+ <chain id="chain0" out="00:00:09.960">
+  <property name="length">250</property>
+  <property name="resource">media/plank.mov</property>
+  <property name="mlt_service">avformat-novalidate</property>
+  <property name="kdenlive:clipname">plank.mov</property>
+  <property name="kdenlive:id">2</property>
+  <property name="kdenlive:markers">[{"pos": 50, "comment": "knot", "type": 0}]</property>
+ </chain>
+ <chain id="chain1" out="00:00:09.960">
+  <property name="length">250</property>
+  <property name="resource">/films/bench/media/saw.mov</property>
+  <property name="mlt_service">avformat-novalidate</property>
+  <property name="kdenlive:id">3</property>
+ </chain>
+ <chain id="chain2" out="00:00:59.960">
+  <property name="length">1500</property>
+  <property name="resource">media/vo.wav</property>
+  <property name="mlt_service">avformat-novalidate</property>
+  <property name="video_index">-1</property>
+  <property name="kdenlive:id">4</property>
+ </chain>
+ <producer id="producer1" in="00:00:00.000" out="00:00:04.960">
+  <property name="mlt_service">timewarp</property>
+  <property name="warp_speed">2</property>
+  <property name="warp_resource">media/saw.mov</property>
+  <property name="resource">2:media/saw.mov</property>
+ </producer>
+ <producer id="producer2" out="99">
+  <property name="mlt_service">kdenlivetitle</property>
+  <property name="kdenlive:clipname">Opening title</property>
+ </producer>
+ <producer id="producer3" out="49">
+  <property name="mlt_service">color</property>
+  <property name="resource">0xff0000ff</property>
+  <property name="kdenlive:clipname">Red</property>
+ </producer>
+ <producer id="producer0" in="0" out="999">
+  <property name="kdenlive:playlistid">black_track</property>
+  <property name="mlt_service">color</property>
+  <property name="resource">black</property>
+ </producer>
+ <playlist id="playlist0">
+  <property name="kdenlive:audio_track">1</property>
+  <entry in="00:00:00.000" out="00:00:03.960" producer="chain0">
+   <filter id="f0">
+    <property name="kdenlive_id">volume</property>
+    <property name="level">-6</property>
+   </filter>
+  </entry>
+  <entry in="0" out="199" producer="chain2">
+   <filter id="f1">
+    <property name="kdenlive_id">volume</property>
+    <property name="level">00:00:00.000=-3;00:00:02.000=-12</property>
+   </filter>
+   <filter id="f2" out="00:00:00.480">
+    <property name="kdenlive_id">fadein</property>
+   </filter>
+  </entry>
+ </playlist>
+ <playlist id="playlist1">
+  <property name="kdenlive:audio_track">1</property>
+ </playlist>
+ <tractor id="tractor0" in="0" out="299">
+  <property name="kdenlive:audio_track">1</property>
+  <property name="kdenlive:track_name">Dialogue</property>
+  <track hide="video" producer="playlist0"/>
+  <track hide="video" producer="playlist1"/>
+ </tractor>
+ <playlist id="playlist2">
+  <entry in="00:00:00.000" out="00:00:03.960" producer="chain0">
+   <filter id="f3">
+    <property name="kdenlive_id">qtblend</property>
+    <property name="rect">0=0 0 1920 1080 1</property>
+   </filter>
+  </entry>
+  <blank length="150"/>
+  <entry in="25" out="74" producer="producer1"/>
+ </playlist>
+ <playlist id="playlist3">
+  <blank length="90"/>
+  <entry in="25" out="124" producer="chain1"/>
+  <entry in="0" out="49" producer="producer3"/>
+ </playlist>
+ <tractor id="tractor1" in="0" out="299">
+  <property name="kdenlive:track_name">Picture</property>
+  <track hide="audio" producer="playlist2"/>
+  <track hide="audio" producer="playlist3"/>
+  <transition id="mix0" in="90" out="99">
+   <property name="mlt_service">luma</property>
+   <property name="kdenlive_id">luma</property>
+   <property name="kdenlive:mixcut">5</property>
+  </transition>
+ </tractor>
+ <playlist id="playlist4">
+  <entry in="0" out="99" producer="producer2"/>
+ </playlist>
+ <playlist id="playlist5"/>
+ <tractor id="tractor2" in="0" out="99">
+  <track hide="audio" producer="playlist4"/>
+  <track hide="audio" producer="playlist5"/>
+ </tractor>
+ <tractor id="{0b7c6f2e-0000-4000-8000-000000000001}" in="0" out="299">
+  <property name="kdenlive:uuid">{0b7c6f2e-0000-4000-8000-000000000001}</property>
+  <property name="kdenlive:clipname">Bench cut</property>
+  <property name="kdenlive:producer_type">17</property>
+  <property name="kdenlive:sequenceproperties.groups">[{"children": [{"data": "1:0:-1", "leaf": "clip", "type": "Leaf"}, {"data": "0:0:-1", "leaf": "clip", "type": "Leaf"}], "type": "AVSplit"}]</property>
+  <property name="kdenlive:sequenceproperties.guides">[{"comment": "Act one | the plank", "pos": 0, "type": 1}, {"comment": "Act two", "pos": 150, "type": 2}]</property>
+  <track producer="producer0"/>
+  <track producer="tractor0"/>
+  <track producer="tractor1"/>
+  <track producer="tractor2"/>
+  <transition id="t0">
+   <property name="a_track">0</property>
+   <property name="b_track">1</property>
+   <property name="mlt_service">mix</property>
+   <property name="always_active">1</property>
+  </transition>
+  <transition id="t1" in="10" out="20">
+   <property name="a_track">2</property>
+   <property name="b_track">3</property>
+   <property name="mlt_service">luma</property>
+   <property name="kdenlive_id">dissolve</property>
+  </transition>
+ </tractor>
+ <playlist id="main_bin">
+  <property name="kdenlive:docproperties.activetimeline">{0b7c6f2e-0000-4000-8000-000000000001}</property>
+  <entry producer="chain0"/>
+ </playlist>
+</mlt>
