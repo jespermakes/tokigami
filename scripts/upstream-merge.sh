@@ -34,6 +34,7 @@ done
 
 cd "$(git rev-parse --show-toplevel)"
 
+# shellcheck disable=SC2016  # the backticks are literal text
 OUR_LINE='In Tokigami, only a rule in `TOKIGAMI-AGENTS.md` can override a rule in this file.'
 KEEP_OURS_FILES=(.coderabbit.yaml sonar-project.properties omastore.toml README.md CONTRIBUTING.md
   ROADMAP.md SECURITY.md CHANGELOG.md CLAUDE.md)
