@@ -1,0 +1,219 @@
+name: tokigami-ci
+
+# Every pull request into next or main, and every push to them: fmt, clippy -D warnings and the
+# tests of the crates a change reaches, on x86_64 and aarch64, plus the leak guard and the
+# workflows check. Required checks (stable names, do not rename without moving the branch rules):
+#   test (x86_64)   test (aarch64)   leak guard   workflows
+# The two `test` jobs sum up their arch's lint and test legs, and pass when a docs-only change
+# skipped the build.
+#
+# Build, lint and tests run through the suite's shared gate (storytold/craft-common-actions,
+# AGENTS.md rule 17), pinned to a commit: a change there must not turn our CI red overnight. Moving
+# the pin is a PR of its own. One gate call per arch, so a failed build on one arch does not skip
+# the other's legs.
+
+on:
+  pull_request:
+    branches: [main, next]
+  push:
+    branches: [main, next]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a PR branch cancels its older run; pushes to main and next run to the end.
+concurrency:
+  group: tokigami-ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      rust: ${{ steps.classify.outputs.rust }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: classify
+        name: Docs only?
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = pull_request ]; then
+            base="$(git merge-base "origin/$BASE_REF" HEAD)"
+          elif [ "$EVENT" = push ] && [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            base="$BEFORE"
+          else
+            echo "rust=true" >> "$GITHUB_OUTPUT"; echo "not a PR or a known push: build"; exit 0
+          fi
+          rust=false
+          while IFS= read -r -d '' f; do
+            case "$f" in
+              docs/*|site/*|*.md|LICENSE-*|NOTICE|.github/release.yml|.github/ISSUE_TEMPLATE/*|.github/workflows/tokigami-release.yml)
+                # A doc that Rust code embeds (include_str!, a build script) is source.
+                if git grep -qF -- "$(basename "$f")" -- '*.rs'; then
+                  echo "source (embedded): $f"; rust=true
+                fi ;;
+              *) echo "source: $f"; rust=true ;;
+            esac
+          done < <(git diff -z --name-only "$base" HEAD)
+          echo "rust=$rust" | tee -a "$GITHUB_OUTPUT"
+
+  leak-guard:
+    name: leak guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test the guard
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Fetch upstream FilmCraft (its commits are not ours to scan)
+        run: git fetch --no-tags --quiet https://github.com/storytold/filmcraft.git +main:refs/remotes/upstream/main
+      - name: Scan what the change adds
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -euo pipefail
+          extra=()
+          if [ "$EVENT" = pull_request ]; then
+            base="origin/$BASE_REF"
+            printf '%s\n' "$PR_TITLE" > "$RUNNER_TEMP/pr-title"
+            printf '%s\n' "$PR_BODY" > "$RUNNER_TEMP/pr-body"
+            extra=(--text "$RUNNER_TEMP/pr-title" --text "$RUNNER_TEMP/pr-body")
+            head=HEAD^2  # the PR head, not GitHub's test merge
+            git cat-file -e "$head" 2>/dev/null || head=HEAD
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            base="$BEFORE"; head=HEAD
+          else
+            base="HEAD~1"; head=HEAD
+          fi
+          scripts/leak-guard.sh --base "$base" --head "$head" --exclude refs/remotes/upstream/main "${extra[@]}"
+
+  workflows:
+    name: workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: Only tokigami-* workflows
+        # An upstream sync must not bring FilmCraft's own workflows (they need its secrets and
+        # runners). Strict on the whole folder: main has none of FilmCraft's today.
+        run: |
+          set -euo pipefail
+          bad=0
+          for f in .github/workflows/*; do
+            [ -e "$f" ] || continue
+            case "$(basename "$f")" in
+              tokigami-*.yml|tokigami-*.yaml) echo "ok: $f" ;;
+              *) echo "::error file=$f::not a tokigami-* workflow; delete it (upstream syncs keep ours only)"; bad=1 ;;
+            esac
+          done
+          exit $bad
+
+  rust-x86_64:
+    name: x86_64
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    permissions:
+      contents: read
+    uses: storytold/craft-common-actions/.github/workflows/gate.yml@54bbff3c23ce7cdc47b9c1673e822427f4a49853
+    with:
+      os: '["ubuntu-24.04"]'
+      # The same craft-fonts commit FilmCraft's CI built our base with.
+      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+      targets: ""
+      free-disk-space: true
+      dev-strip: true
+      timeout-minutes: 150
+      linux-env: FILMCRAFT_REQUIRE_GPU=1
+      packages: >-
+        pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcursor-dev
+        libxrandr-dev libxi-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers
+        libasound2-dev libpulse-dev libvulkan1
+      lint-command: cargo fmt --check && cargo clippy --workspace --all-targets --locked -- -D warnings
+      select-tests: true
+      # select-tests gives GATE_TESTS (all, some, none) and GATE_TEST_FILTER on pull requests.
+      command: |
+        set -euo pipefail
+        case "${GATE_TESTS:-all}" in
+          none) echo "no crate's tests are reached by this change" ;;
+          some) cargo nextest run --workspace --lib --bins --tests --no-fail-fast --locked -E "$GATE_TEST_FILTER" ;;
+          *) cargo nextest run --workspace --lib --bins --tests --no-fail-fast --locked ;;
+        esac
+
+  rust-aarch64:
+    name: aarch64
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    permissions:
+      contents: read
+    uses: storytold/craft-common-actions/.github/workflows/gate.yml@54bbff3c23ce7cdc47b9c1673e822427f4a49853
+    with:
+      os: '["ubuntu-24.04-arm"]'
+      # The same craft-fonts commit FilmCraft's CI built our base with.
+      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+      targets: ""
+      free-disk-space: true
+      dev-strip: true
+      timeout-minutes: 150
+      linux-env: FILMCRAFT_REQUIRE_GPU=1
+      packages: >-
+        pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcursor-dev
+        libxrandr-dev libxi-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers
+        libasound2-dev libpulse-dev libvulkan1
+      lint-command: cargo fmt --check && cargo clippy --workspace --all-targets --locked -- -D warnings
+      select-tests: true
+      # select-tests gives GATE_TESTS (all, some, none) and GATE_TEST_FILTER on pull requests.
+      command: |
+        set -euo pipefail
+        case "${GATE_TESTS:-all}" in
+          none) echo "no crate's tests are reached by this change" ;;
+          some) cargo nextest run --workspace --lib --bins --tests --no-fail-fast --locked -E "$GATE_TEST_FILTER" ;;
+          *) cargo nextest run --workspace --lib --bins --tests --no-fail-fast --locked ;;
+        esac
+
+  test-x86_64:
+    name: test (x86_64)
+    needs: [changes, rust-x86_64]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          RUST: ${{ needs.rust-x86_64.result }}
+        run: |
+          echo "changes: $CHANGES, build/lint/test: $RUST"
+          [ "$CHANGES" = success ] && { [ "$RUST" = success ] || [ "$RUST" = skipped ]; }
+
+  test-aarch64:
+    name: test (aarch64)
+    needs: [changes, rust-aarch64]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          RUST: ${{ needs.rust-aarch64.result }}
+        run: |
+          echo "changes: $CHANGES, build/lint/test: $RUST"
+          [ "$CHANGES" = success ] && { [ "$RUST" = success ] || [ "$RUST" = skipped ]; }

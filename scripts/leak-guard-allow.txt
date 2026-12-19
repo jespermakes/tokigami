@@ -1,0 +1,5 @@
+# Allowed leak-guard hits: one per line, "GLOB RULE  # why". GLOB matches the file path (fnmatch,
+# * also matches /); RULE is a rule name from scripts/leak_guard.py, or * for every rule.
+# Add a line only for a false hit, in the same PR, and say why.
+
+scripts/test_leak_guard.py *  # the guard's own test plants hits on purpose
