@@ -1,0 +1,8 @@
+asset:        workflow-record-reading.png
+title:        Manual: the Record page while a line is read
+author:       Jesper Makes (screenshot of Tokigami)
+source:       original work: screenshot of Tokigami captured with its ui.screenshot control command in a hidden lab (Xvfb, sound blocked), 17 Dec 2026
+license:      MIT OR Apache-2.0
+license-file:
+added:        2026-12-17 by Claude (agent) for Jesper Makes
+notes:        The script (a made-up 'shed door' film) was written for the picture, in a throwaway folder under /tmp; the mic was a fake input, so no voice of anyone's. UI icons are drawn in code; fonts are JetBrains Mono and Inter (OFL-1.1).

@@ -1,0 +1,7 @@
+asset:        timeline-still.png
+title:        Tokigami home page screenshot with a placeholder in the preview monitor, 1920x1080
+author:       Jesper Makes; screenshot taken by Claude (agent) in a hidden lab, placeholder drawn with Python PIL
+source:       timeline.png with the preview monitor's picture covered by a flat panel and the text "his still goes here, his OK needed" set in JetBrains Mono. original work: a screenshot of Tokigami with a test film named bench. All footage and sound are synthetic, made with ffmpeg only: wood grain (lavfi color + noise stretched on one axis, warped with geq, overlay-blended with geq sine growth bands, coloured oak or walnut with lutrgb), a bench top (that grain put in perspective on a geq warm wall with a soft window glow), a dusk sky (geq gradient over two geq hill lines), all panned with crop and multiplied by a geq vignette; vo-take-03.wav is anoisesrc pink noise band-passed 300-3000 Hz and shaped into phrase-like bursts; music-bed.wav is aevalsrc sine chords. No third-party footage, sound or artwork; no real film, person or path.
+license:      MIT OR Apache-2.0
+added:        2026-12-17 by Claude (agent) for Jesper Makes
+notes:        Placeholder until Jesper approves a frame from one of his videos. Reduced with pngquant.

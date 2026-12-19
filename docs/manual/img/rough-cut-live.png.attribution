@@ -1,0 +1,8 @@
+asset:        rough-cut-live.png
+title:        Rough cut: a run landing live on the timeline, with the progress strip
+author:       Jesper Makes (screenshot of Tokigami)
+source:       original work: screenshot of a Tokigami build of the live-landing branch (claude/agent-visible-909dc4 at cedd896ca), captured with its ui.screenshot control command in a hidden lab (Xvfb, sound blocked, an empty data folder), 18 Dec 2026; a throwaway film of 14 forest-walk clips, with tools/bench/fake_roughcut.py writing status.jsonl and land files on a timer in place of a real rough cut; cropped to the timeline
+license:      MIT OR Apache-2.0
+license-file:
+added:        2026-12-18 by Claude (agent) for Jesper Makes
+notes:        The film in the picture is ours: 14 stills of a forest walk (a woman and her old golden retriever, a stag, a fox, a heron, a fisherman in a rowboat; nobody real) made on our own machine with Z-Image Turbo (Apache-2.0, weights run locally, prompts and seeds in docs/hyprcut/site-2026-12-18-pictures/forest-walk-prompts.json), each turned into a 10 s clip with an FFmpeg zoompan push-in. No agent ran: the run is a script. UI icons are drawn in code; fonts are JetBrains Mono and Inter (OFL-1.1).

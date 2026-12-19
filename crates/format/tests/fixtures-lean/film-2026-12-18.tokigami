@@ -1,0 +1,323 @@
+{
+  "format": "tokigami.film",
+  "version": 1,
+  "schema_version": 22,
+  "generator": "FilmCraft 0.21.1",
+  "seconds": [
+    "default_audio_transition_duration",
+    "default_still_duration",
+    "duration",
+    "source_in",
+    "start",
+    "start_timecode"
+  ],
+  "standard_effects": {
+    "audio": {
+      "clips": ["audio_tracks/*/items/*"],
+      "effects": [
+        {
+          "effect": "volume",
+          "enabled": true,
+          "params": {"bypass": {"value": {"Bool": false}}, "level": {"value": {"Float": 0.0}}}
+        },
+        {
+          "effect": "channel_volume",
+          "enabled": true,
+          "params": {
+            "bypass": {"value": {"Bool": false}},
+            "left": {"value": {"Float": 0.0}},
+            "right": {"value": {"Float": 0.0}}
+          }
+        },
+        {"effect": "panner", "enabled": true, "params": {"balance": {"value": {"Float": 0.0}}}}
+      ]
+    },
+    "video": {
+      "clips": ["video_tracks/*/items/*"],
+      "effects": [
+        {
+          "effect": "motion",
+          "enabled": true,
+          "params": {
+            "anchor": {"value": {"Vec2": {"x": null, "y": null}}},
+            "anti_flicker": {"value": {"Float": 0.0}},
+            "position": {"value": {"Vec2": {"x": null, "y": null}}},
+            "rotation": {"value": {"Float": 0.0}},
+            "scale": {"value": {"Float": 100.0}},
+            "scale_width": {"value": {"Float": 100.0}},
+            "uniform_scale": {"value": {"Bool": true}}
+          }
+        },
+        {
+          "effect": "opacity",
+          "enabled": true,
+          "params": {"blend": {"value": {"Choice": 0}}, "opacity": {"value": {"Float": 100.0}}}
+        },
+        {"effect": "time_remap", "enabled": true, "params": {"speed": {"value": {"Float": 100.0}}}}
+      ]
+    }
+  },
+  "project": {
+    "items": {
+      "21": {
+        "id": 21,
+        "kind": {
+          "Sequence": {
+            "audio_tracks": [
+              {
+                "channels": "Stereo",
+                "enabled": true,
+                "id": 18,
+                "items": [
+                  {
+                    "duration": 4.963291666667,
+                    "effects": [
+                      {
+                        "effect": "volume",
+                        "enabled": true,
+                        "params": {
+                          "bypass": {"value": {"Bool": false}},
+                          "level": {"value": {"Float": -8.0}}
+                        }
+                      }
+                    ],
+                    "enabled": true,
+                    "id": 30,
+                    "item": 5,
+                    "label": "Iris",
+                    "name": "Ocean_Sunset.mp4",
+                    "source_in": 0.959291666667,
+                    "speed": 1.0,
+                    "start": 0.0
+                  }
+                ],
+                "kind": "Audio",
+                "locked": false,
+                "muted": false,
+                "name": "Audio 1",
+                "pan": 0.0,
+                "solo": false,
+                "sync_lock": true,
+                "transitions": [],
+                "volume_db": 0.0
+              }
+            ],
+            "markers": [
+              {
+                "color": "Green",
+                "comment": "",
+                "duration": 0.0,
+                "id": 800000,
+                "kind": "Comment",
+                "name": "Open",
+                "start": 0.0
+              }
+            ],
+            "settings": {
+              "audio_master": "Stereo",
+              "drop_frame": false,
+              "frame_rate": {"den": 1001, "num": 24000},
+              "height": 1080,
+              "max_bit_depth": false,
+              "max_render_quality": false,
+              "par": [1, 1],
+              "preset": "HD 1080p 23.976",
+              "preview_codec": "ProRes 422",
+              "sample_rate": 48000,
+              "width": 1920,
+              "working_space": "Rec. 709"
+            },
+            "start_timecode": 0.0,
+            "video_tracks": [
+              {
+                "channels": "Stereo",
+                "enabled": true,
+                "id": 15,
+                "items": [
+                  {
+                    "duration": 4.963291666667,
+                    "effects": [
+                      {
+                        "effect": "motion",
+                        "enabled": true,
+                        "params": {
+                          "anchor": {"value": {"Vec2": {"x": 960.0, "y": 540.0}}},
+                          "anti_flicker": {"value": {"Float": 0.0}},
+                          "position": {"value": {"Vec2": {"x": 960.0, "y": 540.0}}},
+                          "rotation": {"value": {"Float": 0.0}},
+                          "scale": {"value": {"Float": 100.0}},
+                          "scale_width": {"value": {"Float": 100.0}},
+                          "uniform_scale": {"value": {"Bool": true}}
+                        }
+                      }
+                    ],
+                    "enabled": true,
+                    "id": 29,
+                    "item": 5,
+                    "label": "Iris",
+                    "name": "Ocean_Sunset.mp4",
+                    "source_in": 0.959291666667,
+                    "speed": 1.0,
+                    "start": 0.0
+                  },
+                  {
+                    "duration": 2.0,
+                    "effects": [
+                      {
+                        "effect": "motion",
+                        "enabled": true,
+                        "params": {
+                          "anchor": {"value": {"Vec2": {"x": null, "y": null}}},
+                          "anti_flicker": {"value": {"Float": 0.0}},
+                          "position": {"value": {"Vec2": {"x": null, "y": null}}},
+                          "rotation": {"value": {"Float": 12.0}},
+                          "scale": {"value": {"Float": 100.0}},
+                          "scale_width": {"value": {"Float": 100.0}},
+                          "uniform_scale": {"value": {"Bool": true}}
+                        }
+                      }
+                    ],
+                    "enabled": true,
+                    "id": 800002,
+                    "item": 5,
+                    "label": "Iris",
+                    "markers": [
+                      {
+                        "color": "Green",
+                        "comment": "",
+                        "duration": 0.0,
+                        "id": 800001,
+                        "kind": "Comment",
+                        "name": "Open",
+                        "start": 0.000145833333
+                      }
+                    ],
+                    "name": "Ocean_Sunset.mp4",
+                    "source_in": 0.1001,
+                    "speed": 1.0,
+                    "start": 4.0
+                  },
+                  {
+                    "duration": 2.0,
+                    "effects": [],
+                    "enabled": true,
+                    "id": 800004,
+                    "item": 5,
+                    "label": "Iris",
+                    "markers": [
+                      {
+                        "color": "Green",
+                        "comment": "",
+                        "duration": 0.0,
+                        "id": 800003,
+                        "kind": "Comment",
+                        "name": "Open",
+                        "start": 0.000145833333
+                      }
+                    ],
+                    "name": "Ocean_Sunset.mp4",
+                    "source_in": 0.1001,
+                    "speed": 1.0,
+                    "start": 8.0
+                  },
+                  {
+                    "duration": 2.0,
+                    "effects": [],
+                    "effects_as_written": true,
+                    "enabled": true,
+                    "id": 800006,
+                    "item": 5,
+                    "label": "Iris",
+                    "markers": [
+                      {
+                        "color": "Green",
+                        "comment": "",
+                        "duration": 0.0,
+                        "id": 800005,
+                        "kind": "Comment",
+                        "name": "Open",
+                        "start": 0.000145833333
+                      }
+                    ],
+                    "name": "Ocean_Sunset.mp4",
+                    "source_in": 0.1001,
+                    "speed": 1.0,
+                    "start": 12.0
+                  }
+                ],
+                "kind": "Video",
+                "locked": false,
+                "muted": false,
+                "name": "Video 1",
+                "pan": 0.0,
+                "solo": false,
+                "sync_lock": true,
+                "transitions": [],
+                "volume_db": 0.0
+              }
+            ]
+          }
+        },
+        "label": "Forest",
+        "name": "Assembly"
+      },
+      "5": {
+        "id": 5,
+        "kind": {
+          "Media": {
+            "info": {
+              "audio_streams": [
+                {
+                  "bits_per_sample": 32,
+                  "channels": 2,
+                  "codec": "PCM (synthetic)",
+                  "sample_rate": 48000
+                }
+              ],
+              "container": "Synthetic MPEG-4",
+              "duration": 18.0,
+              "kind": "Movie",
+              "name": "Ocean_Sunset.mp4",
+              "video": {
+                "codec": "H.264 (synthetic)",
+                "color": {
+                  "matrix": "Bt709",
+                  "primaries": "Bt709",
+                  "range": "Full",
+                  "transfer": "Srgb"
+                },
+                "frame_rate": {"den": 1001, "num": 24000},
+                "has_alpha": false,
+                "height": 1080,
+                "par": [1, 1],
+                "pixel_format": "RGBA 8-bit",
+                "width": 1920
+              }
+            },
+            "interpret": {"ignore_alpha": false, "invert_alpha": false},
+            "markers": [],
+            "media": {"Generator": {"Demo": "OceanSunset"}},
+            "offline": false
+          }
+        },
+        "label": "Iris",
+        "name": "Ocean_Sunset.mp4"
+      }
+    },
+    "name": "Legacy Edit",
+    "next_id": 800007,
+    "root": {
+      "children": [{"Bin": {"children": [{"Item": 5}], "id": 1, "name": "Footage"}}, {"Item": 21}],
+      "id": 0,
+      "name": "Legacy Edit"
+    },
+    "settings": {
+      "audio_display_samples": true,
+      "default_audio_transition_duration": 1.0,
+      "default_still_duration": 5.0,
+      "default_transition_duration_frames": 24,
+      "renderer": "FilmCraft GPU Acceleration (wgpu)",
+      "video_display": "Timecode"
+    }
+  }
+}

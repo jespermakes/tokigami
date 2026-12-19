@@ -1,0 +1,8 @@
+asset:        workflow-vocut-landed.png
+title:        Manual: a VO cut on the timeline
+author:       Jesper Makes (screenshot of Tokigami)
+source:       original work: screenshot of Tokigami captured with its ui.screenshot control command in a hidden lab (Xvfb, sound blocked), 17 Dec 2026
+license:      MIT OR Apache-2.0
+license-file:
+added:        2026-12-17 by Claude (agent) for Jesper Makes
+notes:        The film is vocut's own synthetic example (generated sound, no recording of anyone), imported with File > Import. UI icons are drawn in code; fonts are JetBrains Mono and Inter (OFL-1.1).

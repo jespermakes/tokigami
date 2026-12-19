@@ -1,0 +1,8 @@
+asset:        fix-sound-card.png
+title:        Manual: the Fix the sound card asking its five choices
+author:       Jesper Makes (screenshot of Tokigami)
+source:       original work: cropped from a screenshot of Tokigami captured with its ui.screenshot control command in a hidden lab (Xvfb, sound blocked), 17 Dec 2026 (docs/hyprcut/fix-cards-2026-12-17/)
+license:      MIT OR Apache-2.0
+license-file:
+added:        2026-12-18 by Claude (agent) for Jesper Makes
+notes:        Cropped to the card only: none of the film's picture, clip names or tracks behind it. UI icons are drawn in code; fonts are JetBrains Mono and Inter (OFL-1.1).

@@ -1,0 +1,17 @@
+---
+// A reading page's title: where it is in red and spaced out, the way 時を折る fold time sits under
+// the seal on the load screen, then the page's own name.
+const PAGE_TITLE_ID = '_top';
+const path = Astro.url.pathname.replace(/\/+$/, '');
+const sections: [string, string[]][] = [
+  ['manual', ['/manual']],
+  ['cut with your agent', ['/agents', '/vo-cut', '/rough-cut']],
+  ['learn', ['/tips', '/videos']],
+  ['start here', ['/install', '/faq']],
+  ['the project', ['/about', '/philosophy', '/roadmap', '/contribute']],
+];
+const where = sections.find(([, ps]) => ps.some((p) => path === p || path.startsWith(p + '/')))?.[0] ?? 'tokigami';
+---
+
+<p class="tg-eyebrow" aria-hidden="true">{where}</p>
+<h1 id={PAGE_TITLE_ID}>{Astro.locals.starlightRoute.entry.data.title}</h1>

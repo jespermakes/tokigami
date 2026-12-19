@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Tokigami
+GenericName=Video Editor
+Comment=A video editor for Omarchy, made by Jesper Makes
+Exec=tokigami %F
+Icon=com.jespermakes.tokigami
+Terminal=false
+StartupWMClass=com.jespermakes.tokigami
+MimeType=application/x-tokigami;application/x-filmcraft;video/mp4;video/quicktime;video/x-matroska;video/webm;
+Categories=AudioVideo;Video;AudioVideoEditing;
+Keywords=video;editor;cut;tokigami;

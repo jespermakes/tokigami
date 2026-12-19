@@ -1,0 +1,362 @@
+---
+// The home page (17 Dec 2026): the load screen at the top (Hero.astro), then the same
+// message as before, said plainly in three short parts, each with its own picture or card.
+// Tokigami is an agentic video editor that works fine without the agent, and it is free for
+// everyone on Omarchy. No feature grid, no superlatives, claims only what exists. Pictures are
+// modest: never wider than the load card. Why: docs/hyprcut/site-design-2026-12-17.md.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import agentPanel from '../../../docs/manual/img/workflow-agent-panel.png';
+import recordReading from '../../../docs/manual/img/workflow-record-reading.png';
+
+const links = [
+  ['/manual/start', 'the start page', 'where a film begins'],
+  ['/manual/record', 'record', 'the voice-over, right where you cut'],
+  ['/manual', 'the manual', 'every panel, every key'],
+  ['/agents', 'cut with your agent', 'the folders it reads and writes'],
+  ['/vo-cut', 'VO cut', 'the prompt, ready to paste'],
+  ['/rough-cut', 'rough cut', 'the prompt, ready to paste'],
+  ['/tips', 'tips and tricks', 'small things, big time savers'],
+  ['/videos', 'videos', 'walkthroughs, when there are some'],
+  ['/faq', 'faq', 'the short answers'],
+  ['/roadmap', 'roadmap', 'what is done, what is next'],
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'an agentic video editor for Omarchy',
+    description:
+      'Tokigami is a video editor for Omarchy that a coding agent can drive, and that works fine without one. Free, for everyone on Omarchy.',
+    template: 'splash',
+    prev: false,
+    next: false,
+    hero: { title: 'tokigami', tagline: 'an agentic video editor that works fine without the agent.' },
+  }}
+  hasSidebar={false}
+>
+  <div class="tk-home not-content">
+    <figure class="tk-editor">
+      <img
+        src="/img/timeline.png"
+        width="1920"
+        height="1080"
+        loading="lazy"
+        alt="Tokigami's Edit page with a test film open: the bin, the two viewers, and the timeline with video clips over a voice track."
+      />
+      <figcaption>the Edit page, with a test film open.</figcaption>
+    </figure>
+
+    <section class="tk-part" aria-labelledby="tk-s1">
+      <div class="tk-pic tk-pic-narrow">
+        <img
+          src={agentPanel.src}
+          width={agentPanel.width}
+          height={agentPanel.height}
+          loading="lazy"
+          alt="The agent panel: a request line, and ready requests such as close the gaps, dissolve every cut and level the voice-over."
+        />
+      </div>
+      <div class="tk-text">
+        <p class="tk-num">01</p>
+        <h2 id="tk-s1">with an agent</h2>
+        <p>
+          Every action in Tokigami is a named command, which is how the keys work and also how an agent
+          works. Press <kbd>Ctrl</kbd>+<kbd>J</kbd> and ask for something in the open film, like closing
+          the gaps or ducking the music under the voice-over, and it happens while you watch, one undo
+          for each step.
+        </p>
+        <p>
+          The bigger jobs, the VO cut and the rough cut, run with your own agent in the film's folder, so
+          that is Claude Code or Codex or whichever one is already on the machine, with its own account,
+          and the film stays where it is.
+        </p>
+        <p class="tk-more-row">
+          <a class="tk-more" href="/agents">cut with your agent</a>
+          <a class="tk-more" href="/vo-cut">VO cut</a>
+          <a class="tk-more" href="/rough-cut">rough cut</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="tk-part" aria-labelledby="tk-s2">
+      <div class="tk-pic">
+        <img
+          src={recordReading.src}
+          width={recordReading.width}
+          height={recordReading.height}
+          loading="lazy"
+          alt="The Record page while a line is read: the line big in the middle, the next one under it, the mic level and the keys along the bottom."
+        />
+      </div>
+      <div class="tk-text">
+        <p class="tk-num">02</p>
+        <h2 id="tk-s2">without one</h2>
+        <p>
+          Take the agent away and it is still the whole editor, it opens at once and plays every frame
+          with no stall at the cut. Cutting, grading and exporting all work from the keyboard, and the
+          voice-over is recorded right where you cut, read off the script a line at a time.
+        </p>
+        <p class="tk-keys" aria-label="A few of the default keys">
+          <span><kbd>Space</kbd> play</span>
+          <span><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> shuttle</span>
+          <span><kbd>I</kbd> <kbd>O</kbd> mark</span>
+          <span><kbd>Ctrl</kbd>+<kbd>K</kbd> cut</span>
+          <span><kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</span>
+        </p>
+        <p class="tk-more-row">
+          <a class="tk-more" href="/manual">the manual</a>
+          <a class="tk-more" href="/manual/record">record</a>
+          <a class="tk-more" href="/tips">tips and tricks</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="tk-part" aria-labelledby="tk-s3">
+      <div class="tk-pic tk-facts" aria-hidden="true">
+        <p><span>account</span><span>none</span></p>
+        <p><span>subscription</span><span>none</span></p>
+        <p><span>watermark</span><span>none</span></p>
+        <p><span>your films</span><span>on your drives</span></p>
+        <p><span>licence</span><span>MIT or Apache</span></p>
+        <p><span>the monthly bill</span><span class="tk-zero">0</span></p>
+      </div>
+      <div class="tk-text">
+        <p class="tk-num">03</p>
+        <h2 id="tk-s3">free, on Omarchy</h2>
+        <p>
+          There is no account and no subscription, no watermark and nothing to unlock. It follows the
+          Omarchy theme live, so a new theme changes the editor too, and the films stay on their own
+          drives. The code goes public with the first release, MIT or Apache, and that release is
+          coming soon.
+        </p>
+        <p class="tk-more-row">
+          <a class="tk-more" href="/install">install</a>
+          <a class="tk-more" href="/faq">is it free?</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="tk-maker" aria-labelledby="tk-s4">
+      <img class="tk-seal" src="/seal.svg" width="40" height="40" alt="" />
+      <div>
+        <h2 id="tk-s4">who made it</h2>
+        <p>
+          Jesper Makes cuts his own films in it, and it's the only editor he uses, which is a pretty good
+          reason for it never to lose anybody's work.
+          <a class="tk-more" href="/about">about</a>
+          <a class="tk-more" href="/philosophy">philosophy</a>
+        </p>
+      </div>
+    </section>
+
+    <nav class="tk-read" aria-labelledby="tk-more">
+      <h2 id="tk-more">read on</h2>
+      <ul>
+        {
+          links.map(([href, label, what]) => (
+            <li>
+              <a href={href}>
+                <span class="tk-read-l">{label}</span>
+                <span class="tk-read-d">{what}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</StarlightPage>
+
+<style>
+  .tk-home {
+    --tk-col: 47.5rem;
+    max-width: calc(var(--tk-col) + 2 * var(--tk-pad));
+    margin: 0 auto;
+    padding: 0 var(--tk-pad) 1rem;
+  }
+
+  /* The editor, modest: no wider than the load card above it. */
+  .tk-editor {
+    margin: clamp(3rem, 9vh, 5rem) 0 0;
+  }
+  .tk-editor img,
+  .tk-pic img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--tg-raise);
+  }
+  .tk-editor figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.75rem;
+    color: var(--tg-dim);
+  }
+
+  /* A part: its picture, then its words, on a thin line like the load card's foot. */
+  .tk-part {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 2.25rem;
+    align-items: start;
+    margin-top: clamp(3.5rem, 10vh, 6rem);
+  }
+  .tk-pic-narrow {
+    max-width: 18rem;
+    justify-self: center;
+    width: 100%;
+  }
+  .tk-text p {
+    margin: 0 0 1rem;
+    font-family: var(--tg-sans);
+    font-size: 0.975rem;
+    line-height: 1.7;
+    color: var(--tg-soft);
+  }
+  .tk-text .tk-num {
+    margin: 0 0 0.4rem;
+    font-family: var(--sl-font);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--tg-accent);
+  }
+  .tk-home h2 {
+    margin: 0 0 0.9rem;
+    font-size: clamp(1.3rem, 1rem + 1vw, 1.7rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--tg-text);
+  }
+  .tk-text .tk-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-family: var(--sl-font);
+    font-size: 0.8125rem;
+  }
+  .tk-keys span {
+    white-space: nowrap;
+  }
+  .tk-text .tk-more-row {
+    font-family: var(--sl-font);
+  }
+  .tk-more {
+    display: inline-block;
+    margin-right: 1.1rem;
+    font-family: var(--sl-font);
+    font-size: 0.8125rem;
+    color: var(--tg-accent-soft);
+    text-underline-offset: 0.25em;
+  }
+  .tk-more::after {
+    content: ' \2192';
+  }
+  .tk-more:hover {
+    color: var(--tg-text);
+  }
+
+  /* The facts, set like the counts on the load card. */
+  .tk-facts {
+    padding: 1.4rem 1.5rem 1.2rem;
+    background: var(--tg-desk);
+    border: 1px solid var(--tg-raise);
+    font-size: 0.8125rem;
+  }
+  .tk-facts p {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--tg-well);
+    color: var(--tg-dim);
+  }
+  .tk-facts p span:last-child {
+    color: var(--tg-text);
+  }
+  .tk-facts .tk-zero {
+    color: var(--tg-accent) !important;
+  }
+
+  .tk-maker {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+    margin-top: clamp(3.5rem, 10vh, 6rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--tg-raise);
+  }
+  .tk-maker h2 {
+    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+  }
+  .tk-maker p {
+    margin: 0;
+    font-family: var(--tg-sans);
+    line-height: 1.7;
+    color: var(--tg-soft);
+  }
+  .tk-maker .tk-more:first-of-type {
+    margin-left: 0.5rem;
+  }
+  .tk-seal {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    image-rendering: pixelated;
+  }
+
+  .tk-read {
+    margin-top: 3rem;
+  }
+  .tk-read h2 {
+    font-size: 1.15rem;
+  }
+  .tk-read ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    gap: 0 1.5rem;
+  }
+  .tk-read a {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.6rem;
+    text-decoration: none;
+    border-left: 2px solid transparent;
+  }
+  .tk-read a:hover,
+  .tk-read a:focus-visible {
+    background: var(--tg-desk);
+    border-left-color: var(--tg-accent);
+  }
+  .tk-read-l {
+    color: var(--tg-text);
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+  .tk-read-d {
+    color: var(--tg-dim);
+    font-size: 0.8125rem;
+    text-align: right;
+  }
+
+  @media (max-width: 50rem) {
+    .tk-part {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+    .tk-pic-narrow {
+      justify-self: start;
+    }
+    .tk-read a {
+      flex-direction: column;
+      gap: 0;
+    }
+    .tk-read-d {
+      text-align: left;
+    }
+  }
+</style>

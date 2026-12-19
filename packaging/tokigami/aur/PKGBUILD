@@ -1,0 +1,44 @@
+# Maintainer: Jesper Makes <hello@jespermakes.com>
+#
+# DRAFT, not submitted to the AUR. Packages the release archive (tokigami-bin); a from-source
+# `tokigami` package can follow once the build is known to work on a clean Arch chroot.
+# Before submitting: set pkgver, fill sha256sums from the release's SHA256SUMS, run
+# `makepkg --printsrcinfo > .SRCINFO`, `namcap PKGBUILD *.pkg.tar.zst`, and build in a clean
+# chroot (`extra-x86_64-build`).
+
+pkgname=tokigami-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='A video editor for Omarchy, made by Jesper Makes (a fork of FilmCraft)'
+arch=('x86_64')
+url='https://github.com/jespermakes/tokigami'
+license=('MIT OR Apache-2.0')
+# Linked: alsa-lib, libxcb, gcc-libs, glibc (readelf -d). Loaded at run time by the window and GPU
+# code: wayland, libxkbcommon, vulkan-icd-loader (and a Vulkan driver, which Omarchy has).
+depends=('alsa-lib' 'libxcb' 'gcc-libs' 'glibc' 'wayland' 'libxkbcommon' 'vulkan-icd-loader' 'hicolor-icon-theme')
+optdepends=(
+  'claude-code: the agent panel and the rough cut'
+  'pipewire-alsa: sound through PipeWire (Omarchy has it)'
+)
+provides=('tokigami')
+conflicts=('tokigami')
+options=('!strip' '!debug')
+source=("$url/releases/download/v$pkgver/tokigami-$pkgver-linux-x86_64.tar.gz")
+sha256sums=('SKIP')  # fill from SHA256SUMS before submitting; never ship SKIP
+
+package() {
+  cd "tokigami-$pkgver-linux-x86_64"
+  # The editor finds filmcraft-cli beside itself, so both live in one folder.
+  install -Dm755 bin/filmcraft "$pkgdir/usr/lib/tokigami/filmcraft"
+  install -Dm755 bin/filmcraft-cli "$pkgdir/usr/lib/tokigami/filmcraft-cli"
+  install -dm755 "$pkgdir/usr/bin"
+  ln -s /usr/lib/tokigami/filmcraft "$pkgdir/usr/bin/tokigami"
+  ln -s /usr/lib/tokigami/filmcraft-cli "$pkgdir/usr/bin/tokigami-cli"
+
+  install -Dm644 share/applications/com.jespermakes.tokigami.desktop \
+    "$pkgdir/usr/share/applications/com.jespermakes.tokigami.desktop"
+  cp -r share/icons "$pkgdir/usr/share/"
+
+  install -Dm644 LICENSE-MIT LICENSE-APACHE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname/"
+  install -Dm644 README.md CHANGELOG.md -t "$pkgdir/usr/share/doc/$pkgname/"
+}

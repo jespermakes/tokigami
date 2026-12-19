@@ -1,0 +1,219 @@
+---
+// The home page's top: the editor's own load screen, the sheet a film opens in
+// (crates/ui-egui/src/hyprcut_fold.rs, paint_sheet). A dark card with the seal's red round it, the
+// folded squares behind the seal, TOKIGAMI spaced out, 時を折る fold time, and at its foot the
+// "load": what this is, one line of plain facts, one of Jesper's loading quips, and the red bar,
+// which fills once. The download is not out yet, and the button says so (AGENTS.md rule 15).
+import Fold from './Fold.astro';
+
+const PAGE_TITLE_ID = '_top';
+const { data } = Astro.locals.starlightRoute.entry;
+const { tagline } = data.hero || {};
+
+// Jesper's own splash lines (crates/ui-egui/src/hyprcut_brand.rs, QUIPS), the ones that read
+// right on a web page. One is picked on each visit; without the script the first one shows.
+const quips = [
+  'our entire marketing department is a markdown file.',
+  'no account required. disturbing, isn’t it.',
+  'the monthly bill remains zero.',
+  'no cloud was harmed in the making of this film.',
+  'the mouse remains optional.',
+  'no rounded corners were rendered.',
+  'not contacting a server in california.',
+  'your files are still your files.',
+];
+---
+
+<section class="tk-hero not-content" aria-labelledby={PAGE_TITLE_ID}>
+  <div class="tk-sheet">
+    <div class="tk-mark">
+      <Fold class="tk-fold" />
+      <img class="tk-seal" src="/seal.svg" width="112" height="112" alt="" />
+    </div>
+    <p class="tk-word" aria-label="Tokigami">TOKIGAMI</p>
+    <p class="tk-tag"><span lang="ja">時を折る</span> <span>fold time</span></p>
+
+    <div class="tk-load">
+      <h1 id={PAGE_TITLE_ID} class="tk-h1">{tagline}</h1>
+      <p class="tk-detail">for Omarchy · free for everyone · no account · the films stay on their own drives</p>
+      <p class="tk-quip" data-quips={JSON.stringify(quips)}>{quips[0]}</p>
+      <div class="tk-bar" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
+
+  <div class="tk-actions">
+    <a class="tk-btn" href="/install" aria-describedby="tk-soon">install <span>(coming soon)</span></a>
+    <a class="tk-btn tk-btn-quiet" href="/manual">read the manual</a>
+  </div>
+  <p id="tk-soon" class="tk-soon">the download comes with the first release.</p>
+</section>
+
+<script is:inline>
+  (() => {
+    const q = document.querySelector('.tk-quip[data-quips]');
+    if (!q) return;
+    const all = JSON.parse(q.dataset.quips);
+    q.textContent = all[Math.floor(Math.random() * all.length)];
+  })();
+</script>
+
+<style>
+  .tk-hero {
+    padding: clamp(1.5rem, 6vh, 4rem) var(--tk-pad) 0;
+  }
+  .tk-sheet {
+    position: relative;
+    max-width: 47.5rem;
+    margin: 0 auto;
+    padding: clamp(2rem, 5vh, 3rem) clamp(1.25rem, 4vw, 2.25rem) 1.9rem;
+    background: var(--tg-desk);
+    border: 2px solid var(--tg-accent);
+    overflow: hidden;
+    text-align: center;
+  }
+  .tk-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: clamp(9rem, 22vw, 13rem);
+  }
+  .tk-fold {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(22rem, 62vw, 34rem);
+    height: auto;
+    transform: translate(-50%, -50%);
+  }
+  .tk-seal {
+    position: relative;
+    width: clamp(4.5rem, 11vw, 7rem);
+    height: auto;
+    image-rendering: pixelated;
+  }
+  .tk-word {
+    position: relative;
+    margin: 1.4rem 0 0;
+    padding-left: 0.6em; /* the last letter's spacing, so the word sits in the middle */
+    font-size: clamp(1.4rem, 1rem + 1.6vw, 2rem);
+    font-weight: 600;
+    letter-spacing: 0.6em;
+    color: var(--tg-text);
+    line-height: 1.2;
+  }
+  .tk-tag {
+    position: relative;
+    margin: 0.55rem 0 0;
+    color: var(--tg-accent);
+    font-size: 0.9375rem;
+    letter-spacing: 0.32em;
+    padding-left: 0.32em;
+  }
+  .tk-tag [lang='ja'] {
+    font-family: 'Noto Serif CJK JP', 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
+    font-size: 1.15em;
+    letter-spacing: 0.08em;
+    margin-right: 0.5em;
+  }
+
+  .tk-load {
+    position: relative;
+    margin-top: clamp(2.5rem, 7vh, 4rem);
+    text-align: left;
+  }
+  .tk-load h1 {
+    margin: 0;
+    font-size: clamp(1rem, 0.9rem + 0.4vw, 1.2rem);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--tg-text);
+  }
+  .tk-detail {
+    margin: 0.55rem 0 0;
+    font-size: 0.75rem;
+    color: var(--tg-soft);
+  }
+  .tk-quip {
+    margin: 0.7rem 0 0;
+    min-height: 1.4em;
+    font-family: var(--tg-sans);
+    font-size: 0.875rem;
+    color: var(--tg-soft);
+  }
+  .tk-bar {
+    height: 4px;
+    margin-top: 1.4rem;
+    background: var(--tg-well);
+  }
+  .tk-bar span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--tg-accent);
+    transform-origin: left;
+    animation: tk-fill 1.6s cubic-bezier(0.3, 0.6, 0.2, 1) 0.2s both;
+  }
+  @keyframes tk-fill {
+    from {
+      transform: scaleX(0.04);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tk-bar span {
+      animation: none;
+    }
+  }
+
+  .tk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .tk-btn {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--tg-on-accent);
+    background: var(--tg-accent);
+    border: 2px solid var(--tg-accent);
+  }
+  .tk-btn span {
+    font-weight: 400;
+  }
+  .tk-btn:hover {
+    background: var(--tg-accent-soft);
+    border-color: var(--tg-accent-soft);
+  }
+  .tk-btn-quiet {
+    color: var(--tg-text);
+    background: transparent;
+    border-color: var(--tg-line);
+  }
+  .tk-btn-quiet:hover {
+    background: var(--tg-raise);
+    border-color: var(--tg-soft);
+  }
+  .tk-soon {
+    margin: 0.75rem 0 0;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--tg-dim);
+  }
+
+  @media (max-width: 40rem) {
+    .tk-word {
+      letter-spacing: 0.42em;
+      padding-left: 0.42em;
+    }
+    .tk-detail {
+      line-height: 1.6;
+    }
+  }
+</style>

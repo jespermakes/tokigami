@@ -1,0 +1,24 @@
+---
+// Starlight's own footer (prev/next pages), plus one line about the site.
+// The one place FilmCraft is named on the site besides the about page: the credit.
+import Default from '@astrojs/starlight/components/Footer.astro';
+---
+
+<Default><slot /></Default>
+<p class="tg-foot">
+  made by <a href="https://jespermakes.com">Jesper Makes</a>. built on FilmCraft, MIT/Apache.
+  no cookies, no trackers. mail: <a href="mailto:hello@jespermakes.com">hello@jespermakes.com</a>
+</p>
+
+<style>
+  .tg-foot {
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--tg-raise);
+    font-size: var(--sl-text-xs);
+    color: var(--tg-dim);
+  }
+  .tg-foot a {
+    color: var(--tg-soft);
+  }
+</style>

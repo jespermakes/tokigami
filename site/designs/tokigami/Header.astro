@@ -1,0 +1,105 @@
+---
+// The top line: the way the editor's own top left reads, the seal, TOKIGAMI spaced out
+// and 時を折る fold time in red, then three plain links and the search. No workspaces, no status
+// modules: Jesper found the desktop-bar look wrong for a website.
+import Search from '@astrojs/starlight/components/Search.astro';
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const links = [
+  { label: 'manual', href: '/manual', match: ['/manual'] },
+  { label: 'agents', href: '/agents', match: ['/agents', '/vo-cut', '/rough-cut'] },
+  { label: 'install', href: '/install', match: ['/install'] },
+];
+const isOn = (l: (typeof links)[number]) => l.match.some((m) => path === m || path.startsWith(m + '/'));
+---
+
+<div class="tg-top">
+  <a class="tg-name" href="/" aria-label="Tokigami, home">
+    <img src="/seal.svg" width="22" height="22" alt="" />
+    <span class="tg-word" aria-hidden="true">TOKIGAMI</span>
+    <span class="tg-tag" aria-hidden="true"><span lang="ja">時を折る</span> fold time</span>
+  </a>
+  <nav class="tg-links" aria-label="Main">
+    {
+      links.map((l) => (
+        <a href={l.href} aria-current={isOn(l) ? 'page' : undefined}>
+          {l.label}
+        </a>
+      ))
+    }
+  </nav>
+  <div class="tg-search print:hidden"><Search /></div>
+</div>
+
+<style>
+  .tg-top {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 100%;
+    font-size: 0.8125rem;
+  }
+  .tg-name {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-width: 0;
+    text-decoration: none;
+    color: var(--tg-text);
+  }
+  .tg-name img {
+    width: 22px;
+    height: 22px;
+    image-rendering: pixelated;
+  }
+  .tg-word {
+    font-weight: 600;
+    letter-spacing: 0.45em;
+  }
+  .tg-tag {
+    color: var(--tg-accent);
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
+  .tg-tag [lang='ja'] {
+    font-family: 'Noto Serif CJK JP', 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
+    letter-spacing: 0;
+    margin-right: 0.35em;
+  }
+  .tg-links {
+    display: flex;
+    gap: 0.25rem;
+    margin-left: auto;
+  }
+  .tg-links a {
+    padding: 0.25rem 0.6rem;
+    color: var(--tg-soft);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+  }
+  .tg-links a:hover {
+    color: var(--tg-text);
+  }
+  .tg-links a[aria-current] {
+    color: var(--tg-text);
+    border-bottom-color: var(--tg-accent);
+  }
+
+  @media (max-width: 62rem) {
+    .tg-tag {
+      display: none;
+    }
+  }
+  /* Phone: the seal and the name, the search; the sidebar menu has the rest. */
+  @media (max-width: 49.99rem) {
+    .tg-links {
+      display: none;
+    }
+    .tg-search {
+      margin-left: auto;
+    }
+    .tg-word {
+      letter-spacing: 0.3em;
+    }
+  }
+</style>

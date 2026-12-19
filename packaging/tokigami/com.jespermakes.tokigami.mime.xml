@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- shared-mime-info definitions for Tokigami films. Installed to
+     <data dir>/mime/packages/ by install.sh (then update-mime-database). A .tokigami holds the
+     same bytes as a .fcproj; both open in Tokigami. The FilmCraft type is the same one
+     packaging/linux defines, so the two files merge when both are installed. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-tokigami">
+    <comment>Tokigami film</comment>
+    <sub-class-of type="application/json"/>
+    <icon name="com.jespermakes.tokigami"/>
+    <glob pattern="*.tokigami"/>
+  </mime-type>
+  <mime-type type="application/x-filmcraft">
+    <comment>FilmCraft project</comment>
+    <sub-class-of type="application/json"/>
+    <glob pattern="*.fcproj"/>
+  </mime-type>
+</mime-info>

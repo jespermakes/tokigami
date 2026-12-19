@@ -1,0 +1,8 @@
+asset:        start.jpg
+title:        Manual: the Start page with no films
+author:       Jesper Makes (screenshot of Tokigami)
+source:       original work: screenshot of Tokigami 0.1.0 captured with its ui.screenshot control command in a hidden lab (Xvfb, sound blocked, an empty data folder), 18 Dec 2026
+license:      MIT OR Apache-2.0
+license-file:
+added:        2026-12-18 by Claude (agent) for Jesper Makes
+notes:        No film, footage or sound in the picture: the Start page of an empty data folder. The corner credit names the engine it is built on, as the app shows it. UI icons are drawn in code; fonts are JetBrains Mono and Inter (OFL-1.1).

@@ -1,0 +1,14 @@
+{
+  "name": "tokigami-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assemble": "node scripts/assemble.mjs",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 node scripts/assemble.mjs && astro build && node scripts/check.mjs",
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 node scripts/assemble.mjs && astro dev"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.3",
+    "astro": "7.5.2"
+  }
+}

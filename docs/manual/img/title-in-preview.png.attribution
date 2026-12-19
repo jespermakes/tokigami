@@ -1,0 +1,8 @@
+asset:        title-in-preview.png
+title:        Manual: a text layer in the Preview
+author:       Jesper Makes (screenshot of Tokigami)
+source:       original work: screenshot of Tokigami 0.1.0 captured with its ui.screenshot control command in a hidden lab (Xvfb, sound blocked, an empty data folder), 18 Dec 2026, with the lab film forest-walk
+license:      MIT OR Apache-2.0
+license-file:
+added:        2026-12-18 by Claude (agent) for Jesper Makes; replaces the earlier picture
+notes:        The film in the picture is ours: 14 stills of a forest walk (a woman and her old golden retriever, a stag, a fox, a heron, a fisherman in a rowboat; nobody real) made on our own machine with Z-Image Turbo (Apache-2.0, weights run locally, prompts and seeds in docs/hyprcut/site-2026-12-18-pictures/forest-walk-prompts.json), each turned into a 10 s clip with an FFmpeg zoompan push-in; the voice-over is Kokoro v1.0 text to speech (Apache-2.0, voice bf_emma), the music bed FFmpeg aevalsrc sine chords. Paths shown are a throwaway folder under /tmp. UI icons are drawn in code; fonts are JetBrains Mono and Inter (OFL-1.1).
