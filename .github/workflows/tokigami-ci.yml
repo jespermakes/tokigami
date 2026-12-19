@@ -1,7 +1,7 @@
 name: tokigami-ci
 
 # Every pull request into next or main, and every push to them: fmt, clippy -D warnings and the
-# tests of the crates a change reaches, on x86_64 and aarch64, plus the leak guard and the
+# workspace tests, on x86_64 and aarch64, plus the leak guard and the
 # workflows check. Required checks (stable names, do not rename without moving the branch rules):
 #   test (x86_64)   test (aarch64)   leak guard   workflows
 # The two `test` jobs sum up their arch's lint and test legs, and pass when a docs-only change
@@ -149,15 +149,9 @@ jobs:
         libxrandr-dev libxi-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers
         libasound2-dev libpulse-dev libvulkan1
       lint-command: cargo fmt --check && cargo clippy --workspace --all-targets --locked -- -D warnings
-      select-tests: true
-      # select-tests gives GATE_TESTS (all, some, none) and GATE_TEST_FILTER on pull requests.
-      command: |
-        set -euo pipefail
-        case "${GATE_TESTS:-all}" in
-          none) echo "no crate's tests are reached by this change" ;;
-          some) cargo nextest run --workspace --lib --bins --tests --no-fail-fast --locked -E "$GATE_TEST_FILTER" ;;
-          *) cargo nextest run --workspace --lib --bins --tests --no-fail-fast --locked ;;
-        esac
+      # Every test, not the gate's select-tests: that needs each crate's reads of other crates'
+      # files declared in its Cargo.toml ([package.metadata.craft] reads), 15 missing in our tree.
+      command: cargo nextest run --workspace --lib --bins --tests --no-fail-fast --locked
 
   rust-aarch64:
     name: aarch64
@@ -180,15 +174,9 @@ jobs:
         libxrandr-dev libxi-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers
         libasound2-dev libpulse-dev libvulkan1
       lint-command: cargo fmt --check && cargo clippy --workspace --all-targets --locked -- -D warnings
-      select-tests: true
-      # select-tests gives GATE_TESTS (all, some, none) and GATE_TEST_FILTER on pull requests.
-      command: |
-        set -euo pipefail
-        case "${GATE_TESTS:-all}" in
-          none) echo "no crate's tests are reached by this change" ;;
-          some) cargo nextest run --workspace --lib --bins --tests --no-fail-fast --locked -E "$GATE_TEST_FILTER" ;;
-          *) cargo nextest run --workspace --lib --bins --tests --no-fail-fast --locked ;;
-        esac
+      # Every test, not the gate's select-tests: that needs each crate's reads of other crates'
+      # files declared in its Cargo.toml ([package.metadata.craft] reads), 15 missing in our tree.
+      command: cargo nextest run --workspace --lib --bins --tests --no-fail-fast --locked
 
   test-x86_64:
     name: test (x86_64)
