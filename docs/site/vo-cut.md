@@ -27,8 +27,8 @@ it, and then puts the result on your timeline. If that sounds like a lot, it's f
 - **About a gigabyte of space.** vocut's speech models are about 700 MB, and they're downloaded
   once. It also needs `uv` and `ffmpeg`, which the agent asks to install with `pacman`.
 
-**Where vocut comes from:** its code isn't public yet. It's coming with the first release, and this
-page will have its address then.
+**Where vocut comes from:** [github.com/jespermakes/tokigami-vocut](https://github.com/jespermakes/tokigami-vocut),
+free, like Tokigami. Your agent fetches it from there when it sets it up.
 
 ## The four steps
 
@@ -71,8 +71,7 @@ One at a time, and answer what it asks. Put your own folders in place of `~/film
 
 **Set up vocut** (once per machine):
 
-> Set up vocut for Tokigami. Clone the newest release of *(vocut's address, coming with the first
-> release)* (its main branch if it has no release) into ~/.local/share/tokigami/addons/vocut/repo
+> Set up vocut for Tokigami. Clone the newest release of https://github.com/jespermakes/tokigami-vocut (its main branch if it has no release) into ~/.local/share/tokigami/addons/vocut/repo
 > and run its bin/setup, as its README says. On Omarchy or Arch the packages it needs are uv and
 > ffmpeg from pacman: ask me before anything needs sudo. Then run it once on its own example
 > (examples/synthetic) to check it works. Keep vocut itself in that folder; its models and caches
@@ -81,7 +80,7 @@ One at a time, and answer what it asks. Put your own folders in place of `~/film
 **Make a VO cut** (every film):
 
 > Make a VO cut of my takes with vocut (~/.local/share/tokigami/addons/vocut/repo; if it is not set
-> up there yet, set it up first from *(vocut's address)*). The script is in ~/films/my-film/script,
+> up there yet, set it up first from https://github.com/jespermakes/tokigami-vocut). The script is in ~/films/my-film/script,
 > the takes are in ~/films/my-film/2-sound/vo/raw (one WAV per take, a folder per chapter). Write
 > the result to ~/films/my-film/vocut. Then put it on my timeline: import it from where it is into
 > the film open in Tokigami as a new sequence, through the tokigami MCP server, and tell me the

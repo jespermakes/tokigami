@@ -6,8 +6,8 @@ order: 30
 
 # Install Tokigami
 
-**The download is coming with the first release.** Tokigami is not public yet. When the first
-release (v0.1.0) is out, this page gets the download line, and the commands below work as written.
+**v0.1.0 is out**, the first release, an alpha. It is on
+[GitHub](https://github.com/jespermakes/tokigami/releases/latest) with the code.
 
 ## What it needs
 
@@ -29,13 +29,15 @@ Anything else is untested, and we would rather say so than guess:
 
 ## Install from the GitHub release
 
-The first release puts the install script on GitHub, and its download line goes here that day.
-There is nothing to download before it. Then: download the script, read it, run it:
+Download the install script and run it:
 
 ```bash
-less install.sh
+curl -fsSLO https://raw.githubusercontent.com/jespermakes/tokigami/main/packaging/tokigami/install.sh
 bash install.sh
 ```
+
+The two lines can be pasted together. To read the script before it runs, paste the first line on its
+own, look at `install.sh` (`less install.sh`, `q` to quit), then run the second.
 
 It installs into your own home folder and never asks for your password. Run it as yourself: it
 refuses to run as root.
@@ -63,7 +65,9 @@ terminal.
 
 ### By hand
 
-You can also download the `.tar.gz` from the release page yourself. Everything is inside it:
+You can also download `tokigami-0.1.0-linux-x86_64.tar.gz` and `SHA256SUMS` from the
+[release page](https://github.com/jespermakes/tokigami/releases/latest) yourself, and check it with
+`sha256sum -c SHA256SUMS`. Everything is inside it:
 unpack it anywhere and run `bin/filmcraft`. (Inside, the program keeps the name of the engine it is
 built on. The install script gives you a `tokigami` command for it.)
 
@@ -101,19 +105,24 @@ yourself.
 - **Settings, autosave and crash recovery:** `~/.local/share/tokigami`.
 - **Picture caches:** `~/.cache/tokigami`. Safe to delete; they come back.
 
-(`hyprcut` was the editor's working name. The folders keep it so nothing breaks.)
+The settings files in it are named `tokigami-…` (`tokigami-look`, `tokigami-agent.json` and so on).
+Builds from before 19 December 2026 named them `hyprcut-…`, the editor's working name. The first
+start of a newer build copies each old file to its new name and leaves the old one as it was, so no
+setting is lost and an older build still finds its own.
 
 ## The AUR, later
 
-An AUR package, `tokigami-bin`, is drafted but not submitted. It comes after the first release.
-Until then, use the install script. This page will say when you can install it from the AUR.
+An AUR package, `tokigami-bin`, is drafted but not submitted yet. Until then, use the install
+script. This page will say when you can install it from the AUR.
 
 ## Build it yourself
 
 You need Rust through rustup (it reads the version from `rust-toolchain.toml`), and on Arch also
-`pkgconf`, `alsa-lib`, `libpulse`, `wayland` and `libxkbcommon`. Then, in the source folder:
+`pkgconf`, `alsa-lib`, `libpulse`, `wayland` and `libxkbcommon`. Then get the source and build it:
 
 ```bash
+git clone https://github.com/jespermakes/tokigami
+cd tokigami
 cargo build --release -p filmcraft -p filmcraft-cli
 ```
 

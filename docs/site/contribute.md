@@ -15,8 +15,9 @@ know the small things that get in the way. Here you can fix them yourself, in pl
 project where every key does something, every action has a name, and the person you are helping is
 the one at the next bench, cutting. Bring a bug you hate. Leave with it gone.
 
-Everything happens on GitHub, at `jespermakes/tokigami`. The repository goes public with the first
-release; until then, this page is the plan.
+Everything happens on GitHub, at [jespermakes/tokigami](https://github.com/jespermakes/tokigami).
+The add-ons have their own: [tokigami-vocut](https://github.com/jespermakes/tokigami-vocut) and
+[tokigami-roughcut](https://github.com/jespermakes/tokigami-roughcut).
 
 ## Tell us what broke
 
@@ -105,7 +106,8 @@ no "powerful", no exclamation marks.
 
 ## Security
 
-Found a security problem? Don't open a public issue. Use GitHub's private vulnerability report on
+Found a security problem? Don't open a public issue. Use GitHub's
+[private vulnerability report](https://github.com/jespermakes/tokigami/security/advisories/new) on
 the repository, or write to hello@jespermakes.com.
 
 ## Licence

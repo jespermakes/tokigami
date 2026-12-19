@@ -3,7 +3,7 @@
 // (crates/ui-egui/src/hyprcut_fold.rs, paint_sheet). A dark card with the seal's red round it, the
 // folded squares behind the seal, TOKIGAMI spaced out, 時を折る fold time, and at its foot the
 // "load": what this is, one line of plain facts, one of Jesper's loading quips, and the red bar,
-// which fills once. The download is not out yet, and the button says so (AGENTS.md rule 15).
+// which fills once. Under it, install (v0.1.0, out on GitHub since 19 Dec 2026) and the manual.
 import Fold from './Fold.astro';
 
 const PAGE_TITLE_ID = '_top';
@@ -42,10 +42,10 @@ const quips = [
   </div>
 
   <div class="tk-actions">
-    <a class="tk-btn" href="/install" aria-describedby="tk-soon">install <span>(coming soon)</span></a>
+    <a class="tk-btn" href="/install" aria-describedby="tk-soon">install <span>(v0.1.0)</span></a>
     <a class="tk-btn tk-btn-quiet" href="/manual">read the manual</a>
   </div>
-  <p id="tk-soon" class="tk-soon">the download comes with the first release.</p>
+  <p id="tk-soon" class="tk-soon">v0.1.0 is out, an alpha. x86_64 and aarch64, from GitHub.</p>
 </section>
 
 <script is:inline>

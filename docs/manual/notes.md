@@ -33,8 +33,16 @@ On a frame that already holds a note, <kbd>Shift</kbd>+<kbd>N</kbd> opens that n
 new one. Change the words and press <kbd>Enter</kbd>. Empty the box, or press its **Delete note**
 button, to take the note away.
 
-A note is a marker underneath, so <kbd>Shift</kbd>+<kbd>M</kbd> and
-<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> jump from note to note too.
+<kbd>Alt</kbd>+<kbd>N</kbd> moves the playhead to the next open note, and
+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> to the one before; both pass over notes that are done. A
+note is a marker underneath, so <kbd>Shift</kbd>+<kbd>M</kbd> and
+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> jump from marker to marker too.
+
+## Send them all
+
+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> sends every open note to the agent panel as one
+request, each with its place and the clips under it. The agent works through them, and the lot is
+one undo step.
 
 ## What the agent does with it
 
@@ -46,9 +54,11 @@ agent did:
 
 ![A note marked done: the hover shows the note and the agent's answer](img/note-answered.png)
 
-Each answer is one undo step, so <kbd>Ctrl</kbd>+<kbd>Z</kbd> takes the answer back, and the edit
-the agent made before it is a step of its own, which the next <kbd>Ctrl</kbd>+<kbd>Z</kbd> takes
-back too.
+In the agent panel the whole request is one undo step, the edits and the answers together, and it
+waits on the timeline for you to keep it (<kbd>Alt</kbd>+<kbd>A</kbd>) or throw it away
+(<kbd>Alt</kbd>+<kbd>R</kbd>) first: [its edit waits for you](/agents#its-edit-waits-for-you). Your
+own agent in a terminal works command by command: there each answer is one undo step, and the edit
+the agent made before it is a step of its own.
 
 A note changed while the agent was busy gets no answer to its old words: the answer is refused,
 nothing changes, and the agent is handed the note as it stands now to try again.

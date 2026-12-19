@@ -96,13 +96,16 @@ can run.
 
 ## Install
 
-On Omarchy (or any Arch Linux with Hyprland), x86_64. Download the install script, read it, run it:
+On Omarchy (or any Arch Linux with Hyprland), on x86_64 or aarch64 (ARM, such as an Apple Silicon Mac
+running Asahi Linux). Download the install script, read it, run it:
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/jespermakes/tokigami/main/packaging/tokigami/install.sh
-less install.sh
 bash install.sh
 ```
+
+The two lines can be pasted together. To read the script before it runs, paste the first line on its
+own, look at `install.sh` (`less install.sh`, `q` to quit), then run the second.
 
 It installs into your own home folder and never asks for your password:
 

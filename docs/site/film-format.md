@@ -226,7 +226,8 @@ hyprcut.note.reply {"note":"m34#ee8c","text":"the deer now holds to 22 s, the fo
 ```
 
 The next sheet shows the note as done with the answer under it (`#   reply "..."`), and the
-timeline shows it too. The answer is one undo step, and the edit before it is another. The anchor
+timeline shows it too. The answer is one undo step, and the edit before it is another (in the agent
+panel the whole request is one step, answers included). The anchor
 works as it does for clips: if you changed the note after the agent read it, the answer is refused,
 nothing changes, and the refusal hands back the note as it is now:
 
@@ -237,6 +238,37 @@ the note changed since you read it; nothing changed. It is now: m34#ee8c 18.000 
 A note is a plain marker underneath, so the film file needs nothing new for it. An `.fcproj` with
 notes opens in a build without the note key too, with the notes as yellow markers named `note`. The block under the markers is comment lines
 only: an unchanged sheet still applies as nothing.
+
+## Two smaller views
+
+A whole cut sheet of a long film is a lot to read for one change. Two commands hand an agent only
+the part it needs:
+
+- `hyprcut.sheet.note {"note":"m34#ee8c"}` gives the sheet around one note: the note and its
+  answers, the clips under it with their handles, then the nearest clips, held to 10 seconds each
+  side, 60 lines and 6,000 bytes unless asked for more. A note that changed since is refused, with
+  the note as it is now.
+- `hyprcut.sheet.diff {"from": 12}` says what changed between two cut sheets, clip by clip: added,
+  removed, trimmed, moved. `from` and `to` are each a sequence or the text of a sheet; without `to`
+  it is the open sequence. Many clips moved by the same amount fold into one line.
+
+On a made-up film of 2,000 clips the note view took 7 to 8 ms and came to 20 to 60 lines. The diff
+after a ripple took 19 to 23 ms and came to 12 lines (806 bytes), where 1,998 clips had moved.
+
+## Alternative takes
+
+An agent can leave a clip its second choices: other takes that could stand in the same place, each
+with a reason (`hyprcut.alt.add`). The sheet lists them under the clip:
+
+```text
+  # takes 2 (hyprcut.alt.swap or Alt+T swaps in alt 1): now "first pick"
+  # alt 1: f3 @12.500 len 2.000 "steadier, but the light is flatter"
+```
+
+On the timeline the clip gets a small `+2` in its corner. <kbd>Alt</kbd>+<kbd>T</kbd>, or a click
+on it, swaps the next take in. The clip keeps its place and its length, so nothing after it moves.
+The take that stood there goes to the end of the list, so pressing on walks through them all and
+back to the first. Every swap is one undo step.
 
 ## A lean file
 

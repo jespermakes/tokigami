@@ -63,8 +63,8 @@ ways. That's the cut. Titles and most effects have to be redone on the other sid
 
 Both are commands, so an agent can do them too:
 
-    hyprcut.interchange.import  {"path": "/mnt/work/cut.fcpxml"}
-    hyprcut.interchange.export  {"editor": "resolve", "path": "/mnt/work/cut.fcpxml"}
+    hyprcut.interchange.import  {"path": "/data/films/cut.fcpxml"}
+    hyprcut.interchange.export  {"editor": "resolve", "path": "/data/films/cut.fcpxml"}
     hyprcut.interchange.editors {}
 
 The editors are `premiere`, `resolve`, `finalcut`, `avid`, `kdenlive`, `otio` and `edl`. Both

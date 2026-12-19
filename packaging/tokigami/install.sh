@@ -18,6 +18,9 @@
 # Run it again to update. The release before stays on disk, so an editor that is open keeps working
 # and you can go back with --version. Your films and settings (~/.local/share/tokigami) are never touched.
 set -euo pipefail
+# It never asks anything, so nothing in it reads the keyboard: lines pasted after this one stay for
+# the shell to run next, instead of being swallowed by a program in here.
+exec </dev/null
 
 REPO_URL=${TOKIGAMI_REPO_URL:-https://github.com/jespermakes/tokigami}
 APP_ID=com.jespermakes.tokigami

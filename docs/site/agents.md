@@ -28,7 +28,7 @@ The agent is for the jobs nobody wants to do by hand.
 **The agent panel, inside Tokigami.** Press `Ctrl+J` (or the robot in the top bar) and say what
 you want done to the open film: "close the gaps", "duck the music under the voice-over". The agent
 does it in the film while you watch. It can run Tokigami's commands and read files, and nothing
-else: no shell, no writing files, no web. Every command it runs is a step you can undo with
+else: no shell, no writing files, no web. The whole request is one step you can undo with
 `Ctrl+Z`.
 
 ![The agent panel, with six ready requests to start from](../manual/img/workflow-agent-panel.png)
@@ -36,6 +36,40 @@ else: no shell, no writing files, no web. Every command it runs is a step you ca
 An empty panel offers six ready requests, each one a job editors hate doing by hand: close the
 gaps, dissolve every cut, level the voice-over, duck the music, fill the frame, fix flash frames.
 A click puts the request in the line below, and you send it as it is or change it first.
+
+### Its edit waits for you
+
+The agent's edits show on the timeline while it works, so you can watch. When it is done, the film
+goes back to how it was before you asked, and what the agent did lies over the clips as outlines,
+with a band across the top of the timeline that counts it: "2 added, 1 removed, 3 trimmed".
+
+| on the timeline | means |
+|---|---|
+| dashed outline, plus | a clip added |
+| hatched, minus | a clip removed |
+| dashed where it goes, dotted where it was, arrow | a clip moved |
+| dashed at the new length, dotted at the old, double arrow | a clip trimmed |
+| dotted outline, dot | a clip changed in place (effects, speed, gain, name) |
+| dashed line through the track, cross | a cut |
+
+- <kbd>Alt</kbd>+<kbd>A</kbd> (or **Accept** on the band) keeps it, as one undo step.
+- <kbd>Alt</kbd>+<kbd>R</kbd> (or **Reject**) throws it away. The film is exactly what it was.
+- If you edit, undo or open another film while it waits, the edit no longer fits the film you have.
+  Tokigami drops it and says so in the panel and the status bar.
+- A new request waits until you have kept or thrown away the last one.
+
+It is on by default. `hyprcut.agent.previewMode {"on":false}` turns it off, and then the agent's
+edit lands at once, still as one undo step. The keys change in **Edit ▸ Keyboard Shortcuts…** like
+every other key.
+
+### More keys for the agent
+
+| key | does |
+|---|---|
+| <kbd>Ctrl</kbd>+<kbd>J</kbd> | opens and closes the agent panel |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | sends every open [note](/manual/notes) to the agent as one request |
+| <kbd>Alt</kbd>+<kbd>N</kbd>, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | the playhead to the next or the previous open note |
+| <kbd>Alt</kbd>+<kbd>T</kbd> | swaps the next alternative take into the clip, when an agent left some |
 
 **Your agent in a terminal, for the VO cut and the rough cut.** These two jobs run real programs
 (`vocut` and `roughcut`), so they need an agent that can run things, which the panel on purpose
@@ -93,7 +127,8 @@ the film. The folders for a job's result are made when that job first needs them
 | `~/.local/lib/tokigami/` | the program itself |
 | `~/.cache/tokigami/` | picture caches. Safe to delete. |
 
-(`hyprcut` was Tokigami's working name. The folders kept it.)
+The settings files in `~/.local/share/tokigami/` are named `tokigami-…`; the agent you picked and
+whether its edits wait for you (below) are in `tokigami-agent.json`.
 
 ## How the agent reaches the open editor
 
@@ -127,8 +162,9 @@ plans before you let it run.
 
 ## Good to know
 
-- **Undo.** Every command an agent runs in Tokigami is one undo step. A request that takes ten
-  commands takes ten `Ctrl+Z`.
+- **Undo.** A request in the agent panel is one undo step, named "Agent: " and your request, however
+  many commands it took. Your own agent in a terminal is another matter: there every command it
+  runs is a step of its own.
 - **Your work is safe from it.** The VO cut and the rough cut always land as a new sequence. The
   prompts tell the agent never to change a sequence you made.
 - **Leave it notes.** Press `Shift+N` on the timeline and write what you want changed at that

@@ -31,8 +31,8 @@ Your footage is only ever read. Nothing is copied or changed.
   minutes and cost USD 6.71 at list price, the voice-over cut included. A whole long film costs a
   lot more. Start with one chapter and watch what it uses.
 
-**Where roughcut comes from:** its code isn't public yet. It's coming with the first release, and
-this page will have its address then.
+**Where roughcut comes from:** [github.com/jespermakes/tokigami-roughcut](https://github.com/jespermakes/tokigami-roughcut),
+free, like Tokigami. Your agent fetches it from there when it sets it up.
 
 ## The four steps
 
@@ -68,11 +68,10 @@ One at a time. Put your own folders in place of `~/films/my-film`.
 
 **Set up roughcut** (once per machine):
 
-> Set up roughcut for Tokigami. Clone the newest release of *(roughcut's address, coming with the
-> first release)* (its main branch if it has no release) into
+> Set up roughcut for Tokigami. Clone the newest release of https://github.com/jespermakes/tokigami-roughcut (its main branch if it has no release) into
 > ~/.local/share/tokigami/addons/roughcut/repo and run its bin/setup, as its README says. It needs
 > vocut: use the one in ~/.local/share/tokigami/addons/vocut/repo, and if it is not there, set vocut
-> up there first from *(vocut's address, coming with the first release)*. On Omarchy or Arch ask me
+> up there first from https://github.com/jespermakes/tokigami-vocut. On Omarchy or Arch ask me
 > before anything needs sudo. Keep roughcut itself in that folder.
 
 **Make a rough cut** (every film):

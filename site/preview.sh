@@ -23,6 +23,10 @@ mkdir -p "$WORK"
 tar -C "$SITE" --exclude=./node_modules --exclude=./dist --exclude=./.astro --exclude=./src/content/docs \
   --exclude=./.vercel --exclude=./.previews --exclude=./home-live.png -cf - . | tar -C "$WORK" -xf -
 
+# The home page imports its pictures from docs/ by a relative path (../../../docs from the design
+# folder), which from the copy is site/.previews/docs.
+ln -sfn "$REPO/docs" "$SITE/.previews/docs"
+
 cd "$WORK"
 if ! TG_REPO=$REPO TG_DESIGN=$DESIGN ASTRO_TELEMETRY_DISABLED=1 npm run build --silent >"$WORK/build.log" 2>&1; then
   tail -30 "$WORK/build.log" >&2

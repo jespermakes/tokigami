@@ -11,7 +11,9 @@ date we can't keep is worse than none. When something lands, it moves up.
 
 ## Works now
 
-This is what the first release, v0.1.0, carries. It is an alpha, cut in every week.
+This is what the first release, v0.1.0, carries. It came out on 19 December 2026, from
+[GitHub](https://github.com/jespermakes/tokigami/releases/latest). It is an alpha, cut in every
+week.
 
 - **The editor.** Cut, grade, mix and export a film, all from the keyboard. Export presets for
   YouTube 4K, YouTube 1080p and vertical shorts.
@@ -22,7 +24,7 @@ This is what the first release, v0.1.0, carries. It is an alpha, cut in every we
 - **Record.** A teleprompter that reads your script line by line and records the voice-over. Every
   take is kept.
 - **The agent panel** (Ctrl+J). Your coding agent edits the open film through the editor's own
-  commands, one undo step per change, with no shell. Pick one of five: Claude Code, Codex, Gemini
+  commands, with no shell. A whole request is one undo step. Pick one of five: Claude Code, Codex, Gemini
   CLI, Qwen Code or opencode. Claude Code and Codex are tested with a real model; the other three
   are built in and tested only against stand-ins so far.
 - **Every action is a command.** Everything you can click, a script or an agent can run too.
@@ -34,21 +36,37 @@ This is what the first release, v0.1.0, carries. It is an alpha, cut in every we
   runs, drafts first, with a strip that counts the chapters and gives the time left as a range:
   [Watch it land](/rough-cut#watch-it-land).
 - **Notes at the playhead.** `Shift+N` leaves a note on the timeline, and an agent reads it,
-  answers it and marks it done: [Notes for the agent](/manual/notes).
+  answers it and marks it done. `Alt+N` walks the open notes, `Ctrl+Shift+N` sends them all to the
+  agent at once: [Notes for the agent](/manual/notes).
+- **The agent's edit waits for you.** When the agent is done, what it did lies over the clips as
+  outlines, and `Alt+A` keeps it or `Alt+R` throws it away:
+  [its edit waits for you](/agents#its-edit-waits-for-you). On by default.
+- **Alternative takes.** An agent can leave a clip its second choices, and `Alt+T` swaps the next
+  one in without moving anything after it: [alternative takes](/film-format#alternative-takes).
+- **Smaller views for agents.** The cut sheet around one note, and what changed between two cut
+  sheets: [two smaller views](/film-format#two-smaller-views).
+- **Opening a big film.** A film made by importing reads its file once and asks the drives nothing
+  on the screen's time. On a test film of 2,084 clips from 754 files, on a drive slowed on purpose,
+  the timeline came up in about 4 seconds instead of 22, and the longest frozen frame went from
+  20 seconds to under a tenth of one.
+- **Smoother drawing on big timelines.** The screen-reader tree is built only while something reads
+  it. On that same film, 95 frames in 100 now take 12 ms or less, where they took 20.
 
 Known gaps in v0.1.0:
 
 - The release page carries an x86_64 build only. aarch64 builds from source.
-- The VO cut and rough cut add-ons are not public yet. Their tiles on the Start page say so.
+- The VO cut and rough cut add-ons are public
+  ([tokigami-vocut](https://github.com/jespermakes/tokigami-vocut),
+  [tokigami-roughcut](https://github.com/jespermakes/tokigami-roughcut)), but have no release of
+  their own yet. Your agent sets them up from their main branch, and they need an agent to run.
 
 ## Next
 
 The work right after the first release.
 
 - **The AUR package**, `tokigami-bin`.
-- **The VO cut and rough cut add-ons, public.** VO cut turns your raw voice-over takes into one
-  clean voice-over. Rough cut lays your footage against it, as a first cut to start from. They are
-  separate programs, driven by your own coding agent, and installed from the Start page.
+- **Releases of the VO cut and rough cut add-ons** of their own, so your agent sets up a tested
+  version, not whatever their main branch holds that day.
 - **The VO cut page in the editor.** Drop the script and the takes, start the job, and the cut
   lands as a new sequence in your film, without overwriting anything.
 - **Live Start tiles.** With a film open, each step shows where that film stands: takes recorded,
@@ -64,7 +82,6 @@ Directions, not promises.
   reasons attached: why a clip is there, and its second choice one key away.
 - **Corrections become lessons.** What you change in a machine-made cut goes back to the tools, so
   the next rough cut is closer.
-- **One undo for a whole agent request,** not one per command.
 - **A safe way for the agent to measure sound,** so "lower the loud clips" works without a shell.
 - **Faster opening of very long films** on slow drives.
 - **Small machines.** Tokigami should run without hiccups on a modest laptop, not only on a big
@@ -82,5 +99,5 @@ Directions, not promises.
 
 ## Where the details live
 
-`CHANGELOG.md` in the repository lists what each release changed. The repository goes public with
-the first release. Ideas and bugs go to [feedback](/feedback).
+`CHANGELOG.md` in the [repository](https://github.com/jespermakes/tokigami) lists what each
+release changed. Ideas and bugs go to [feedback](/feedback).

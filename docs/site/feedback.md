@@ -12,13 +12,20 @@ Tokigami is an alpha. Things will break, and we want to know about every one of 
 
 In the editor, **Help ▸ Report a Problem** opens this page.
 
-The code goes public on GitHub with the first release, and from that day reports go there as
-issues; this page gets the link then. Until then, write to hello@jespermakes.com.
+Reports go to GitHub as issues: [open one here](https://github.com/jespermakes/tokigami/issues/new).
+Look through the [open issues](https://github.com/jespermakes/tokigami/issues) first; if yours is
+there, add what you saw to it. No GitHub account? Write to hello@jespermakes.com.
+
+The VO cut and rough cut add-ons have their own issues:
+[tokigami-vocut](https://github.com/jespermakes/tokigami-vocut/issues) and
+[tokigami-roughcut](https://github.com/jespermakes/tokigami-roughcut/issues).
 
 - **A bug or a crash:** what you did and what happened, as below.
 - **An idea:** say what you were trying to do, not only what you want built. The best ideas start
   with "I was cutting and...".
-- **A security problem:** write to hello@jespermakes.com, never a public issue.
+- **A security problem:** never a public issue. Use GitHub's
+  [private vulnerability report](https://github.com/jespermakes/tokigami/security/advisories/new),
+  or write to hello@jespermakes.com.
 
 ## What to put in it
 
@@ -38,7 +45,7 @@ Also useful, if you have it:
 
 - **A screenshot,** for anything you can see.
 - **The file that won't open,** or at least what camera made it and its format. Only share footage
-  you are happy to share. Once reports are GitHub issues, they are public.
+  you are happy to share. GitHub issues are public.
 - **Whether it happens every time,** or only sometimes.
 
 Leave out anything private: your own paths and names are fine to blank out.
