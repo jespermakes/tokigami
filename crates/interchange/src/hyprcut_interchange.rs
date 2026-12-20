@@ -193,6 +193,15 @@ pub fn not_carried(report: &Report) -> Vec<String> {
     warnings.chain(report.entries.iter().filter(|e| e.level != Level::Warning).map(line)).collect()
 }
 
+/// Why a transition another editor named does not come across, or None when Tokigami has it.
+/// `craft-prproj` asks the shared table with a report it then drops, so a Premiere project's
+/// unknown transitions became Cross Dissolves with nothing said: the Premiere import asks here.
+pub fn unsupported_transition(name: &str, audio: bool) -> Option<String> {
+    let mut report = craft_timeline::Report::default();
+    craft_timeline::build::transition_effect(&crate::timeline_model::FilmCatalog, name, audio, &mut report);
+    report.entries.into_iter().next().map(|e| e.message)
+}
+
 /// A path for `editor`'s file: `stem` with the right extension (`.fcpxmld` for a bundle).
 pub fn file_name(stem: &str, editor: Editor, bundle: bool) -> String {
     let stem = stem.replace(['/', '\\', ':'], "_");
