@@ -43,8 +43,8 @@ not apply here ("Docs we inherited", below).
    release notes: write it for a user. Branch names are free.
 9. One job per PR. Moving code and changing what it does are separate PRs, so a move reviews as a
    move. Open an issue for other bugs you find.
-10. Every required check is green before a merge (Linux x86_64 and Linux aarch64). A red check
-    blocks it.
+10. Every required check is green before a merge: fmt, clippy and tests on Linux x86_64 and Linux
+    aarch64, the leak guard, and the workflow check. A red check blocks it.
 11. **Who merges.** Jesper (`@jespermakes`) is the primary stakeholder and the daily user. He merges
     his own PRs when he is satisfied with how they work. Every other maintainer's PR goes to his
     judgment; they do not merge it themselves. A maintainer may later merge into `next` only, after
@@ -56,7 +56,8 @@ not apply here ("Docs we inherited", below).
     or delete a tag.
 13. When a PR conflicts with `next`, its author merges `next` into the branch. Never rebase a branch
     someone else has reviewed or branched from. A fix on `main` is merged into `next` right away,
-    and `next` into `main` the same way: merge commits, never squash or rebase.
+    and `next` into `main` the same way. These merges between `main` and `next` are merge commits,
+    never squash or rebase.
 14. A person reads the whole diff before a PR leaves draft. A PR an agent wrote says so, and which
     agent.
 15. Run the checks ("This repository") for the crates you changed and fill in
@@ -114,10 +115,12 @@ not apply here ("Docs we inherited", below).
 30. Rust only: no handwritten JavaScript or TypeScript, Tauri, Electron or webview. Calendar dates
     use `chrono`; never hand-roll calendar or UTC math.
 31. Fix the code a lint reports; never silence it with an `allow` or a lint-config edit. Non-test
-    code SHOULD NOT panic. `unsafe` belongs only in `crates/platform`, each block with a
-    `// SAFETY:` comment.
-32. **Dependencies.** The egui, winit and cpal forks are git dependencies pinned in the `[patch]`
-    section of `Cargo.toml`; a pin move is its own PR. A new git dependency is weighed in its issue
+    code SHOULD NOT panic. `unsafe` belongs only in `crates/platform` and the OS crates of
+    `vendor/craft-libs` that already use it (`appkit`, `font-os-windows`, `wayland`, `win32`),
+    each block with a `// SAFETY:` comment.
+32. **Dependencies.** The egui and winit forks are git dependencies pinned in the `[patch]`
+    section of `Cargo.toml`, the cpal fork in `apps/filmcraft/Cargo.toml`; a pin move is its own
+    PR. A new git dependency is weighed in its issue
     first. A new dependency's licence, and those of what it pulls in, are on
     `docs/tokigami/licences.md`; one that is not needs a merged RFC first.
 33. **Taking a fix from upstream.** The remote `upstream` is fetch only and never merged.
@@ -145,7 +148,8 @@ not apply here ("Docs we inherited", below).
     ("inside", "wider than", "changed"), not exact values we chose or timings.
 40. A bug fix adds a test that fails without it, unless the fix is a few lines you can check by
     reading. A crash fix also adds its input to the crate's hostile-input sweep.
-41. Integration tests are one binary per crate: `tests/it/main.rs`.
+41. Integration tests are one binary per crate: `tests/it/main.rs`. New tests go there; older
+    loose files under `tests/` move in when someone touches them.
 42. Never delete, weaken, `#[ignore]` or skip a test to make a check pass. Cutting or quarantining
     tests is a PR of its own that lists every test it removes. Test media is generated
     (`cargo xtask fixtures`) or our own, with provenance.
@@ -185,9 +189,11 @@ Inside, the program and most crates are still called `filmcraft`, and much of ou
   `docs/keyboard.md`, `docs/ui-parity.md` and the panel's tests. An intentional change updates the
   docs and adds a focused regression test in the same PR; tell clicks from drags, and check undo.
 - **Panic net:** the hook in `craft_platform::logs::crash` logs panics; the UI pass runs under
-  `catch_unwind`; `panic = "unwind"`.
-- **`unsafe`:** the workspace sets `unsafe_code = "forbid"`; `crates/platform` is the one crate
-  that uses it (`docs/adr/0001-platform-ffi.md`, `docs/adr/0002-background-thread-priority.md`).
+  `catch_unwind`. Panics unwind (Cargo's default): never set `panic = "abort"`.
+- **`unsafe`:** the workspace sets `unsafe_code = "forbid"`. `crates/platform` is the one
+  workspace crate that uses it (`docs/adr/0001-platform-ffi.md`,
+  `docs/adr/0002-background-thread-priority.md`); `vendor/craft-libs` builds outside the workspace
+  and keeps its own OS crates (rule 31).
 - **Fonts:** the optional build input `CRAFT_FONTS_DIR` feeds `crates/text/build.rs`; unset, the
   build uses the bundled and system fonts.
 - **Upstream:** Tokigami began as a fork of FilmCraft. Our last merge is FilmCraft `27a505393`;

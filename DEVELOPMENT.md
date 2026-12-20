@@ -86,7 +86,7 @@ them for you, but read what each one does.
    Fill in the template: the issue number, what and why, what you ran, screenshots if a user sees
    it. The title starts with the id and is a line in the release notes (below).
 8. **Mark it ready** when the checks are green and you have read the whole diff yourself:
-   `gh pr ready`. Watch the checks with `gh pr checks --watch`.
+   `gh pr ready`. Watch the checks with `gh pr checks --watch --interval 60`.
 9. **Answer the review.** Push more commits to the same branch; the PR updates by itself. Don't
    rebase or force-push once someone has reviewed, unless they ask. If GitHub says your branch has
    a conflict with `next`: `git fetch origin && git merge origin/next`, fix the files, commit, push
@@ -124,8 +124,8 @@ Stuck at any step? Ask in the PR or the issue. A half-done draft PR with a quest
 Every commit subject and every PR title starts with an id and a colon:
 
 - `#12:` for an issue in this repository. `#` always means an issue number.
-- `REL-18:` for a feature id from the roadmap. Letters, a dash and a number always mean a feature
-  id.
+- `REL-18:` for a feature id: a planned feature with its own write-up. Letters, a dash and a
+  number always mean a feature id.
 
 Use the issue number when there is one. Never write one form where the other belongs. Branch names
 are free; they matter much less than PR titles.
@@ -169,7 +169,7 @@ if you delete it. So the leak guard runs before the push, not after:
   or drive names, no private email addresses. Write paths as `~/Videos/...` or `<film folder>/...`.
 - No secrets, tokens or keys. No `.env` files.
 - No footage, no voice recordings, no music. Test media is generated (`cargo xtask fixtures`) or
-  comes from a pinned corpus.
+  is our own, with provenance.
 - No notes from your own setup (agent session notes, handovers, task lists). They belong in your
   own folder, outside the repo, or in the gitignored `plan/`.
 
@@ -212,7 +212,7 @@ Agents are welcome. Same rules, same review, plus:
 - Agents may open PRs and comment. An agent merges only with its maintainer's approval, for that
   PR or standing, and writes in the PR on whose behalf it merged. Agents never approve a PR, never
   tag, never push to `main` or `next` directly, and never push a branch without the leak guard hook
-  installed (`AGENTS.md` rules 12, 14 and 18).
+  installed (`AGENTS.md` rules 7, 12 and 18).
 - An agent asks its person before anything a new commit cannot undo: publishing, releasing,
   force-pushing anything but its own PR branch, deleting a branch or tag, merging (unless its
   maintainer gave a standing approval), spending money (`AGENTS.md` rules 3 and 12).
@@ -285,7 +285,7 @@ copying them: [`docs/tokigami/clean-room.md`](docs/tokigami/clean-room.md). Both
 FilmCraft's code is ours, and the docs about its code are ours to use; they do not bind. Its
 process is not ours: its standards, RFCs, claims, shared CI, translation and font repositories,
 corpus, release and nightly flows, and its `docs/gaps.md` and `docs/roadmap.md`. `AGENTS.md` has
-our rule for each, and its "Docs we inherited" section says which docs to use and which to leave
+what replaces them, and its "Docs we inherited" section says which docs to use and which to leave
 alone. In short: translations go in `crates/ui-egui/src/i18n/*.tsv`, fonts and format
 code stay in this repository, the backlog is our GitHub issues, releases are `packaging/tokigami/`.
 craft-libs lives in `vendor/craft-libs` as our own code; the egui, winit and cpal forks stay
