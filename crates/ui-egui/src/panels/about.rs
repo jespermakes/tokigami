@@ -110,10 +110,10 @@ pub(crate) fn info() -> AboutInfo {
         crate::os_window::display_version(),
     )
     .mark(wordmark())
-    .community(AboutLink::new(tl!("Join the ArtCraft Discord").to_owned(), links::DISCORD).icon(IconId::new("chat")))
+    .community(AboutLink::new(crate::i18n::t("Tokigami website").to_owned(), links::DISCORD).icon(IconId::new("chat"))) // Hyprcut fork
     .links([
-        AboutLink::new("getartcraft.com", links::WEBSITE).icon(globe()),
-        AboutLink::new(tl!("FilmCraft on getartcraft.com").to_owned(), links::APP_PAGE).icon(globe()),
+        AboutLink::new("tokigami.org", links::WEBSITE).icon(globe()), // Hyprcut fork
+        AboutLink::new(crate::i18n::t("Tokigami manual").to_owned(), links::APP_PAGE).icon(globe()), // Hyprcut fork
         AboutLink::new(tl!("Source code on GitHub").to_owned(), links::GITHUB).icon(code()),
         AboutLink::new(tl!("Report an issue").to_owned(), links::ISSUES).icon(code()),
     ])

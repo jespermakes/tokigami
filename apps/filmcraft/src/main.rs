@@ -206,7 +206,10 @@ fn main() -> eframe::Result {
     // Windows: the update helper is a copy of this program started with `--finish-update`. A
     // Nightly is updated by ArtCraft Launcher, never by the stable updater.
     #[cfg(windows)]
-    if !nightly && let Some(result) = craft::update::self_update::finish(&filmcraft_ui_egui::UPDATE_APP, &arguments) {
+    if !nightly
+        && filmcraft_ui_egui::hyprcut_net::UPDATER
+        && let Some(result) = craft::update::self_update::finish(&filmcraft_ui_egui::UPDATE_APP, &arguments)
+    {
         std::process::exit(i32::from(result.is_err()));
     }
     // Windows: the graphics test start is this program started with

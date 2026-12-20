@@ -160,7 +160,7 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, _cx: &mut BodyCx<'_>) {
             let app: &mut FilmcraftApp = &mut guard;
             let ctx = ui.ctx().clone();
             // Community: a labelled Discord button, always one click away (Home's footer has it too).
-            let discord = (!crate::hyprcut::enabled()).then(|| {
+            let discord = crate::hyprcut_net::STOCK_COMMUNITY.then(|| {
                 Button::new("Discord")
                     .icon(IconId::new("chat"))
                     .variant(Variant::Custom(DISCORD_PILL))

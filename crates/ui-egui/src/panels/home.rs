@@ -295,7 +295,7 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
         .fill()
         .gap(Gap::None)
         .footer(|ui, _| {
-            if let Some(url) = footer(ui, svg, wide_id) {
+            if let Some(url) = crate::hyprcut_net::STOCK_COMMUNITY.then(|| footer(ui, svg, wide_id)).flatten() {
                 link_action = Some(url);
             }
         })

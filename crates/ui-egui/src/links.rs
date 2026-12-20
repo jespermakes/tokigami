@@ -18,17 +18,17 @@ use craft::ui::text::SelectableText;
 pub const APP: &str = "filmcraft";
 
 /// The ArtCraft community Discord.
-pub const DISCORD: &str = "https://discord.gg/artcraft";
+pub const DISCORD: &str = crate::hyprcut_net::SITE; // Hyprcut fork: never their servers (REL-25)
 /// The ArtCraft website.
-pub const WEBSITE: &str = "https://getartcraft.com";
+pub const WEBSITE: &str = crate::hyprcut_net::SITE; // Hyprcut fork
 /// FilmCraft's page on the ArtCraft website.
-pub const APP_PAGE: &str = "https://getartcraft.com/apps/filmcraft";
+pub const APP_PAGE: &str = crate::hyprcut_net::MANUAL; // Hyprcut fork
 /// FilmCraft's source repository.
-pub const GITHUB: &str = "https://github.com/storytold/filmcraft";
+pub const GITHUB: &str = crate::hyprcut_net::REPO; // Hyprcut fork
 /// New issue on FilmCraft's repository.
-pub const ISSUES: &str = "https://github.com/storytold/filmcraft/issues";
+pub const ISSUES: &str = crate::hyprcut_net::ISSUES; // Hyprcut fork
 /// The Lined Script guide, which the Lined Script's help opens.
-pub const LINED_SCRIPT_HELP: &str = "https://github.com/storytold/filmcraft/blob/main/docs/lined-script.md";
+pub const LINED_SCRIPT_HELP: &str = crate::hyprcut_net::LINED_SCRIPT_HELP; // Hyprcut fork
 
 /// (command id, label, url) for every link, in menu order.
 pub const ALL: [(&str, &str, &str); 5] = [
@@ -170,9 +170,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn urls_follow_the_artcraft_scheme() {
-        assert_eq!(APP_PAGE, format!("{WEBSITE}/apps/{APP}"));
-        assert_eq!(GITHUB, format!("https://github.com/storytold/{APP}"));
+    fn urls_follow_the_tokigami_scheme() {
+        // Hyprcut fork (REL-25): every link is ours, none is FilmCraft's or ArtCraft's
+        assert!(APP_PAGE.starts_with(WEBSITE) && ISSUES.starts_with(GITHUB) && LINED_SCRIPT_HELP.starts_with(GITHUB));
+        assert!(ALL.iter().all(|(_, _, u)| !crate::hyprcut_net::upstream(u)));
         assert!(ALL.iter().all(|(id, _, u)| id.starts_with("help.") && u.starts_with("https://")));
         assert_eq!(url_for("help.discord"), Some(DISCORD));
         assert_eq!(url_for("help.nope"), None);
@@ -303,14 +304,17 @@ mod tests {
         let help = bar.menus.iter().find(|menu| menu.role == MenuRole::Help).expect("a Help menu");
         let mut rows = Vec::new();
         items(&help.children, &mut rows);
-        assert!(rows.len() >= ALL.len() + 3, "{rows:?}");
-        // Links show just their address; the other Help rows say what they do instead.
-        for (id, _, url) in ALL {
-            assert!(rows.iter().any(|(row, tip)| row == id && tip.as_deref() == Some(url)), "{id} in {rows:?}");
+        // Hyprcut fork (REL-25): our site's rows in place of stock's links, skin or not
+        let site = filmcraft_engine::hyprcut_site::HELP;
+        assert!(rows.len() >= site.len() + 3, "{rows:?}");
+        for (id, _, _) in ALL {
+            assert!(!rows.iter().any(|(row, _)| row == id), "{id} is left out: {rows:?}");
         }
+        // Links show just their address; the other Help rows say what they do instead.
         for (id, tip) in &rows {
             let tip = tip.as_deref().unwrap_or_else(|| panic!("{id} has no hover hint"));
-            let link = url_for(id).is_some() || id == "help.filmcraftHelp";
+            assert!(!crate::hyprcut_net::upstream(tip), "{id}: {tip}");
+            let link = site.iter().any(|(c, _, _)| c == id);
             assert_eq!(tip.starts_with("https://"), link, "{id}: {tip}");
         }
         assert_eq!(menu_hint("edit.undo"), None);

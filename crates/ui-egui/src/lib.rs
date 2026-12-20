@@ -12,7 +12,7 @@
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     icon_png: Some(crate::hyprcut_names::ICON_PNG), // Hyprcut fork: our seal, no FilmCraft bytes in the binary
     accent: Some([0x8b, 0x5c, 0xf6]),
-    ..craft::update::suite::FILMCRAFT
+    ..crate::hyprcut_net::UPDATE_IDENTITY // Hyprcut fork: never FilmCraft's releases (REL-25)
 };
 
 /// Raises the deliberate fault of `ui.debug.injectPanic` (`panic_next_frame`), which checks that the UI pass's
@@ -108,6 +108,7 @@ pub mod hyprcut_media_index;
 pub mod hyprcut_music_fit;
 pub mod hyprcut_music_panel;
 pub mod hyprcut_names;
+pub mod hyprcut_net;
 pub mod hyprcut_note_box; // Hyprcut fork: the comment box at the playhead, notes on the timeline
 pub mod hyprcut_notes_row; // Hyprcut fork: the Story row
 pub mod hyprcut_online; // Hyprcut fork: Bring Online asks the drive on a worker
