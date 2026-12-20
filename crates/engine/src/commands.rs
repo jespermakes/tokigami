@@ -4641,6 +4641,7 @@ fn build() -> Vec<CommandSpec> {
     v.extend(crate::hyprcut_busy::commands()); // Hyprcut fork: the busy seal
     v.extend(crate::hyprcut_workflow::commands()); // Hyprcut fork: the making of a film, on Start
     v.extend(crate::hyprcut_start::commands()); // Hyprcut fork: Start folds its steps, opens Premiere
+    v.extend(crate::hyprcut_import_window::commands()); // Hyprcut fork: the quick import window's choices
     v.extend(crate::hyprcut_site::commands()); // Hyprcut fork: tokigami.org pages, Help menu
     v.extend(crate::hyprcut_sheet::commands()); // Hyprcut fork: the cut sheet
     v.extend(crate::hyprcut_measure::commands()); // Hyprcut fork: read-only sound measures (AG-10)

@@ -22,6 +22,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
+use std::rc::Rc;
 use std::sync::OnceLock;
 use std::sync::mpsc::{Receiver, TryRecvError};
 
@@ -75,6 +76,7 @@ fn import_paths(id: &str, params: &Value, selection: &[String]) -> Option<Vec<St
         "file.import" => list("paths").or_else(one)?,
         "mediaBrowser.import" => list("paths").or_else(one).unwrap_or_else(|| selection.to_vec()),
         "edit.pasteMedia" | "hyprcut.kit.add" => list("paths")?,
+        filmcraft_engine::hyprcut_import_window::SYNC => list("paths").or_else(one)?, // the quick import's sync
         _ => return None,
     };
     (!paths.is_empty()).then_some(paths)
@@ -228,7 +230,8 @@ pub fn defer(app: &mut FilmcraftApp, id: &str, params: &Value) -> Option<Result<
 }
 
 /// The control door (`app/control.rs`): an import over `engine.execute` or `ui.menu.invoke`
-/// answers when it is done, with the import's own result, as it did before.
+/// answers when it is done, with the import's own result, as it did before. A folder sync
+/// answers at once with `{"running": true, "job"}`; its result comes from `hyprcut.job.result`.
 pub fn from_control(app: &mut FilmcraftApp, req: &ControlRequest) -> bool {
     if !matches!(req.method.as_str(), "engine.execute" | "ui.menu.invoke") {
         return false;
@@ -237,10 +240,17 @@ pub fn from_control(app: &mut FilmcraftApp, req: &ControlRequest) -> bool {
     let Some(id) = p.get("command").or(p.get("id")).and_then(Value::as_str) else { return false };
     let params = frozen(app, id, &p.get("params").cloned().unwrap_or(json!({})));
     let (engine, reply, again_id, again_params) = (req.method == "engine.execute", req.reply.clone(), id.to_string(), params.clone());
+    // a sync can walk thousands of files: its call answers at once with a job, and the end goes
+    // to `hyprcut.job.result`, as the other long control calls do
+    let job: Rc<Cell<Option<u64>>> = Rc::default();
+    let (gone_job, again_job) = (job.clone(), job.clone());
     let gone_reply = req.reply.clone();
     let gone = move |app: &mut FilmcraftApp, why: String| {
         app.ui.status = why.clone();
-        let _ = gone_reply.send(craft::automation::control::result_reply(Err(why)));
+        match gone_job.get() {
+            Some(j) => filmcraft_engine::hyprcut_bg_job::finish(j, Err(why)),
+            None => drop(gone_reply.send(craft::automation::control::result_reply(Err(why)))),
+        }
     };
     let waits = later_or(
         app,
@@ -252,12 +262,20 @@ pub fn from_control(app: &mut FilmcraftApp, req: &ControlRequest) -> bool {
             app.engine_call = engine;
             let r = invoke(app, ctx, &again_id, again_params.clone()).map(|v| crate::hyprcut_export::annotate(app, &again_id, &again_params, v));
             app.engine_call = false;
-            let _ = reply.send(craft::automation::control::result_reply(r));
+            match again_job.get() {
+                Some(j) => filmcraft_engine::hyprcut_bg_job::finish(j, r),
+                None => drop(reply.send(craft::automation::control::result_reply(r))),
+            }
         },
         gone,
     );
     if waits {
         app.ui.status = waiting(app, id, &params);
+        if id == filmcraft_engine::hyprcut_import_window::SYNC {
+            let j = filmcraft_engine::hyprcut_bg_job::start(filmcraft_engine::hyprcut_import_window::SYNC);
+            job.set(Some(j));
+            let _ = req.reply.send(craft::automation::control::result_reply(Ok(json!({"running": true, "job": j}))));
+        }
     }
     waits
 }

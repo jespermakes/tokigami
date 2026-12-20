@@ -146,16 +146,8 @@ pub struct ClipFacts {
 /// the `AE.ADBE Motion` component > its parameter 2, as in his own files. None when the XML cannot
 /// be read.
 pub fn clip_facts(bytes: &[u8]) -> Option<HashMap<String, ClipFacts>> {
-    let expanded;
-    let raw: &[u8] = if bytes.starts_with(&[0x1f, 0x8b]) {
-        let mut out = Vec::new();
-        flate2::read::MultiGzDecoder::new(bytes).take(craft_prproj::MAX_DOCUMENT_BYTES as u64 + 1).read_to_end(&mut out).ok()?;
-        expanded = out;
-        &expanded
-    } else {
-        bytes
-    };
-    let doc = roxmltree::Document::parse(std::str::from_utf8(raw).ok()?).ok()?;
+    let raw = expand(bytes)?;
+    let doc = roxmltree::Document::parse(std::str::from_utf8(&raw).ok()?).ok()?;
     let root = doc.root_element();
     let ids: HashMap<&str, roxmltree::Node> = root.children().filter_map(|n| n.attribute("ObjectID").map(|id| (id, n))).collect();
     let refs = |n: roxmltree::Node<'_, '_>, tag: &str| -> Vec<roxmltree::Node<'_, '_>> {
@@ -186,6 +178,16 @@ pub fn clip_facts(bytes: &[u8]) -> Option<HashMap<String, ClipFacts>> {
         }
     }
     Some(out)
+}
+
+/// The project's XML: gunzipped when it is compressed (bounded as `craft-prproj` bounds it).
+pub(crate) fn expand(bytes: &[u8]) -> Option<std::borrow::Cow<'_, [u8]>> {
+    if !bytes.starts_with(&[0x1f, 0x8b]) {
+        return Some(std::borrow::Cow::Borrowed(bytes));
+    }
+    let mut out = Vec::new();
+    flate2::read::MultiGzDecoder::new(bytes).take(craft_prproj::MAX_DOCUMENT_BYTES as u64 + 1).read_to_end(&mut out).ok()?;
+    Some(std::borrow::Cow::Owned(out))
 }
 
 /// Mark the film's video clips that Premiere scaled to the frame, and give a held Motion Scale its
@@ -272,8 +274,10 @@ pub fn prepare(services: &dyn Services, pool: &MediaPool, data_dir: Option<&Path
     let (mut fragment, report) = filmcraft_interchange::import_with(&bytes, Format::Prproj, &opts).map_err(|e| format!("{path}: {e}"))?;
     let mut doc_report = craft_prproj::Report::default();
     let doc = craft_prproj::read(&bytes, base.as_deref(), &mut doc_report).map_err(|e| format!("{path}: {e}"))?;
-    let not_carried = filmcraft_interchange::hyprcut_interchange::not_carried(&report);
+    let mut not_carried = filmcraft_interchange::hyprcut_interchange::not_carried(&report);
     let mut report = report_lines(&report);
+    crate::hyprcut_premiere_titles::carry_into(&bytes, &mut fragment.project, &doc, &mut not_carried);
+    not_carried.extend(transition_lines(&doc));
     let fitted = match clip_facts(&bytes) {
         Some(facts) => carry_facts(&mut fragment.project, &doc, &facts),
         None => {
@@ -291,6 +295,24 @@ pub fn prepare(services: &dyn Services, pool: &MediaPool, data_dir: Option<&Path
         |p| (doc.saved_media.get(p).cloned().unwrap_or_else(|| p.to_string()), doc.relative_media.get(p).cloned()),
         progress,
     )
+}
+
+/// The transitions Tokigami has no match for, one line per kind with its count. A transition two
+/// clips share is counted once.
+fn transition_lines(doc: &craft_prproj::Document) -> Vec<String> {
+    let mut seen = HashSet::new();
+    let mut lines: BTreeMap<String, usize> = BTreeMap::new();
+    for t in doc.sequences.iter().flat_map(|q| &q.tracks) {
+        for tr in t.items.iter().flat_map(|i| &i.transitions) {
+            if !tr.object_id.is_empty() && !seen.insert(tr.object_id.clone()) {
+                continue;
+            }
+            if let Some(why) = filmcraft_interchange::hyprcut_interchange::unsupported_transition(&tr.name, t.kind == "audio") {
+                *lines.entry(why).or_default() += 1;
+            }
+        }
+    }
+    lines.into_iter().map(|(why, n)| if n > 1 { format!("{why} ({n} times)") } else { why }).collect()
 }
 
 /// A document read by any importer, before its footage is found.
@@ -765,6 +787,27 @@ mod tests {
         assert_eq!(*s.project, *project);
         assert!(s.is_dirty() && s.is_enabled("edit.undo"), "the edit and its undo are still there");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// craft-prproj drops its own "transition not supported" line, so a transition Tokigami lacks
+    /// became a Cross Dissolve with nothing said; a transition two clips share is one transition.
+    #[test]
+    fn a_transition_tokigami_lacks_is_on_the_not_carried_list_once() {
+        let tr = |head: bool, name: &str, id: &str| json!({"object_id": id, "head": head, "name": name, "duration": 1});
+        let item = |id: &str, trs: Value| {
+            json!({"object_id": id, "label": id, "start": 0, "end": 1, "source_in": 0, "source_out": 1, "speed": 1.0,
+                "media_path": null, "nested_sequence": null, "text": null, "audio_category": null, "effects": [], "motion": {}, "transitions": trs})
+        };
+        let doc: craft_prproj::Document =
+            serde_json::from_value(json!({"sequences": [{"object_uid": "u", "name": "S", "width": 1080, "height": 1920, "work_out": 0,
+            "tracks": [{"kind": "video", "index": 0, "muted": false, "items": [
+                item("a", json!([tr(false, "Light Sweep Zoom", "t1")])),
+                item("b", json!([tr(true, "Light Sweep Zoom", "t1"), tr(false, "Cross Dissolve", "t2")])),
+            ]}]}]}))
+            .unwrap();
+        let lines = transition_lines(&doc);
+        assert_eq!(lines.len(), 1, "{lines:?}");
+        assert!(lines[0].contains("Light Sweep Zoom") && !lines[0].contains("times"), "{lines:?}");
     }
 
     #[test]

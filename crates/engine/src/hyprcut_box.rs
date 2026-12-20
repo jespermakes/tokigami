@@ -372,16 +372,20 @@ pub fn check(project_path: &str) -> Option<Check> {
     let film_file = Path::new(project_path).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let sub = Path::new(project_path).parent().and_then(|d| d.file_name()).map(|n| n.to_string_lossy().into_owned());
     let via_sub = sub.filter(|n| n == "tokigami" || n == "hyprcut");
-    let names: Vec<(String, bool)> = std::fs::read_dir(&film_box)
-        .map(|rd| rd.flatten().map(|e| (e.file_name().to_string_lossy().into_owned(), e.file_type().is_ok_and(|t| t.is_dir()))).collect())
-        .unwrap_or_default();
+    // a folder that cannot be read (gone, or no permission) is not known to be a box
+    let Ok(rd) = std::fs::read_dir(&film_box) else {
+        remember(project_path, None);
+        return None;
+    };
+    let names: Vec<(String, bool)> = rd.flatten().map(|e| (e.file_name().to_string_lossy().into_owned(), e.file_type().is_ok_and(|t| t.is_dir()))).collect();
     let c = judge(&film_box, &film_file, via_sub.as_deref(), &names, &standard_dirs());
     learn(project_path, &film_box, &c);
     Some(c)
 }
 
 struct Known {
-    check: Check,
+    /// None: looked, and the folder could not be read
+    check: Option<Check>,
     at: web_time::Instant,
 }
 
@@ -389,12 +393,16 @@ static KNOWN: Mutex<Option<HashMap<String, Known>>> = Mutex::new(None);
 static LAYOUTS: Mutex<Option<HashMap<PathBuf, Layout>>> = Mutex::new(None);
 static ASKING: Mutex<Option<HashSet<String>>> = Mutex::new(None);
 
-fn learn(project_path: &str, film_box: &Path, c: &Check) {
+fn remember(project_path: &str, c: Option<Check>) {
     KNOWN
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
         .get_or_insert_with(HashMap::new)
-        .insert(project_path.to_string(), Known { check: c.clone(), at: web_time::Instant::now() });
+        .insert(project_path.to_string(), Known { check: c, at: web_time::Instant::now() });
+}
+
+fn learn(project_path: &str, film_box: &Path, c: &Check) {
+    remember(project_path, Some(c.clone()));
     if let Check::Box(layout) = c {
         LAYOUTS.lock().unwrap_or_else(PoisonError::into_inner).get_or_insert_with(HashMap::new).insert(film_box.to_path_buf(), *layout);
     }
@@ -421,20 +429,25 @@ pub fn forget(project_path: &str) {
     }
 }
 
-fn fresh(project_path: &str) -> Option<Check> {
+/// Some while the last look is recent, holding what it found (None: the folder could not be read).
+fn looked(project_path: &str) -> Option<Option<Check>> {
     let known = KNOWN.lock().unwrap_or_else(PoisonError::into_inner);
     known.as_ref()?.get(project_path).filter(|k| k.at.elapsed() < RECHECK).map(|k| k.check.clone())
 }
 
-fn last(project_path: &str) -> Option<Check> {
-    let known = KNOWN.lock().unwrap_or_else(PoisonError::into_inner);
-    known.as_ref()?.get(project_path).map(|k| k.check.clone())
+fn fresh(project_path: &str) -> Option<Check> {
+    looked(project_path).flatten()
 }
 
-/// For the window: what was last found for the film (None: not looked yet). Asks a worker again
-/// when that is stale; never touches the drive itself.
+fn last(project_path: &str) -> Option<Check> {
+    let known = KNOWN.lock().unwrap_or_else(PoisonError::into_inner);
+    known.as_ref()?.get(project_path).and_then(|k| k.check.clone())
+}
+
+/// For the window: what was last found for the film (None: not looked yet, or its folder could not
+/// be read). Asks a worker again when that is stale; never touches the drive itself.
 pub fn status(project_path: &str) -> Option<Check> {
-    if fresh(project_path).is_none() {
+    if looked(project_path).is_none() {
         let mut asking = ASKING.lock().unwrap_or_else(PoisonError::into_inner);
         let set = asking.get_or_insert_with(HashSet::new);
         if set.insert(project_path.to_string()) {

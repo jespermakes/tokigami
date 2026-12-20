@@ -49,6 +49,7 @@ pub mod hyprcut_format;
 pub mod hyprcut_ghost; // Hyprcut fork: an agent proposal, clip by clip (AG-06)
 pub mod hyprcut_grade;
 pub mod hyprcut_header_format; // Hyprcut fork: our own header (the lean film) and what other builds do
+pub mod hyprcut_import_window;
 pub mod hyprcut_interchange; // Hyprcut fork: other editors in and out
 pub mod hyprcut_keys;
 pub mod hyprcut_live;
@@ -66,6 +67,7 @@ pub mod hyprcut_notes; // Hyprcut fork: story notes
 pub mod hyprcut_online;
 pub mod hyprcut_prefetch;
 pub mod hyprcut_premiere;
+pub mod hyprcut_premiere_titles;
 pub mod hyprcut_proxy_failed;
 pub mod hyprcut_record;
 pub mod hyprcut_record_place;
