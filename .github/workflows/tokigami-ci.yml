@@ -1,16 +1,19 @@
 name: tokigami-ci
 
-# Every pull request into next or main, and every push to them: fmt, clippy -D warnings and the
-# workspace tests, on x86_64 and aarch64, plus the leak guard and the
-# workflows check. Required checks (stable names, do not rename without moving the branch rules):
-#   test (x86_64)   test (aarch64)   leak guard   workflows
-# The two `test` jobs sum up their arch's lint and test legs, and pass when a docs-only change
-# skipped the build.
-#
-# Build, lint and tests run through the suite's shared gate (storytold/craft-common-actions,
-# AGENTS.md rule 17), pinned to a commit: a change there must not turn our CI red overnight. Moving
-# the pin is a PR of its own. One gate call per arch, so a failed build on one arch does not skip
-# the other's legs.
+# Every pull request into next or main, and every push to them. Our own recipe (no shared gate):
+#   changes          is this docs only? (then the Rust jobs pass without building)
+#   fmt              cargo fmt --check
+#   clippy (ARCH)    cargo clippy --workspace --all-targets -- -D warnings
+#   test (ARCH)      cargo nextest on the members a PR touches and their dependents
+#                    (scripts/ci_select.py); pushes to main and next test the whole workspace
+#   leak guard       scripts/leak-guard.sh on what the change adds
+#   workflows        only tokigami-* files in .github/workflows
+# ARCH is x86_64 (ubuntu-24.04) and aarch64 (ubuntu-24.04-arm); both are required.
+# Required checks, stable names (rename only together with the branch rules):
+#   fmt, clippy (x86_64), clippy (aarch64), test (x86_64), test (aarch64), leak guard, workflows
+# The Rust jobs always run, so their names always report; on a docs-only change every step after
+# the first is skipped and the job passes. Caches are saved by pushes to main and next only;
+# pull requests restore them.
 
 on:
   pull_request:
@@ -128,80 +131,137 @@ jobs:
           done
           exit $bad
 
-  rust-x86_64:
-    name: x86_64
+  fmt:
+    name: fmt
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
-    permissions:
-      contents: read
-    uses: storytold/craft-common-actions/.github/workflows/gate.yml@54bbff3c23ce7cdc47b9c1673e822427f4a49853
-    with:
-      os: '["ubuntu-24.04"]'
-      # The same craft-fonts commit FilmCraft's CI built our base with.
-      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
-      targets: ""
-      free-disk-space: true
-      dev-strip: true
-      timeout-minutes: 150
-      linux-env: FILMCRAFT_REQUIRE_GPU=1
-      packages: >-
-        pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcursor-dev
-        libxrandr-dev libxi-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers
-        libasound2-dev libpulse-dev libvulkan1
-      lint-command: cargo fmt --check && cargo clippy --workspace --all-targets --locked -- -D warnings
-      # Every test, not the gate's select-tests: that needs each crate's reads of other crates'
-      # files declared in its Cargo.toml ([package.metadata.craft] reads), 15 missing in our tree.
-      command: cargo nextest run --workspace --lib --bins --tests --no-fail-fast --locked
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        if: needs.changes.outputs.rust == 'true'
+        with:
+          persist-credentials: false
+      - if: needs.changes.outputs.rust == 'true'
+        run: cargo fmt --check
+      - if: needs.changes.outputs.rust != 'true'
+        run: echo "docs-only change, nothing to format"
 
-  rust-aarch64:
-    name: aarch64
+  clippy:
+    name: clippy (${{ matrix.arch }})
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
-    permissions:
-      contents: read
-    uses: storytold/craft-common-actions/.github/workflows/gate.yml@54bbff3c23ce7cdc47b9c1673e822427f4a49853
-    with:
-      os: '["ubuntu-24.04-arm"]'
-      # The same craft-fonts commit FilmCraft's CI built our base with.
-      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
-      targets: ""
-      free-disk-space: true
-      dev-strip: true
-      timeout-minutes: 150
-      linux-env: FILMCRAFT_REQUIRE_GPU=1
-      packages: >-
-        pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcursor-dev
-        libxrandr-dev libxi-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers
-        libasound2-dev libpulse-dev libvulkan1
-      lint-command: cargo fmt --check && cargo clippy --workspace --all-targets --locked -- -D warnings
-      # Every test, not the gate's select-tests: that needs each crate's reads of other crates'
-      # files declared in its Cargo.toml ([package.metadata.craft] reads), 15 missing in our tree.
-      command: cargo nextest run --workspace --lib --bins --tests --no-fail-fast --locked
-
-  test-x86_64:
-    name: test (x86_64)
-    needs: [changes, rust-x86_64]
-    if: always()
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, os: ubuntu-24.04 }
+          - { arch: aarch64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    env:
+      RUST: ${{ needs.changes.outputs.rust }}
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
-      - env:
-          CHANGES: ${{ needs.changes.result }}
-          RUST: ${{ needs.rust-x86_64.result }}
+      - if: env.RUST != 'true'
+        run: echo "docs-only change, no build"
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        if: env.RUST == 'true'
+        with:
+          persist-credentials: false
+      - name: Build packages
+        if: env.RUST == 'true'
         run: |
-          echo "changes: $CHANGES, build/lint/test: $RUST"
-          [ "$CHANGES" = success ] && { [ "$RUST" = success ] || [ "$RUST" = skipped ]; }
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends pkg-config libxkbcommon-dev \
+            libwayland-dev libx11-dev libxcb1-dev libxcursor-dev libxrandr-dev libxi-dev \
+            libfontconfig1-dev libfreetype-dev libasound2-dev libpulse-dev libvulkan1 mesa-vulkan-drivers
+      - name: Toolchain (rust-toolchain.toml)
+        if: env.RUST == 'true'
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: env.RUST == 'true'
+        with:
+          shared-key: clippy-${{ matrix.arch }}
+          save-if: ${{ github.event_name == 'push' }}
+      - name: clippy
+        if: env.RUST == 'true'
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
-  test-aarch64:
-    name: test (aarch64)
-    needs: [changes, rust-aarch64]
-    if: always()
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
+  test:
+    name: test (${{ matrix.arch }})
+    needs: changes
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, os: ubuntu-24.04 }
+          - { arch: aarch64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    env:
+      RUST: ${{ needs.changes.outputs.rust }}
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      # The GPU tests run on Mesa's software Vulkan (lavapipe) instead of skipping.
+      FILMCRAFT_REQUIRE_GPU: "1"
     steps:
-      - env:
-          CHANGES: ${{ needs.changes.result }}
-          RUST: ${{ needs.rust-aarch64.result }}
+      - if: env.RUST != 'true'
+        run: echo "docs-only change, no build"
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        if: env.RUST == 'true'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Free disk space
+        if: env.RUST == 'true'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift &
+      - name: Build packages
+        if: env.RUST == 'true'
         run: |
-          echo "changes: $CHANGES, build/lint/test: $RUST"
-          [ "$CHANGES" = success ] && { [ "$RUST" = success ] || [ "$RUST" = skipped ]; }
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends pkg-config libxkbcommon-dev \
+            libwayland-dev libx11-dev libxcb1-dev libxcursor-dev libxrandr-dev libxi-dev \
+            libfontconfig1-dev libfreetype-dev libasound2-dev libpulse-dev libvulkan1 mesa-vulkan-drivers
+      - name: Toolchain (rust-toolchain.toml)
+        if: env.RUST == 'true'
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
+        if: env.RUST == 'true'
+        with:
+          tool: cargo-nextest@0.9.150
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: env.RUST == 'true'
+        with:
+          shared-key: test-${{ matrix.arch }}
+          save-if: ${{ github.event_name == 'push' }}
+      - name: Which members to test
+        id: select
+        if: env.RUST == 'true'
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = pull_request ]; then
+            sel=$(python3 scripts/ci_select.py --base "origin/$BASE_REF" --head HEAD)
+          else
+            sel=all
+          fi
+          echo "selected: $sel"
+          echo "selected ($RUNNER_ARCH): $sel" >> "$GITHUB_STEP_SUMMARY"
+          echo "members=$sel" >> "$GITHUB_OUTPUT"
+      - name: nextest
+        if: env.RUST == 'true'
+        env:
+          MEMBERS: ${{ steps.select.outputs.members }}
+        run: |
+          set -euo pipefail
+          case "$MEMBERS" in
+            none) echo "no member's tests are reached" ; exit 0 ;;
+            all) sel=(--workspace) ;;
+            *) sel=(); for m in $MEMBERS; do sel+=(-p "$m"); done ;;
+          esac
+          cargo nextest run "${sel[@]}" --lib --bins --tests --no-fail-fast --locked
