@@ -11,8 +11,9 @@ Two files:
 ## What this repo is
 
 Tokigami is a video editor for Omarchy and Linux. It is a fork of FilmCraft
-(`storytold/filmcraft`, MIT OR Apache-2.0), and we merge upstream every week. That shapes most of
-the rules below.
+(`storytold/filmcraft`, MIT OR Apache-2.0). We stopped merging upstream after FilmCraft
+`27a505393`: most of its daily changes rebuild code shared by its sister apps, which we don't need.
+We read it now and then and take the fixes we want by hand ("Taking fixes from upstream" below).
 
 Inside, the program is still called `filmcraft` and much of our code `hyprcut` (its working name).
 Leave those names alone.
@@ -22,7 +23,7 @@ Leave those names alone.
 | Branch | What it is | Who writes to it |
 |---|---|---|
 | `main` | the last release, plus urgent fixes | PRs only: from `next`, or an urgent fix |
-| `next` | what the next release will be | PRs only: features, fixes, upstream syncs |
+| `next` | what the next release will be | PRs only: features, fixes |
 | your branch | one piece of work | you |
 
 `next` is made from `main` right after the switch to this way of working. Until it exists, read
@@ -182,9 +183,8 @@ The binding text is in `AGENTS.md` (rules 18 to 36). Here is what they mean in p
 1. **No GPL code.** Nothing from Kdenlive, MLT or Shotcut, and no reading their source. Project
    files from those editors are read from the file format only. If you have read GPL source for a
    feature, someone else writes the code for it.
-2. **Our code in our own files.** New work goes in `hyprcut*.rs` and our own modules, behind
-   `crate::hyprcut::enabled()`, with one-line hooks into upstream files. Upstream moves fast; this
-   is how the weekly merge stays small. A change inside an upstream file needs a reason in the PR.
+2. **Change the code where it belongs.** The files that came from FilmCraft are ours now, and so
+   is `vendor/craft-libs`. Change them directly; there is no upstream merge to keep small.
 3. **No upstream names a user meets.** The FilmCraft and ArtCraft names, links and logos appear
    only in the credit on the start screen and in About. User-facing text goes through `tl!`; text
    that bypasses it goes through `hyprcut_names::shown()`.
@@ -216,31 +216,26 @@ Agents are welcome. Same rules, same review, plus:
 - Point your agent at `AGENTS.md` and this file. Most agents read `AGENTS.md` on their own;
   `CLAUDE.md` imports it for Claude Code. Keep your own setup's notes in a file outside the repo (a `CLAUDE.local.md` or a parent folder), never in a commit.
 
-## Upstream sync
+## Taking fixes from upstream
 
-A maintainer merges `upstream/main` into `next` about once a week:
+We don't merge FilmCraft or craft-libs. Now and then someone runs:
 
 ```
-git fetch upstream
-git switch -c upstream/sync-YYYY-MM-DD origin/next
-scripts/upstream-merge.sh          # merges, resolves the known files, stops on the rest
+scripts/upstream-watch.sh          # engine-side commits since our last look, noise left out
+scripts/upstream-watch.sh --all    # the same with debug prints, fmt, CI and pin bumps
 ```
 
-Open the PR, titled `#<sync issue>: Upstream sync YYYY-MM-DD`, with the upstream commit and the
-number of conflicts in the description. **Merge it
-with a merge commit, never squash or rebase**: the merge commit is what keeps upstream's history
-connected to ours, and every later sync depends on it.
+It fetches FilmCraft into the `upstream` remote and craft-libs into a bare mirror in your cache
+folder, and lists only commits in the crates we kept as a base: FilmCraft's engine, codecs, export,
+render, audio, project and platform crates, and the media crates we vendored from craft-libs. Their
+shared UI framework, documents, PDF and suite work are left out on purpose.
 
-The known files the script resolves as "keep ours": everything under `.github/` (upstream's CI,
-templates and service files never come in; a file upstream adds there is removed),
-`.coderabbit.yaml`, `sonar-project.properties`, `omastore.toml`, and their `README.md`,
-`CONTRIBUTING.md`, `ROADMAP.md`, `SECURITY.md`, `CHANGELOG.md`, `CLAUDE.md` and `AGENTS.md`.
-When upstream changed its own `AGENTS.md`, the script prints that diff: paste it in the PR, read
-it, and adopt what we want through a normal PR (an RFC if it changes a rule). Nothing upstream
-writes there binds us until we do. The script also stops if upstream adds an `AGENTS.md`,
-`CLAUDE.md` or `GEMINI.md` below the root, since agents would load it. Any other conflict stops the script with
-a list: fix those files by hand, `git add` them, and `git commit`. `scripts/upstream-merge.sh
---help` says the rest. A craft-libs pin move alone is its own PR (`AGENTS.md` rule 20).
+To take a fix: read it (`git show HASH`), copy the change into our crate or into
+`vendor/craft-libs/crates/<name>`, adapt it, and open a normal PR. Name the upstream commit in the
+commit message, for example `Taken from FilmCraft c4e987c11`; the code is MIT OR Apache-2.0. When
+you have looked through the list, `scripts/upstream-watch.sh --mark` moves the marker in
+`scripts/upstream-last-look.txt` to upstream's heads: commit that file in the same PR, or in a
+small one of its own.
 
 ## Merging a fix from `main` into `next`
 
@@ -289,7 +284,8 @@ process is not ours: its standards, RFCs, claims, shared CI, translation and fon
 corpus, release and nightly flows, and its `docs/gaps.md` and `docs/roadmap.md`. `AGENTS.md` has
 our rule for each (rule 4 for the docs). In short: translations go in `crates/ui-egui/src/i18n/*.tsv`, fonts and format
 code stay in this repository, the backlog is our GitHub issues, releases are `packaging/tokigami/`.
-We keep the craft-libs and other git pins at the commit upstream uses (`AGENTS.md` rule 20).
+craft-libs lives in `vendor/craft-libs` as our own code; the egui, winit and cpal forks stay
+git pins at the commit upstream last used (`AGENTS.md` rule 20).
 
 ## Credits
 

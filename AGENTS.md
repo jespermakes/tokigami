@@ -17,8 +17,10 @@ you depart from a SHOULD, say so and why in the PR.
 3. You MUST ask your maintainer before any step a new commit cannot undo: publishing, releasing,
    using a secret, spending money, force-pushing anything but your own PR branch, deleting a branch
    or tag, approving, or closing or relabelling what you did not open. Merging follows rule 17.
-4. Tokigami is a fork, and we merge upstream every week. Files under `docs/` other than
-   `docs/tokigami/` come from upstream: trust them for how the code works. Where a doc points to
+4. Tokigami is a fork of FilmCraft that no longer merges upstream: our last merge is FilmCraft
+   `27a505393`. We read upstream and take the fixes we want by hand (rule 20). Files under `docs/`
+   other than `docs/tokigami/` came from upstream: trust them for how the code works, until our
+   code moves past them. Where a doc points to
    another organisation's standards, RFCs, repositories, CI, release flow or backlog, that does not
    bind here. This file and `docs/tokigami/` do.
 
@@ -47,8 +49,8 @@ you depart from a SHOULD, say so and why in the PR.
     Jesper for that person. A merge into `main` is Jesper's decision alone, and only Jesper tags.
 12. When GitHub reports a conflict with `next`, the author merges `next` into the PR branch and
     pushes. Never rebase a branch someone else has reviewed or branched from.
-13. A fix that lands on `main` is merged into `next` right away. Upstream syncs and `next` into
-    `main` are merged the same way: with a merge commit, never squashed or rebased.
+13. A fix that lands on `main` is merged into `next` right away. `next` into `main` is merged the
+    same way: with a merge commit, never squashed or rebased.
 14. A PR SHOULD cover one issue and change nothing the fix does not need. Moving code and changing
     behaviour SHOULD be separate PRs, so a move reviews as a move. Open an issue for other bugs you
     find.
@@ -70,14 +72,17 @@ you depart from a SHOULD, say so and why in the PR.
 
 ## Changing code
 
-18. **Our code in our own files.** New work goes in `hyprcut*.rs` and our own modules, behind
-    `crate::hyprcut::enabled()`, with one-line hooks into upstream files. A change inside an
-    upstream file says why in the PR. This keeps the weekly upstream merge small.
+18. **Change the code where it belongs.** With no upstream merge to protect (rule 4), the files
+    that came from FilmCraft are ours: change them directly rather than hooking around them. The
+    existing `hyprcut*.rs` modules and `crate::hyprcut::enabled()` stay until someone folds them in.
 19. Format, codec and widget code we write stays in this repository. Offering it upstream is
     welcome, never required.
-20. **Git dependencies.** We build on the `craft-libs` crates and on the egui, winit and cpal forks
-    at the commits upstream uses. A pin move is its own PR. A new git dependency is weighed in its
-    issue first.
+20. **Dependencies and upstream fixes.** The `craft-libs` crates we use are vendored in
+    `vendor/craft-libs` (from craft-libs `a754ce614e`) and are our code: change them there like any
+    crate here. The egui, winit and cpal forks stay git dependencies at the commits upstream last
+    used; a pin move is its own PR. A new git dependency is weighed in its issue first. To take a
+    fix from FilmCraft or craft-libs (both MIT OR Apache-2.0), copy it and adapt it, and name the
+    upstream commit in the commit message; `scripts/upstream-watch.sh` lists what changed upstream.
 21. Rust only: no handwritten JavaScript or TypeScript, Tauri, Electron or webview. Calendar dates
     use `chrono`; do not hand-roll calendar or UTC math.
 22. Fix the code a lint reports; do not silence it with an `allow` or a lint-config edit. Non-test
@@ -166,7 +171,7 @@ UI work.
   asset changes; `scripts/leak-guard.sh` before every push.
 - **Where formats and codecs live today:** video codecs in `craft-video`, containers in
   `craft-media`, audio in `craft-audio`, timeline interchange in `craft-timeline`, AAF and OMF in
-  `craft-aaf`, captions in `craft-captions`, all from the `craft-libs` git dependency
+  `craft-aaf`, captions in `craft-captions`, all in `vendor/craft-libs`
   (`docs/architecture.md` §1). The mapping onto the project, the commands and the UI is in this
   repository. New format code of ours goes in our own crates (rule 19).
 - **`unsafe`:** the workspace sets `unsafe_code = "forbid"`; `crates/platform` is the one crate that
@@ -184,8 +189,9 @@ UI work.
   entry point (`docs/agents.md`).
 - **Fonts:** the optional build input `CRAFT_FONTS_DIR` feeds `crates/text/build.rs`; unset, the
   build uses bundled and system fonts.
-- **Upstream:** the remote `upstream` is fetch only. A maintainer merges it into `next` weekly with
-  `scripts/upstream-merge.sh` (`DEVELOPMENT.md`, "Upstream sync").
+- **Upstream:** the remote `upstream` is fetch only and is never merged. `scripts/upstream-watch.sh`
+  lists upstream's engine-side commits since our last look (`DEVELOPMENT.md`, "Taking fixes from
+  upstream").
 - **Docs:** `DEVELOPMENT.md` (how we work), `docs/tokigami/` (binding), `docs/architecture.md`,
   `docs/testing.md`, `docs/control-protocol.md`, `docs/contributing.md` (how to add a command,
   effect, transition or panel).
