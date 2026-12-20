@@ -207,6 +207,10 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: "0"
       # The GPU tests run on Mesa's software Vulkan (lavapipe) instead of skipping.
       FILMCRAFT_REQUIRE_GPU: "1"
+      # The UI test harness needs the accessibility tree every frame. Without a desktop
+      # session bus (CI has none) the on-demand gate turns it off and the harness panics,
+      # so CI keeps it always on, as the stock build does.
+      HYPRCUT_ACCESS_TREE: always
     steps:
       - if: env.RUST != 'true'
         run: echo "docs-only change, no build"
