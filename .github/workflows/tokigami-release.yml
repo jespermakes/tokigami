@@ -1,0 +1,103 @@
+name: tokigami-release
+
+# On a v* tag: build the x86_64 and aarch64 release archives with packaging/tokigami/build-release.sh
+# on GitHub's runners (ubuntu-24.04 and ubuntu-24.04-arm, glibc 2.39 on both, the same floor as the
+# hand-built archives), write SHA256SUMS and attach everything to a DRAFT release. It never
+# publishes: a maintainer reads the draft, installs it, and presses publish.
+#
+# Our own steps, not craft-common-actions: the archive layout, the --version check and the icon set
+# are Tokigami's (build-release.sh), and the suite's release workflow builds FilmCraft's packages.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tokigami-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            os: ubuntu-24.04
+          - arch: aarch64
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+      - name: Build packages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends pkg-config libasound2-dev \
+            libpulse-dev libwayland-dev libxkbcommon-dev libfontconfig1-dev libfreetype-dev
+      - name: Rust (rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Tag matches CHANGELOG
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          v=$(sed -n 's/^## v\([0-9][0-9.]*\).*/\1/p' CHANGELOG.md | head -n1)
+          [ "v$v" = "$TAG" ] || { echo "::error::tag $TAG but CHANGELOG.md's first heading is v$v"; exit 1; }
+      - name: Build the archive
+        run: nice packaging/tokigami/build-release.sh dist
+      - name: Glibc floor
+        run: |
+          floor=$(objdump -T target/release/filmcraft | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -n1)
+          echo "newest glibc symbol version: $floor"
+          echo "glibc floor ($ARCH): $floor" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          ARCH: ${{ matrix.arch }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tokigami-${{ matrix.arch }}
+          path: |
+            dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  draft:
+    name: draft release
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: dist
+          merge-multiple: true
+      - name: SHA256SUMS
+        working-directory: dist
+        run: |
+          ls -l
+          [ "$(ls ./*.tar.gz | wc -l)" = 2 ] || { echo "::error::expected two archives"; exit 1; }
+          sha256sum ./*.tar.gz | sed 's# \./# #' | sort -k2 > SHA256SUMS
+          cat SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Attach to a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" -R "$REPO" --json isDraft -q .isDraft > draft 2>/dev/null; then
+            # A release for this tag exists: add the files only while it is still a draft.
+            [ "$(cat draft)" = true ] || { echo "::error::release $TAG is already published; not touching it"; exit 1; }
+            gh release upload "$TAG" -R "$REPO" --clobber dist/*.tar.gz dist/SHA256SUMS
+          else
+            gh release create "$TAG" -R "$REPO" --draft --verify-tag --generate-notes \
+              --title "Tokigami $TAG" dist/*.tar.gz dist/SHA256SUMS
+          fi
