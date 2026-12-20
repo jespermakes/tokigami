@@ -892,6 +892,9 @@ fn route_command(
     if let Some(r) = crate::hyprcut_export_status::command(app, id, &params) {
         return r;
     } // Hyprcut fork: export details
+    if let Some(r) = crate::hyprcut_box::command(app, ctx, id, &params) {
+        return r; // Hyprcut fork: Move and Gather ask first
+    }
     if let Some(r) = crate::hyprcut_save_card::command(app, ctx, id, &params) {
         return r;
     } // Hyprcut fork: the failed-save card

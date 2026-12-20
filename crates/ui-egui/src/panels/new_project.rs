@@ -21,6 +21,8 @@ pub(crate) struct Request {
     name: String,
     /// The folder the project's file goes into; `None` starts it unsaved.
     folder: Option<String>,
+    /// Hyprcut fork (film folder): a script to bring into the new film's folder.
+    script: Option<String>,
     /// How creating it went.
     outcome: OnceLock<Result<(), String>>,
 }
@@ -28,10 +30,13 @@ pub(crate) struct Request {
 impl Request {
     #[cfg(test)]
     pub(crate) fn unsaved(name: &str) -> Self {
-        Self { name: name.into(), folder: None, outcome: OnceLock::new() }
+        Self { name: name.into(), folder: None, script: None, outcome: OnceLock::new() }
     }
 
     fn path(&self) -> Option<String> {
+        if crate::hyprcut_box::on() {
+            return self.folder.as_ref().map(|place| crate::hyprcut_box::film_path(place, &self.name)); // Hyprcut fork: the film folder
+        }
         self.folder.as_ref().map(|folder| Path::new(folder).join(file_name(&self.name)).to_string_lossy().into_owned())
     }
 
@@ -40,6 +45,7 @@ impl Request {
         let mut params = json!({"name": self.name, "force": discard});
         if let Some(path) = self.path() {
             params["path"] = json!(path);
+            crate::hyprcut_box::new_params(&mut params, self.script.as_deref()); // Hyprcut fork: the film folder
         }
         app.session.execute("file.newProject", params)
     }
@@ -88,7 +94,7 @@ fn suggestion(services: &dyn Services, folder: &str) -> String {
     let taken = if folder.is_empty() { Vec::new() } else { names_in(services, folder) };
     let mut name = base.to_string();
     let mut n = 1;
-    while taken.contains(&file_name(&name).to_lowercase()) {
+    while taken.contains(&crate::hyprcut_box::taken_key(file_name(&name), &name)) {
         n += 1;
         name = format!("{base} {n}");
     }
@@ -103,6 +109,9 @@ fn is_folder(services: &dyn Services, folder: &str) -> bool {
 fn start_folder(app: &FilmcraftApp) -> String {
     let services = &*app.session.services;
     let last = app.session.prefs.general.new_project_folder.clone();
+    if let Some(place) = crate::hyprcut_box::start_place(services, &last) {
+        return place; // Hyprcut fork: Videos/Tokigami
+    }
     [Some(last), services.documents_dir(), services.home_dir()].into_iter().flatten().find(|folder| is_folder(services, folder)).unwrap_or_default()
 }
 
@@ -116,6 +125,9 @@ fn refusal(services: &dyn Services, request: &Request) -> Option<String> {
         return Some(tlf!("A project name can't contain {characters}", characters = "/ \\ : * ? \" < > |"));
     }
     let folder = request.folder.as_ref()?;
+    if let Some(r) = crate::hyprcut_box::refusal(services, folder, &request.name) {
+        return r; // Hyprcut fork: the place is made; a folder of the film's name is taken
+    }
     if !Path::new(folder).is_absolute()
         || matches!(services.list_dir(folder), Some(Err(e)) if matches!(e.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory))
     {
@@ -140,7 +152,10 @@ pub(crate) fn open(app: &mut FilmcraftApp, ctx: &egui::Context) -> Result<Value,
         if folders {
             rows.push(Param::new("location", tl!("Location"), ParamKind::text(folder.clone())).browse(PathKind::Folder).browse_enabled(can_browse));
         }
-        ParamDialog::new("newProject", tl!("New Project"), rows)
+        if crate::hyprcut_box::on() {
+            rows = crate::hyprcut_box::rows(&suggested, &folder, folders, can_browse); // Hyprcut fork: New Film
+        }
+        ParamDialog::new("newProject", crate::hyprcut_box::title(), rows)
             .ok_label(tl!("Create").into())
             .ok_key("create")
             .opens_on_field(true)
@@ -194,6 +209,7 @@ impl FormOwner for NewProject {
         let request = Request {
             name: clean(fields.text("name").unwrap_or_default()).to_owned(),
             folder: self.folders.then(|| filmcraft_engine::export_tools::expand_home(fields.text("location").unwrap_or_default().trim())),
+            script: fields.text("script").map(str::to_owned), // Hyprcut fork: the film folder
             outcome: OnceLock::new(),
         };
         if let Some(reason) = refusal(&*app.session.services, &request) {

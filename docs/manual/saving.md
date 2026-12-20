@@ -24,6 +24,64 @@ name. Inside, the two hold the same thing.
 
 **File ▸ Revert** throws away everything since the last save, after asking.
 
+## The film's folder
+
+A film is one folder. Everything that belongs to it lands there, laid out the same way every time:
+
+```
+Videos/Tokigami/Door/
+  Door.tokigami      the film
+  footage/           camera files
+  sound/
+    vo/raw/          your voice-over takes from Record
+    vo/cut/          the VO cut
+    music/
+    sfx/
+  art/               stills, graphics, titles
+  script/            the script
+  exports/           what you export
+    rough-cut/       the agent's rough cut
+```
+
+**New film** (<kbd>n</kbd> on Start, or **File ▸ New ▸ Project**) asks for the film's name, a
+place and, if you like, a script. It makes `<place>/<Film name>/` with every folder above already
+in it, so you can see at once where things go, and puts the film file inside. The script you pick
+is copied into `script/`; the original stays where it was. The place starts as `Videos/Tokigami`
+and then remembers the last one you used.
+
+Record puts its takes in `sound/vo/raw/` and its script in `script/`, exports go to `exports/`
+unless you pick somewhere else, and the agent's rough cut works in `exports/rough-cut/`. Nothing
+works out a film's paths on its own.
+
+**Footage stays where it is.** Bringing footage in links it in place; nothing is copied. When you
+want the film to hold everything, **File ▸ Gather into Film Folder** (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>)
+copies every linked file that lies outside the folder into it: camera files to `footage/`, sound to
+`sound/` (voice-over, music and effects each to their own folder), stills and graphics to `art/`,
+each in a folder named after the one it came from. It says how many files and how much first, and
+copies only when you say yes. It runs in the background with a progress bar and a Cancel, never
+writes over a file that is there (a copy of the same name gets `-2`), and leaves the originals
+where they are. Then the film plays from the copies, and the whole relink is one undo step.
+
+### A film in a shared folder
+
+A film saved straight into your home folder, Documents, Videos, Desktop or Downloads, or into a
+folder that holds other films or other files, is not in a folder of its own. Tokigami writes no
+folders there: Record, Gather and the agent's folders say so and offer **Move Film into Its Own
+Folder** (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>, also in the File menu). Auto Save
+keeps its copies of such a film in Tokigami's own data folder instead, so recovery still finds
+them.
+
+Move says where the film will go and asks first. Then it makes `<folder>/<Film name>/` (or
+`<Film name>-2/` when that name is taken), saves the film there, takes its kept versions and Auto Save
+copies along and removes the old file. Every clip stays linked wherever it is. Move can't be undone, but you can
+always move the file back yourself.
+
+### Films with numbered folders
+
+A film whose folder has numbered folders (`1-footage`, `2-sound`, `3-art`, `4-exports`,
+`5-notes`), with the film in it or in a `tokigami` folder inside it, keeps that layout: takes go to
+`2-sound/vo/raw`, exports to `4-exports`, stills to `3-art`, and nothing is moved or renamed.
+
 ## Net one: the crash copy
 
 While a film has unsaved changes, Tokigami writes a copy of it a moment after each change (at most

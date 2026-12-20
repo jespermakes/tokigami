@@ -68,6 +68,7 @@ pub mod hyprcut_access;
 pub mod hyprcut_access_tree; // Hyprcut fork: the access tree only while an agent reads it
 pub mod hyprcut_agent;
 pub mod hyprcut_alt_takes; // Hyprcut fork: the mark on clips with alternative takes (AG-13)
+pub mod hyprcut_box; // Hyprcut fork: the film folder
 pub mod hyprcut_brand;
 pub mod hyprcut_busy;
 pub mod hyprcut_caption_look;

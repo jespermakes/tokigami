@@ -787,6 +787,7 @@ pub fn chosen<'a>(takes: impl IntoIterator<Item = &'a TakeRecord>) -> Option<&'a
 
 /// Whether the box has a script and whether it has takes (`takes.jsonl`). Reads the drive: on a worker.
 pub fn box_uses(film_box: &Path) -> (bool, bool) {
+    crate::hyprcut_box::probe_layout(film_box); // film folder: plain or numbered box
     (!find_scripts(film_box).is_empty(), out_dir(film_box).join("takes.jsonl").is_file())
 }
 
@@ -795,6 +796,8 @@ pub fn box_uses(film_box: &Path) -> (bool, bool) {
 pub fn uses(s: &mut Session) -> (Option<bool>, Option<bool>) {
     follow_film(s);
     let film_box = s.path.as_deref().and_then(film_box);
+    // film folder: a worker learns whether the film is in a box; a shared folder is never looked in
+    let shared = s.path.as_deref().and_then(crate::hyprcut_box::status).is_some_and(|c| !c.is_box());
     let r = &mut s.hyprcut_record;
     let u = &mut r.uses;
     if let Some(rx) = &u.looking
@@ -812,7 +815,7 @@ pub fn uses(s: &mut Session) -> (Option<bool>, Option<bool>) {
         u.has_takes = Some(true);
     }
     let stale = u.asked.is_none_or(|at| at.elapsed() >= USES_RECHECK);
-    if let Some(film_box) = film_box.filter(|_| stale && u.looking.is_none()) {
+    if let Some(film_box) = film_box.filter(|_| stale && u.looking.is_none() && !shared) {
         let (tx, rx) = mpsc::channel();
         let spawned = std::thread::Builder::new().name("hyprcut-record-uses".into()).spawn(move || {
             let _ = tx.send(box_uses(&film_box));
@@ -827,21 +830,17 @@ pub fn uses(s: &mut Session) -> (Option<bool>, Option<bool>) {
 
 /// The film's box: the folder above `hyprcut/` when the film lives there, else the film's folder.
 pub fn film_box(project_path: &str) -> Option<PathBuf> {
-    let dir = Path::new(project_path).parent()?;
-    if dir.file_name().is_some_and(|n| n == "hyprcut" || n == "tokigami") {
-        return dir.parent().map(Path::to_path_buf);
-    }
-    Some(dir.to_path_buf())
+    crate::hyprcut_box::box_dir(project_path) // film folder: one box function for every writer
 }
 
-/// Where the takes of a film go.
+/// Where the takes of a film go (`sound/vo/raw`, or `2-sound/vo/raw` in a numbered box).
 pub fn out_dir(film_box: &Path) -> PathBuf {
-    film_box.join("2-sound").join("vo").join("raw")
+    crate::hyprcut_box::box_subdir(film_box, crate::hyprcut_box::Role::VoRaw)
 }
 
 /// The folder in the box that scripts are copied and pasted into.
 pub fn script_dir(film_box: &Path) -> PathBuf {
-    film_box.join(SCRIPT_DIR)
+    crate::hyprcut_box::box_subdir(film_box, crate::hyprcut_box::Role::Script)
 }
 
 /// The box's own script folder: everything in it counts as a script.
@@ -1276,6 +1275,7 @@ fn state(s: &mut Session, _p: &Value) -> Result<Value> {
         "hasScript": has_script,
         "hasTakes": has_takes,
     });
+    out["shared"] = crate::hyprcut_box::shared_state(s.path.as_deref()); // film folder: why Record writes nothing here
     out["unsavedTakes"] = json!(unsaved); // RE-03: takes not in the box yet (outside the macro: it is at its depth)
     Ok(out)
 }
@@ -1290,7 +1290,9 @@ fn page(s: &mut Session, p: &Value) -> Result<Value> {
         listen_stop(s, &Value::Null)?;
     }
     s.hyprcut_record.page_open = open;
-    if open && s.hyprcut_record.phase == Phase::Empty && s.path.is_some() {
+    // film folder: a film in a shared folder shows the move offer, not an error
+    let shared = s.path.as_deref().and_then(crate::hyprcut_box::status_now).is_some_and(|c| !c.is_box());
+    if open && s.hyprcut_record.phase == Phase::Empty && s.path.is_some() && !shared {
         open_script(s, &json!({}))?;
     }
     state(s, p)
@@ -1299,8 +1301,12 @@ fn page(s: &mut Session, p: &Value) -> Result<Value> {
 /// The box a command works on: `box` when given, else the open film's.
 fn box_for(s: &Session, p: &Value, cmd: &str) -> Result<PathBuf> {
     match str_p(p, "box") {
-        Some(b) => Ok(PathBuf::from(b)),
-        None => s.path.as_deref().and_then(film_box).ok_or_else(|| bad(cmd, "save the film first: the script and the takes go in its box")),
+        Some(b) => {
+            let b = PathBuf::from(b);
+            crate::hyprcut_save::off_thread(|| crate::hyprcut_box::probe_layout(&b)); // film folder: its layout
+            Ok(b)
+        }
+        None => crate::hyprcut_box::writable_box(s, cmd), // film folder: never a shared folder
     }
 }
 

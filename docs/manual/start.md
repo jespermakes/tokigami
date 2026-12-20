@@ -21,7 +21,7 @@ Under the box are four ways in. Each has a key, and the key works while Start is
 | Key | What it does |
 |---|---|
 | <kbd>i</kbd> | **new film from footage**: opens [quick import](/manual/import). What you pick goes into a new film, and the page turns to Edit. With a film open it reads **add footage** and adds to that film. |
-| <kbd>n</kbd> | **new film**: asks for a name and a folder, then opens an empty film. The dialog says "New Project": a project and a film are the same thing here. |
+| <kbd>n</kbd> | **new film**: asks for the film's name, a place (`Videos/Tokigami` the first time, then the last place you used) and, if you like, a script. It makes the film's own folder in that place, with its folders inside, and opens an empty film. See [Saving: the film's folder](/manual/saving#the-films-folder). |
 | <kbd>o</kbd> | **open a film**: a picker of the films it can find. Type to narrow the list, <kbd>Enter</kbd> opens. |
 | <kbd>p</kbd> | **from premiere**: the same picker, showing only Premiere projects (`.prproj`). The one you pick opens as a new film. See [Bring footage in](/manual/import#premiere-projects). |
 

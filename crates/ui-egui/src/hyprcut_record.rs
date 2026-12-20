@@ -153,6 +153,8 @@ fn take_events(app: &mut FilmcraftApp, events: &mut Vec<egui::Event>) {
     let lines = app.session.hyprcut_record.script.chapters.get(chapter - 1).map_or(0, |c| c.lines.len());
     let at = cursor(lines);
     let mut moved = at;
+    let shared = !filmcraft_engine::hyprcut_box::shared_state(app.session.path.as_deref()).is_null(); // film folder
+    let mut move_film = false;
     let script = next_script(&app.session.hyprcut_record);
     let heard = {
         let ls = &app.session.hyprcut_record.listen;
@@ -174,7 +176,8 @@ fn take_events(app: &mut FilmcraftApp, events: &mut Vec<egui::Event>) {
             return true;
         }
         let ours = match (phase, key) {
-            (Phase::Empty, Key::P | Key::O) => true,
+            (Phase::Empty, Key::M) => shared,
+            (Phase::Empty, Key::P | Key::O) => !shared,
             (Phase::Ready, Key::P | Key::H) => true,
             (Phase::Listen, Key::Space | Key::Escape | Key::L | Key::R | Key::ArrowLeft | Key::ArrowRight) => true,
             (Phase::Ready | Phase::ChapterDone, Key::L) => true,
@@ -196,6 +199,7 @@ fn take_events(app: &mut FilmcraftApp, events: &mut Vec<egui::Event>) {
         }
         if *pressed && !*repeat {
             match (phase, key) {
+                (Phase::Empty, Key::M) => move_film = true,
                 (Phase::Empty | Phase::Ready, Key::P) => pick = true,
                 (Phase::Empty, Key::O) => asked.push(("record.folder", json!({}))),
                 (Phase::Ready, Key::H) => asked.push(("record.intro", json!({}))),
@@ -242,6 +246,9 @@ fn take_events(app: &mut FilmcraftApp, events: &mut Vec<egui::Event>) {
     }
     if pick {
         pick_script(app);
+    }
+    if move_film {
+        let _ = crate::hyprcut_box::ask_move(app); // film folder: the card says where it goes
     }
     if close {
         set_open(app, false);
@@ -560,7 +567,10 @@ fn card_intro(app: &mut FilmcraftApp, ui: &mut egui::Ui, cx: Card, st: &Value, l
     // the ways in: under the steps, or in their own column on the right
     let ways = if cols { pos2(x0 + left_w + 48.0, steps_top - lead_h - 34.0) } else { pos2(x0, y + 4.0) };
     // where it stands, and the buttons
-    let (status, sc) = if !err.is_empty() {
+    let shared = st["shared"]["words"].as_str().map(str::to_string); // film folder: no box folders in a shared folder
+    let (status, sc) = if let Some(words) = &shared {
+        (words.clone(), l.warn)
+    } else if !err.is_empty() {
         (err.clone(), l.red)
     } else if has_script {
         (format!("the script is in: {}", short(&script_name(st), 60)), l.ok)
@@ -585,7 +595,7 @@ fn card_intro(app: &mut FilmcraftApp, ui: &mut egui::Ui, cx: Card, st: &Value, l
     if cols {
         intro_facts(app, &p, (x0, x1, inner), y + 8.0, st, l);
     }
-    if has_script || !saved {
+    if has_script || !saved || shared.is_some() {
         let after = wy + 76.0;
         if !cols {
             intro_facts(app, &p, (x0, x1, inner), after, st, l);
@@ -595,6 +605,17 @@ fn card_intro(app: &mut FilmcraftApp, ui: &mut egui::Ui, cx: Card, st: &Value, l
         let (_, got) = button(app, ui, pos2(ways.x, wy), Btn { label: "Got it", key: "space", primary: true, id: "introClose" }, l);
         if got {
             run(app, "record.intro", json!({"open": false}));
+        }
+        return;
+    }
+    if shared.is_some() {
+        let (w1, go) = button(app, ui, pos2(ways.x, wy), Btn { label: tl!("Move Film into Its Own Folder"), key: "M", primary: true, id: "moveFilm" }, l);
+        let (_, back) = button(app, ui, pos2(ways.x + w1 + 14.0, wy), Btn { label: "Back to Edit", key: "esc", primary: false, id: "close" }, l);
+        if go {
+            let _ = crate::hyprcut_box::ask_move(app);
+        }
+        if back {
+            set_open(app, false);
         }
         return;
     }
@@ -678,14 +699,20 @@ fn intro_facts(app: &FilmcraftApp, p: &egui::Painter, (x0, x1, inner): (f32, f32
     fy += 22.0;
     match box_dir.filter(|_| saved) {
         Some(b) => {
-            row(p, fy, (x0, x1), "the box", &format!("{} · the film's project folder", elide_path(&b, 48)), l.blue, l);
+            let what = if st["shared"].is_null() { "the film's project folder" } else { "shared with other files: not a box" };
+            row(p, fy, (x0, x1), "the box", &format!("{} · {what}", elide_path(&b, 48)), l.blue, l);
             fy += 32.0;
-            row(p, fy, (x0, x1), "takes go to", &elide_path(&format!("{b}/2-sound/vo/raw"), 62), l.text, l);
+            let takes = filmcraft_engine::hyprcut_record::out_dir(std::path::Path::new(&b)); // film folder: the box's own layout
+            if st["shared"].is_null() {
+                row(p, fy, (x0, x1), "takes go to", &elide_path(&takes.to_string_lossy(), 62), l.text, l);
+            } else {
+                row(p, fy, (x0, x1), "takes go to", tl!("nowhere yet: the film needs a folder of its own"), l.warn, l);
+            }
         }
         None => {
             row(p, fy, (x0, x1), "the box", "none yet: a film gets its box, its project folder, when it is saved", l.warn, l);
             fy += 32.0;
-            row(p, fy, (x0, x1), "takes go to", "the box's 2-sound/vo/raw, one WAV per take", l.text, l);
+            row(p, fy, (x0, x1), "takes go to", "the box's sound/vo/raw, one WAV per take", l.text, l);
         }
     }
     fy += 32.0;

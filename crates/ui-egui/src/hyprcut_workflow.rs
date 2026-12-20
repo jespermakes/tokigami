@@ -251,8 +251,11 @@ pub fn card_room() -> f32 {
 }
 
 /// Makes the card's folders on a worker, once per set of folders.
-fn make_folders(how: &wf::How, ctx: &egui::Context) {
+fn make_folders(how: &wf::How, ctx: &egui::Context, film: Option<&str>) {
     let dirs: Vec<PathBuf> = how.folders.iter().map(|(_, d)| d.clone()).collect();
+    if !film.is_some_and(filmcraft_engine::hyprcut_box::known_box) {
+        return; // film folder: never box folders in a shared folder, nor before a worker knows
+    }
     let Ok(mut made) = MADE.lock() else { return };
     if dirs.is_empty() || made.as_ref().is_some_and(|(d, _)| *d == dirs) {
         return;
@@ -276,7 +279,7 @@ fn card(app: &mut FilmcraftApp, ui: &mut egui::Ui, p: &egui::Painter, [left, rig
     let ctx = ui.ctx().clone();
     let known = found(app, &ctx);
     let Some(how) = wf::how(step, &places(app, known.as_ref())) else { return top };
-    make_folders(&how, &ctx);
+    make_folders(&how, &ctx, app.session.path.as_deref());
     let made = MADE.lock().ok().and_then(|m| m.as_ref().and_then(|(_, r)| r.clone()));
     let h_est = CARD_H.lock().map_or(300.0, |h| if *h > 0.0 { *h } else { 300.0 });
     let r = Rect::from_min_size(pos2(left, top), vec2(right - left, h_est));

@@ -118,10 +118,10 @@ the film. The folders for a job's result are made when that job first needs them
 |---|---|
 | `~/films/my-film/` | the film's folder, the *box*: your film file and everything below |
 | `~/films/my-film/script/` | the script. [Record](/manual/record) copies or pastes it in here. |
-| `~/films/my-film/2-sound/vo/raw/` | your voice-over takes, a folder per chapter, one WAV per take |
+| `~/films/my-film/sound/vo/raw/` | your voice-over takes, a folder per chapter, one WAV per take |
 | `~/films/my-film/footage/` | your footage, for the rough cut (or tell the agent where it is) |
-| `~/films/my-film/vocut/` | the VO cut's result |
-| `~/films/my-film/roughcut/` | the rough cut's working folder and its result |
+| `~/films/my-film/sound/vo/cut/` | the VO cut's result |
+| `~/films/my-film/exports/rough-cut/` | the rough cut's working folder and its result |
 | `~/.local/share/tokigami/` | Tokigami's own settings, autosave and crash recovery |
 | `~/.local/share/tokigami/addons/` | the VO cut and rough cut tools, when your agent sets them up |
 | `~/.local/lib/tokigami/` | the program itself |

@@ -83,7 +83,11 @@ fn auto_watch(app: &FilmcraftApp, ctx: &egui::Context) {
         return;
     }
     AUTO_FOR.with(|a| *a.borrow_mut() = path.clone());
-    if let Some(room) = path.as_deref().and_then(filmcraft_engine::hyprcut_record::film_box).map(|b| b.join("roughcut")) {
+    if let Some(room) = path
+        .as_deref()
+        .and_then(filmcraft_engine::hyprcut_record::film_box)
+        .map(|b| filmcraft_engine::hyprcut_box::box_subdir(&b, filmcraft_engine::hyprcut_box::Role::RoughCut))
+    {
         let _ = watch(ctx, room);
     }
 }
@@ -104,7 +108,7 @@ pub fn command(app: &mut FilmcraftApp, ctx: &egui::Context, id: &str, params: &V
     let room = match params.get("room").and_then(Value::as_str) {
         Some(r) => PathBuf::from(r),
         None => match app.session.path.as_deref().and_then(filmcraft_engine::hyprcut_record::film_box) {
-            Some(b) => b.join("roughcut"),
+            Some(b) => filmcraft_engine::hyprcut_box::box_subdir(&b, filmcraft_engine::hyprcut_box::Role::RoughCut), // film folder
             None => return Some(Err(tl!("Save the film first, or name the rough cut's folder").to_string())),
         },
     };

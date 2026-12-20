@@ -437,6 +437,9 @@ fn range_with_warnings(s: &Session, project: &Project, seq: ItemId, v: Option<&V
 /// Where exports go when no path is given: next to the saved project, else ~/Movies, else the
 /// home directory, else the temporary directory.
 pub fn default_export_dir(s: &Session) -> PathBuf {
+    if let Some(d) = crate::hyprcut_box::export_dir(s) {
+        return d; // Hyprcut fork: the film folder's `exports`
+    }
     if let Some(d) = s.path.as_deref().and_then(|p| Path::new(p).parent()).filter(|d| !d.as_os_str().is_empty()) {
         return d.to_path_buf();
     }
