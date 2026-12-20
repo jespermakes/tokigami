@@ -63,12 +63,13 @@ The mark is a red pixel seal with 時 on it.
 
 ## Who makes it
 
-Tokigami is made by [Jesper Makes](https://jespermakes.com). Jesper is a Danish woodworker and
+[Jesper Makes](https://jespermakes.com) started Tokigami. Jesper is a Danish woodworker and
 YouTuber. He started woodworking and YouTube in 2020 with no background in either, and he has told
 stories on YouTube ever since. He cuts his own films in Tokigami, on Omarchy, every week. It is his
 only editor, which is a good reason for it never to lose work.
 
-It is open source, so the next person can fix what bugs them. See [contribute](/contribute).
+He doesn't make it alone. Who makes it with him is on the [people](/people) page. It is open
+source, so the next person can fix what bugs them. See [contribute](/contribute).
 
 ## Built on FilmCraft
 

@@ -44,7 +44,7 @@ echo "== live check"
 sleep 3
 fail=0
 for path in / /manual /manual/start /manual/record /vo-cut /rough-cut /agents /tips /videos \
-  /install /faq /about /philosophy /roadmap /contribute; do
+  /install /faq /about /people /philosophy /roadmap /contribute; do
   code=$(curl -s -o /dev/null -w '%{http_code}' "https://tokigami.org$path")
   printf '%s %s\n' "$code" "$path"
   [[ $code == 200 ]] || fail=1

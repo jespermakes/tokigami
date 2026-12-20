@@ -37,3 +37,22 @@ sync_github_name = true   # use the name on your public GitHub profile as displa
 
 Names show for entries committed by their own user (or by a maintainer with a `consent_source`).
 Delete your entry to remove your names. Git author names and emails are never recorded.
+
+## Tokigami's people
+
+Tokigami names the people who started it and make it in one list: the `[tokigami.<login>]` tables
+at the end of [`contributors/people.toml`](../contributors/people.toml) (`name`, `role`, `about`, `links.<kind>`,
+`consent_source`, in the order shown). The FilmCraft contributor list above stays as it is.
+
+- **App:** About (the card) lists them, one line each (`crates/ui-egui/src/hyprcut_people.rs`, the
+  file compiled in). The Start page names no person: its credit ends in "tokigami.org" and a
+  "people" link that opens About (`app.about`); the hero line and the key bar say "tokigami.org".
+- **Site:** `/people` is `docs/site/people.md`; `site/scripts/assemble.mjs` puts the list where it
+  says `<!-- people -->` (`site/scripts/people.mjs`). The footer's "these people" links to it.
+- **Consent:** a person is listed only once they said yes to being credited, with the name and
+  link they want, and `consent_source` records where and when. Usually Jesper asks the people who
+  contribute; anyone may also add their own table in their own PR. Empty means not yet: the app and the site leave them out. To see
+  them anyway, marked "waiting for consent", run the lab with `HYPRCUT_SHOW_PENDING=1` or build the
+  site with `TG_SHOW_PENDING=1`; `site/scripts/check.mjs` refuses to deploy a page carrying that mark.
+- **Changing it:** add or edit your own table in a PR you open yourself. A maintainer adds someone
+  else only when that person said yes, and writes where in `consent_source`.

@@ -403,3 +403,60 @@ starlight-menu-button button {
   border-radius: 0 !important;
   box-shadow: none !important;
 }
+
+/* /people: the list from contributors/people.toml (site/scripts/people.mjs). */
+.sl-markdown-content ul.tg-people {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+  border-top: 1px solid var(--tg-raise);
+}
+.sl-markdown-content ul.tg-people li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0;
+  padding: 0.75rem 0;
+  margin: 0;
+  border-bottom: 1px solid var(--tg-raise);
+}
+.tg-people .tg-name {
+  font-size: var(--sl-text-lg);
+  color: var(--tg-text);
+}
+.tg-people .tg-role {
+  font-size: var(--sl-text-lg);
+  color: var(--tg-soft);
+}
+.tg-people ul.tg-links {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0 0;
+}
+.sl-markdown-content .tg-people ul.tg-links li {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.tg-people a.tg-link {
+  font-family: var(--sl-font-mono);
+  font-size: var(--sl-text-sm);
+  color: var(--tg-soft);
+}
+.tg-people a.tg-link:hover,
+.tg-people a.tg-link:focus-visible {
+  color: var(--tg-accent);
+}
+/* Only a local preview build ever shows this, and check.mjs refuses to deploy it. */
+.tg-people .tg-pending {
+  font-family: var(--sl-font-mono);
+  font-size: var(--sl-text-xs);
+  color: var(--tg-on-accent);
+  background: var(--tg-accent);
+  padding: 0.1rem 0.4rem;
+}

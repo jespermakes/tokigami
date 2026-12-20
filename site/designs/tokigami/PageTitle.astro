@@ -8,7 +8,7 @@ const sections: [string, string[]][] = [
   ['cut with your agent', ['/agents', '/vo-cut', '/rough-cut']],
   ['learn', ['/tips', '/videos']],
   ['start here', ['/install', '/faq']],
-  ['the project', ['/about', '/philosophy', '/roadmap', '/contribute']],
+  ['the project', ['/about', '/people', '/philosophy', '/roadmap', '/contribute']],
 ];
 const where = sections.find(([, ps]) => ps.some((p) => path === p || path.startsWith(p + '/')))?.[0] ?? 'tokigami';
 ---

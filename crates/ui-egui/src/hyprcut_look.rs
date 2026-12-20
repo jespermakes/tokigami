@@ -9,7 +9,7 @@
 //!   look, so every panel, the dock and craft's theme follow from one place (AGENTS rule 14).
 //!   The timeline's clip colours are its scheme's (`hyprcut_tl_scheme.rs`).
 //! - The words: the top bar's tag line and "a video editor for Omarchy", the key bar's page badge
-//!   and "made by Jesper Makes" ([`topbar_tag`], [`topbar_end`], [`key_bar_badge`], [`key_bar_end`]).
+//!   and "tokigami.org" ([`topbar_tag`], [`topbar_end`], [`key_bar_badge`], [`key_bar_end`]).
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -29,7 +29,7 @@ const FILE: &str = filmcraft_engine::hyprcut_settings::LOOK;
 pub const TAG_JP: &str = "時を折る";
 pub const TAG: &str = "fold time";
 pub const OMARCHY_LINE: &str = "a video editor for Omarchy";
-pub const MADE_BY: &str = "made by Jesper Makes";
+pub const MADE_BY: &str = "tokigami.org";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Look {
@@ -314,7 +314,7 @@ pub fn paint_badge(ui: &mut egui::Ui, badge: Option<&str>) {
     }
 }
 
-/// The key bar's end: "made by Jesper Makes".
+/// The key bar's end: "tokigami.org" (no person's name: they are in About, Jesper 19 Dec 2026).
 pub fn key_bar_end(ui: &mut egui::Ui) {
     if !tokigami() {
         return;
@@ -446,9 +446,12 @@ thread_local! {
     static STOCK_ABOUT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
+/// About card: room between the people's lines.
+const PEOPLE_STEP: f32 = 22.0;
+
 /// Hook, `panels::about::show`: in the Tokigami look, About is a card (as
-/// `design/tokigami-logo/out/editor/about.png`): the seal, TOKIGAMI, the tag line, made by Jesper
-/// Makes, the version and the credit. Its "credits" button opens the framework's About with the
+/// `design/tokigami-logo/out/editor/about.png`): the seal, TOKIGAMI, the tag line, the people
+/// (`hyprcut_people`), the version and the credit. Its "credits" button opens the framework's About with the
 /// contributors and models. `Some(open)` when the card drew; `None` leaves About to the framework.
 pub fn about_card(app: &mut FilmcraftApp, ui: &mut egui::Ui) -> Option<bool> {
     if !tokigami() || STOCK_ABOUT.with(std::cell::Cell::get) {
@@ -458,7 +461,10 @@ pub fn about_card(app: &mut FilmcraftApp, ui: &mut egui::Ui) -> Option<bool> {
     let p = crate::hyprcut::palette();
     let screen = ctx.content_rect();
     let mut open = !crate::hyprcut_widgets::escape_closes(&ctx);
-    let card = Rect::from_center_size(screen.center(), vec2(560.0_f32.min(screen.width() - 40.0), 430.0_f32.min(screen.height() - 40.0)));
+    let card = Rect::from_center_size(
+        screen.center(),
+        vec2(560.0_f32.min(screen.width() - 40.0), (430.0 + crate::hyprcut_people::about_extra(PEOPLE_STEP)).min(screen.height() - 40.0)),
+    );
     egui::Area::new(egui::Id::unique("tokigami-about")).order(egui::Order::Foreground).fixed_pos(screen.min).show(&ctx, |ui| {
         let veil = ui.allocate_rect(screen, egui::Sense::click());
         let painter = ui.painter();
@@ -485,7 +491,7 @@ pub fn about_card(app: &mut FilmcraftApp, ui: &mut egui::Ui) -> Option<bool> {
         y += 30.0;
         painter.line_segment([pos2(card.min.x + 50.0, y), pos2(card.max.x - 50.0, y)], Stroke::new(1.0, p.sel));
         y += 28.0;
-        painter.text(pos2(cx, y), egui::Align2::CENTER_CENTER, MADE_BY, mono(14.0), p.text);
+        y = crate::hyprcut_people::about_lines(painter, cx, y, PEOPLE_STEP, mono(14.0)); // credits: the people
         y += 30.0;
         let version = format!("{} {}", tl!("version"), filmcraft_time::hyprcut_app::VERSION);
         painter.text(pos2(cx, y), egui::Align2::CENTER_CENTER, version, mono(11.5), p.dim);

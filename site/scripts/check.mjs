@@ -14,6 +14,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PENDING_MARK } from './people.mjs';
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(site, 'dist');
@@ -51,7 +52,7 @@ const DEFAULT_DESC = readFileSync(join(site, 'astro.config.mjs'), 'utf8').match(
 const plain = (h) => h.replace(/<[^>]*>/g, '').replaceAll('&amp;', '&').replaceAll('&#x2F;', '/').replaceAll('&quot;', '"');
 const page = (url) => join(dist, url === '/' ? '' : url, 'index.html');
 
-if (fixed.length < 10) problems.push(`read only ${fixed.length} fixed pages from hyprcut_site.rs; expected 10`);
+if (fixed.length < 11) problems.push(`read only ${fixed.length} fixed pages from hyprcut_site.rs; expected 11`);
 const pagesTable = appList.slice(appList.indexOf('pub const PAGES'), appList.indexOf('];', appList.indexOf('pub const PAGES')));
 if (/"https:\/\//.test(pagesTable)) {
   problems.push('hyprcut_site.rs links off the site: a link the app opens must be a tokigami.org page');
@@ -119,6 +120,11 @@ for (const f of files) {
     if (!ok) problems.push(`${rel}: link or image ${url} goes nowhere`);
   }
 }
+
+// A person's links on /people (people.mjs) are https only, as their own pages are.
+for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(/<a class="tg-link" href="([^"]*)"/g)) if (!m[1].startsWith('https://')) problems.push(`${relative(dist, f)}: a person's link is not https: ${m[1]}`);
+// A person who has not said yes yet (people.mjs) never goes up, even in a preview build's dist.
+for (const f of files) if (readFileSync(f, 'utf8').includes(PENDING_MARK)) problems.push(`${relative(dist, f)}: lists someone waiting for consent (contributors/people.toml)`);
 
 const unique = [...new Set(problems)];
 if (unique.length) {
