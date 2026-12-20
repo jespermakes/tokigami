@@ -121,7 +121,7 @@ pub fn keep(ctx: &egui::Context) -> bool {
 pub fn after_poll(ctx: &egui::Context) {
     if on_demand() {
         settle(ctx);
-        count(STATE.with(|s| s.borrow().on) || DESKTOP.load(Ordering::Relaxed));
+        count(STATE.with(|s| s.borrow().on) || DESKTOP.load(Ordering::Relaxed) || crate::hyprcut_dialog_keys::wants_tree(ctx));
     }
 }
 
@@ -132,7 +132,7 @@ static OFF: AtomicU64 = AtomicU64::new(0);
 static FIRST: AtomicU64 = AtomicU64::new(0);
 
 fn settle(ctx: &egui::Context) {
-    let want = STATE.with(|s| wanted(&mut s.borrow_mut(), DESKTOP.load(Ordering::Relaxed), Instant::now()));
+    let want = STATE.with(|s| wanted(&mut s.borrow_mut(), DESKTOP.load(Ordering::Relaxed), Instant::now())) || crate::hyprcut_dialog_keys::wants_tree(ctx); // an open dialog's buttons
     let _ = FIRST.compare_exchange(0, if want { 1 } else { 2 }, Ordering::Relaxed, Ordering::Relaxed);
     if want { ctx.enable_accesskit() } else { ctx.disable_accesskit() }
 }

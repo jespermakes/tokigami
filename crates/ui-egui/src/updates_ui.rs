@@ -17,7 +17,7 @@ pub(crate) struct Runtime {
     updater: Updater,
     /// The update prompt and the check result dialog.
     #[cfg(not(target_arch = "wasm32"))]
-    dialogs: DialogHost,
+    pub(crate) dialogs: DialogHost, // Hyprcut fork: hyprcut_dialog_keys watches it
     /// The desktop app turns the check at start on; tests and the web build leave it off.
     #[cfg(not(target_arch = "wasm32"))]
     startup_check: bool,

@@ -33,8 +33,8 @@ pub struct Row {
 pub struct Layout {
     /// The time area: the lanes' left edge to their right edge, over every shown row.
     pub content: Rect,
-    /// The ruler band above the rows: the panel's `timeline.ruler` node as the access tree last
-    /// reported it, else a band of [`RULER_H`] above the first row.
+    /// The ruler band above the rows: the widget egui drew there ([`ruler_band`]), else a band of
+    /// [`RULER_H`] above the first row.
     pub ruler: Rect,
     pub rows: Vec<Row>,
     /// Points a second, as shown this pass (eased while a zoom runs).
@@ -48,6 +48,28 @@ pub struct Layout {
 
 /// How tall the ruler band is taken to be when the rows give no better answer.
 const RULER_H: f32 = 28.0;
+
+/// The ruler among this pass's widgets: the band that starts at the lanes' left edge, spans most
+/// of the time area and ends above the first row's top, the lowest such. Above the rows the panel
+/// draws only the marker strip and the ruler there, as one band.
+fn ruler_band(panel: Rect, left: f32, right: f32, top: f32) -> Option<Rect> {
+    pick_ruler(crate::hyprcut_access::widget_rects(|r| is_ruler(r, panel, left, right, top)))
+}
+
+/// Whether `r` can be the ruler: at the lanes' left edge, over most of the time area, above the
+/// rows, a band's height, inside the panel.
+fn is_ruler(r: Rect, panel: Rect, left: f32, right: f32, top: f32) -> bool {
+    (r.min.x - left).abs() < 2.0
+        && r.width() >= 0.5 * (right - left)
+        && r.max.y <= top + 1.0
+        && (8.0..=160.0).contains(&r.height())
+        && panel.expand(2.0).contains_rect(r)
+}
+
+/// The lowest of the candidates, the tallest of equals: the band right above the rows.
+fn pick_ruler(bands: Vec<Rect>) -> Option<Rect> {
+    bands.into_iter().max_by(|a, b| a.max.y.total_cmp(&b.max.y).then(a.height().total_cmp(&b.height())))
+}
 
 impl Layout {
     /// The layout the timeline panel reported for the active sequence in its last pass inside
@@ -77,13 +99,15 @@ impl Layout {
         let top = shown.iter().map(|v| v.min.y).fold(f32::INFINITY, f32::min);
         let bottom = shown.iter().map(|v| v.max.y).fold(f32::NEG_INFINITY, f32::max);
         let (top, bottom) = if top.is_finite() && bottom > top { (top, bottom) } else { (panel.min.y + RULER_H, panel.max.y) };
-        // the lanes end before the panel's edge (its scroll bar's gutter): where the panel's
-        // `timeline.tracks` node ends, as the access tree last reported it
-        let tracks = crate::hyprcut_access::bounds("timeline.tracks").filter(|r| r.max.x > left && r.intersects(panel));
-        let right = tracks.map_or(panel.max.x, |r| r.max.x.min(panel.max.x));
+        // the lanes end where the panel laid its rows out (before the scroll bar's gutter), and the
+        // ruler is the band egui drew at the lanes' left edge right above them. Both come from the
+        // panel's own output and egui's widget record, never the access tree, which a user's
+        // window builds only for a screen reader or an agent (docs/hyprcut/dialog-keys-2026-12-19.md)
+        let rows_right = app.tl.rows.iter().map(|r| r.rect.max.x).fold(f32::NEG_INFINITY, f32::max);
+        let right = if rows_right > left { rows_right.min(panel.max.x) } else { panel.max.x };
         let content = Rect::from_min_max(pos2(left, top), pos2(right, bottom));
         let guess = Rect::from_min_max(pos2(left, (top - RULER_H).max(panel.min.y)), pos2(panel.max.x, top));
-        let ruler = crate::hyprcut_access::bounds("timeline.ruler").filter(|r| panel.contains_rect(*r)).unwrap_or(guess);
+        let ruler = ruler_band(panel, left, right, top).unwrap_or(guess);
         let video_bottom = rows.iter().filter(|r| r.kind == TrackKind::Video).map(|r| r.visible.max.y).fold(f32::NEG_INFINITY, f32::max);
         let audio_top = rows.iter().filter(|r| r.kind == TrackKind::Audio && r.visible.height() > 0.0).map(|r| r.visible.min.y).fold(f32::INFINITY, f32::min);
         let split_y = if video_bottom.is_finite() {
@@ -122,5 +146,32 @@ impl Layout {
         let it = tr.items.iter().find(|it| it.start <= t && t < it.end())?;
         let near = (self.x_of(it.start) - pos.x).abs() <= edge || (self.x_of(it.end()) - pos.x).abs() <= edge;
         Some((it.id, near))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rect(x0: f32, y0: f32, x1: f32, y1: f32) -> Rect {
+        Rect::from_min_max(pos2(x0, y0), pos2(x1, y1))
+    }
+
+    /// The widgets the lab's door film drew (19 Dec, measured with the access tree on, whose ruler
+    /// node was the first one): the ruler is found among them without the tree.
+    #[test]
+    fn the_ruler_is_the_band_above_the_rows_at_the_lanes_left_edge() {
+        let (panel, left, right, top) = (rect(510.8, 567.7, 1479.7, 956.3), 754.75, 1479.69, 722.03);
+        let ruler = rect(754.8, 567.7, 1479.7, 623.7);
+        let widgets = [
+            ruler,
+            rect(754.8, 627.7, 1479.7, 940.3),  // the track panes, below the first row's top
+            rect(510.8, 567.7, 754.0, 623.7),   // the timecode and toolbar over the headers
+            rect(754.8, 722.0, 900.0, 782.0),   // a clip on V1
+            rect(754.8, 567.7, 1479.7, 580.0),  // a strip inside the ruler band, higher up
+            rect(1300.0, 600.0, 1479.7, 620.0), // a control at the ruler's right end
+        ];
+        let found = pick_ruler(widgets.into_iter().filter(|r| is_ruler(*r, panel, left, right, top)).collect());
+        assert_eq!(found, Some(ruler));
     }
 }
