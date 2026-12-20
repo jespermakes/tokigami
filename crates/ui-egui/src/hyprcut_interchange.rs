@@ -226,7 +226,7 @@ pub fn imported(v: &Value) {
         return;
     }
     let what = v["format"].as_str().unwrap_or("the file");
-    set_card(Some(Card { title: format!("Imported from {what}"), how: String::new(), lines }));
+    set_card(Some(Card { title: tlf!("Imported from {what}", what = what), how: String::new(), lines }));
 }
 
 fn exported(app: &mut FilmcraftApp, v: &Value) {
@@ -319,9 +319,9 @@ pub fn show(app: &mut FilmcraftApp, ctx: &egui::Context) {
                 ui.add_space(6.0);
             }
             if card.lines.is_empty() {
-                ui.label(egui::RichText::new("Everything came across.").color(pal.soft));
+                ui.label(egui::RichText::new(tl!("Everything came across.")).color(pal.soft));
             } else {
-                ui.label(egui::RichText::new("What did not come across, or came across changed:").color(pal.soft));
+                ui.label(egui::RichText::new(tl!("What did not come across, or came across changed:")).color(pal.soft));
                 egui::ScrollArea::vertical().max_height(280.0).show(ui, |ui| {
                     for line in &card.lines {
                         ui.label(format!("•  {line}"));
@@ -329,10 +329,15 @@ pub fn show(app: &mut FilmcraftApp, ctx: &egui::Context) {
                 });
             }
             ui.add_space(8.0);
-            let b = ui.button("OK");
+            let b = ui.button(tl!("OK"));
             app.auto.add("hyprcut.interchange.card.ok", b.rect, "OK, close the list of what did not come across");
+            // keyboard first (AGENTS rule 21): OK takes the focus when nothing has it, Enter or Escape closes
+            if ui.memory(|m| m.focused().is_none()) {
+                b.request_focus();
+            }
             ok = b.clicked();
         });
+    ok |= ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
     if !open || ok {
         set_card(None);
     }

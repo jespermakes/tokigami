@@ -66,6 +66,7 @@ pub mod hyprcut_notes; // Hyprcut fork: story notes
 pub mod hyprcut_online;
 pub mod hyprcut_prefetch;
 pub mod hyprcut_premiere;
+pub mod hyprcut_premiere_titles;
 pub mod hyprcut_proxy_failed;
 pub mod hyprcut_record;
 pub mod hyprcut_record_place;

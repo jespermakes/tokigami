@@ -297,9 +297,19 @@ pub fn age(secs: u64) -> String {
     }
 }
 
+/// A file's size for the picker: a project of a few KB shows in KB, never as "0 MB".
 fn size_text(bytes: u64) -> String {
-    let mb = bytes as f64 / 1_048_576.0;
-    if mb >= 1024.0 { format!("{:.1} GB", mb / 1024.0) } else { format!("{mb:.0} MB") }
+    let kb = bytes as f64 / 1024.0;
+    let mb = kb / 1024.0;
+    if mb >= 1024.0 {
+        format!("{:.1} GB", mb / 1024.0)
+    } else if mb >= 1.0 {
+        format!("{mb:.0} MB")
+    } else if bytes >= 1024 {
+        format!("{kb:.0} KB")
+    } else {
+        format!("{bytes} B")
+    }
 }
 
 fn home() -> Option<PathBuf> {
@@ -695,6 +705,14 @@ pub fn show(app: &mut FilmcraftApp, ctx: &egui::Context) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The picker showed a 60 KB Premiere project as "0 MB".
+    #[test]
+    fn a_small_project_shows_its_size_not_zero() {
+        let small = size_text(60_251);
+        assert!(small.ends_with("KB") && !small.starts_with('0'), "{small}");
+        assert!(size_text(5 * 1_048_576).ends_with("MB"));
+    }
 
     fn f(path: &str, secs: u64) -> Found {
         Found {
