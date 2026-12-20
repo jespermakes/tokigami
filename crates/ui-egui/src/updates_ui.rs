@@ -96,7 +96,7 @@ impl Default for Runtime {
             updater: Updater::new(&crate::UPDATE_APP, env!("CARGO_PKG_VERSION")).with_translator(translate),
             dialogs: DialogHost::new(),
             startup_check: false,
-            disabled: crate::hyprcut::enabled(), // Hyprcut fork: no update prompts, no updater
+            disabled: !crate::hyprcut_net::UPDATER, // Hyprcut fork: no updater, skin or not (REL-25)
             check_requested: false,
             repaint: None,
             manual_window_open: false,
@@ -171,7 +171,7 @@ pub(crate) fn check(app: &mut FilmcraftApp) -> Result<Value, String> {
     #[cfg(not(target_arch = "wasm32"))]
     {
         if app.updates_rt.disabled {
-            return Err(if crate::hyprcut::enabled() { "Tokigami does not update itself." } else { "Updates are managed by ArtCraft Launcher." }.into());
+            return Err(crate::hyprcut_net::NO_UPDATER.into()); // Hyprcut fork (REL-25)
         }
         app.updates_rt.check_requested = true;
         app.updates_rt.manual_window_open = true;
@@ -417,7 +417,8 @@ mod tests {
         use craft::ui::runtime::open::OpenRequest;
         let ctx = egui::Context::default();
         let mut app = FilmcraftApp::new(filmcraft_engine::Session::default(), &ctx);
-        let url = "https://github.com/storytold/filmcraft/releases/tag/v99.0.0";
+        app.updates_rt.disabled = false; // Hyprcut fork: the updater is off in our builds (REL-25); this checks the dialog itself
+        let url = "https://github.com/jespermakes/tokigami/releases/tag/v99.0.0";
         offer_and_wait(
             &mut app.updates_rt.updater,
             craft::update::Release { tag: "v99.0.0".into(), version: craft::update::parse_version("99.0.0"), html_url: url.into(), ..Default::default() },
@@ -495,6 +496,6 @@ mod nightly_tests {
         let mut app = crate::FilmcraftApp::new(filmcraft_engine::Session::default(), &egui::Context::default());
         app.set_startup_update_check(true);
         app.disable_updates();
-        assert!(super::check(&mut app).unwrap_err().contains("ArtCraft Launcher"));
+        assert!(!super::check(&mut app).unwrap_err().is_empty()); // Hyprcut fork: our words (REL-25)
     }
 }

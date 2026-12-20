@@ -1,5 +1,5 @@
-//! Headless UI test of the community links: Help menu commands, the header Discord button, the
-//! About dialog and the Home (Import) screen.
+//! Headless UI test of the community links: Help menu commands, the header, the About dialog and
+//! the Home (Import) screen. Hyprcut fork: none of them leads to FilmCraft's or ArtCraft's servers.
 //!
 //! Set `FILMCRAFT_UI_SNAPSHOT_DIR=<dir>` to also render the window offscreen with wgpu and write
 //! `links-*.png` there; without it no GPU is needed.
@@ -19,37 +19,48 @@ impl Driver {
     }
 }
 
+/// Hyprcut fork (REL-25): with the skin off (as in every test) no FilmCraft or ArtCraft address is
+/// shown or reachable. The Help menu has the tokigami.org rows in place of stock's links, whose
+/// commands answer that Tokigami does not have them; no header Discord button and no Home footer;
+/// About links only to Tokigami.
 #[test]
 fn community_links_everywhere() {
+    let upstream = filmcraft_ui_egui::hyprcut_net::upstream;
     let mut d = Driver::demo();
-    // Help menu: every link is a command that reports the URL it opened.
+    // Stock's link commands still exist (keys, scripts) but open nothing.
     for (id, _, url) in links::ALL {
-        let r = d.ok("engine.execute", json!({"command": id, "params": {}}));
-        assert_eq!(r["url"], json!(url), "{id}");
+        assert!(!upstream(url), "{id} leads to {url}");
+        let r = d.call("engine.execute", json!({"command": id, "params": {}}));
+        assert_ne!(r["ok"], json!(true), "{id} answers that Tokigami does not have it: {r}");
     }
-    // Help menu rows (the menu model): each link row says the address it opens.
+    // Help menu rows (the menu model): no stock link row, our site's rows with their addresses.
     let menu = d.ok("ui.menu.list", json!({}));
     let rows = menu.as_array().expect("the menu rows");
-    for (id, _, url) in links::ALL {
-        let row = rows.iter().find(|row| row["id"] == id).unwrap_or_else(|| panic!("Help menu lists {id}"));
-        assert_eq!(row["tooltip"], json!(url), "{id}'s row says its own address");
+    for (id, _, _) in links::ALL {
+        assert!(!rows.iter().any(|row| row["id"] == id), "Help menu leaves out {id}");
     }
-    // Header: the Discord button is always there.
-    assert_eq!(d.ids("header.discord"), vec!["header.discord".to_string()]);
+    assert!(!rows.iter().any(|row| row["id"] == "app.checkForUpdates"), "no updater row");
+    for (id, _, _) in filmcraft_engine::hyprcut_site::HELP {
+        let row = rows.iter().find(|row| row["id"] == id).unwrap_or_else(|| panic!("Help menu lists {id}"));
+        assert!(row["tooltip"].as_str().is_some_and(|t| t.starts_with(filmcraft_engine::hyprcut_site::BASE)), "{id}: {row}");
+    }
+    assert!(!rows.iter().any(|row| row["tooltip"].as_str().is_some_and(upstream)), "no row shows their address");
+    // Header: no Discord button.
+    assert!(d.ids("header.discord").is_empty());
     d.snapshot("header");
-    // About dialog (the framework's): the Discord button, then website, app page, GitHub, issues,
-    // read from its access tree by their visible labels.
+    // About dialog (the framework's): only our addresses, read from its access tree by their labels.
     d.ok("engine.execute", json!({"command": "app.about", "params": {}}));
     d.frames(3);
     {
         use egui_kittest::kittest::Queryable as _;
         for (label, url) in [
-            ("Join the ArtCraft Discord", links::DISCORD),
-            ("getartcraft.com", links::WEBSITE),
-            ("FilmCraft on getartcraft.com", links::APP_PAGE),
+            ("Tokigami website", links::DISCORD),
+            ("tokigami.org", links::WEBSITE),
+            ("Tokigami manual", links::APP_PAGE),
             ("Source code on GitHub", links::GITHUB),
             ("Report an issue", links::ISSUES),
         ] {
+            assert!(!upstream(url), "{label} leads to {url}");
             d.harness.query_by_label(label).unwrap_or_else(|| panic!("About lists {label}")).click();
             crate::support::step(&mut d.harness, |_| {});
             let output = craft::ui::runtime::frame::take_output(&d.harness.ctx);
@@ -58,18 +69,18 @@ fn community_links_everywhere() {
                 "{label} opens {url}"
             );
         }
+        for theirs in ["getartcraft.com", "FilmCraft on getartcraft.com", "Join the ArtCraft Discord"] {
+            assert!(d.harness.query_by_label(theirs).is_none(), "About does not show {theirs}");
+        }
     }
     d.snapshot("about");
     d.ok("ui.key", json!({"key": "Escape"}));
     d.frames(3);
     assert!(d.harness.state().dialog.is_none(), "Escape closes About");
-    // Home: community links.
+    // Home: no community footer.
     d.ok("engine.execute", json!({"command": "mode.home", "params": {}}));
     d.frames(3);
-    let home = d.ids("home.link.");
-    for id in ["home.link.discord", "home.link.website", "home.link.appPage", "home.link.github"] {
-        assert!(home.iter().any(|a| a == id), "{id} in {home:?}");
-    }
+    assert!(d.ids("home.link.").is_empty(), "{:?}", d.ids("home.link."));
     d.snapshot("home");
 }
 

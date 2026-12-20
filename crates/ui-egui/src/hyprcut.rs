@@ -77,10 +77,10 @@ pub fn after_first_frame(ctx: &egui::Context) {
 }
 
 /// FilmCraft's demo project and demo footage have no place in Hyprcut: their menu items are left
-/// out. The commands themselves stay (tests and the command line use them). With the skin off,
-/// our tokigami.org rows leave Help to stock's own links.
+/// out. The commands themselves stay (tests and the command line use them). The tokigami.org Help
+/// rows stay with the skin off too, in place of stock's links (REL-25, `hyprcut_net`).
 pub fn hidden_command(id: &str) -> bool {
-    (enabled() && matches!(id, "file.openDemoProject" | "file.importDemoFootage")) || crate::hyprcut_site::hidden(id)
+    enabled() && matches!(id, "file.openDemoProject" | "file.importDemoFootage")
 }
 
 /// Hyprcut runs as a native Wayland window when there is a Wayland session, so it gets the

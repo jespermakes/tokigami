@@ -196,7 +196,7 @@ impl BridgeClient {
     fn cannot_connect(&self, e: &std::io::Error) -> String {
         match self.auth {
             Auth::Handshake(_) => format!(
-                "cannot connect to FilmCraft on {} ({e}): it may have quit or stopped taking agents; open FilmCraft again and check that agents are on in its Settings ▸ AI Integrations (with the suite's AI-MCP flag: ArtCraft Launcher › Settings › AI agents)",
+                "cannot connect to FilmCraft on {} ({e}): it may have quit or stopped taking agents; open FilmCraft again and check that agents are on in its Settings ▸ AI Integrations",
                 self.addr
             ),
             Auth::Token(_) => format!(
@@ -681,7 +681,7 @@ pub(crate) mod tests {
         let addr = listener.local_addr().unwrap().to_string();
         drop(listener);
         let err = BridgeClient::signed_in(addr, TOKEN.to_string()).unwrap().call("ui.inspect", json!({})).await.unwrap_err().to_string();
-        assert!(err.contains("AI agents"), "{err}");
+        assert!(err.contains("AI Integrations") && !err.contains("ArtCraft"), "{err}"); // Hyprcut fork (REL-25)
         assert!(!err.contains("FILMCRAFT_CONTROL_TOKEN"), "{err}");
     }
 

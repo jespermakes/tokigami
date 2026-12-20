@@ -26,15 +26,10 @@ fn ours(id: &str) -> bool {
     id == OPEN || HELP.iter().any(|(c, _, _)| *c == id)
 }
 
-/// With the skin off the site's commands are not in the menus: stock has its own Help links.
-pub fn hidden(id: &str) -> bool {
-    !crate::hyprcut::enabled() && ours(id)
-}
-
 /// The Help menu row's hint: the address it opens, as stock's link rows show theirs.
 pub fn menu_hint(id: &str) -> Option<String> {
     let (_, _, key) = HELP.iter().find(|(c, _, _)| *c == id)?;
-    crate::hyprcut::enabled().then(|| site::url(key)).flatten()
+    site::url(key)
 }
 
 /// Whether a browser may be started. The lab sets `HYPRCUT_NO_BROWSER=1`.
@@ -44,7 +39,7 @@ fn browser_allowed() -> bool {
 
 /// `menus::route` hook: opens the page a site command names.
 pub fn command(app: &mut FilmcraftApp, ctx: &egui::Context, id: &str, params: &Value) -> Option<Result<Value, String>> {
-    if !crate::hyprcut::enabled() || !ours(id) {
+    if !ours(id) {
         return None;
     }
     let page = match site::asked(id, params) {

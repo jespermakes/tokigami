@@ -342,11 +342,11 @@ pub fn icon_png(stock: &'static [u8]) -> &'static [u8] {
 }
 
 /// Menu items that lead to FilmCraft's own services (their Discord, website, repository, bug
-/// tracker, online help and updater) have no place in Hyprcut. The commands stay registered, so
-/// shortcuts files and upstream tests still know them; [`blocked_link`] keeps them from opening.
+/// tracker, online help and updater) have no place in Tokigami, skin or not (REL-25): the Help menu
+/// has our site's rows instead (`hyprcut_site`). The commands stay registered, so shortcuts files
+/// and upstream tests still know them; [`blocked_link`] keeps them from opening.
 pub fn hidden_command(id: &str) -> bool {
-    crate::hyprcut::enabled()
-        && matches!(id, "help.discord" | "help.website" | "help.appPage" | "help.github" | "help.reportIssue" | "help.filmcraftHelp" | "app.checkForUpdates")
+    matches!(id, "help.discord" | "help.website" | "help.appPage" | "help.github" | "help.reportIssue" | "help.filmcraftHelp" | "app.checkForUpdates")
 }
 
 /// What a hidden command answers when something still runs it (a key, a control client).
@@ -366,10 +366,11 @@ pub fn relist(commands: &mut Vec<filmcraft_engine::shortcuts::CommandInfo>) {
     }
 }
 
-/// `links::open` hook: true when `url` is one of FilmCraft's own addresses and the skin is on, so
-/// nothing in Hyprcut can send a person there (a key still bound to F1, a control client).
+/// `links::open` hook: true when `url` is one of FilmCraft's or ArtCraft's own addresses, skin or
+/// not (REL-25), so nothing in Tokigami can send a person there (a key still bound to F1, a control
+/// client, a link a craft widget draws).
 pub fn blocked_link(url: &str) -> bool {
-    crate::hyprcut::enabled() && ["discord.gg/artcraft", "getartcraft.com", "github.com/storytold"].iter().any(|h| url.contains(h))
+    crate::hyprcut_net::upstream(url)
 }
 
 /// The built-in shortcut sets, as the engine names them.
@@ -627,7 +628,8 @@ mod tests {
         // the skin is off in unit tests (only the desktop app turns it on)
         assert_eq!(shown("About FilmCraft"), "About FilmCraft");
         assert_eq!(shown_owned("FilmCraft hit an error".into()), "FilmCraft hit an error");
-        assert!(!hidden_command("help.discord") && !blocked_link("https://getartcraft.com"));
+        // the way to FilmCraft's services is closed with the skin off too (REL-25)
+        assert!(hidden_command("help.discord") && blocked_link("https://getartcraft.com"));
         assert_eq!(app_id("stock.id"), "stock.id");
     }
 
