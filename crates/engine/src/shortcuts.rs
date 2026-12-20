@@ -898,7 +898,8 @@ impl Shortcuts {
                 out.push((c.id.clone(), k.clone(), p.clone()));
             }
         }
-        for (c, k, p) in presets::FILMCRAFT_PANEL.iter().chain(presets::PREMIERE_PANEL) {
+        for (c, k, p) in presets::FILMCRAFT_PANEL.iter().chain(presets::PREMIERE_PANEL).chain(crate::hyprcut_script::PANEL_KEYS) {
+            // Hyprcut fork: our Script panel keys
             if self.known(c) {
                 out.push((c.to_string(), k.to_string(), panel_opt(p).map(str::to_string)));
             }

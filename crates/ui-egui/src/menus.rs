@@ -871,6 +871,10 @@ fn route_command(
     // can neither see nor close a dialog, so the engine command runs with what was given, and
     // Sequence Settings… answers the settings it would have shown.
     let menu = !app.engine_call;
+    crate::panels::script::hyprcut_script::before_save(app, id); // Hyprcut fork: the line being typed goes with the save
+    if let Some(r) = crate::panels::script::hyprcut_script::route(app, ctx, id, &params) {
+        return r;
+    } // Hyprcut fork: script name, export and beats in the window
     if let Some(r) = crate::hyprcut_save::command(app, id, &params) {
         return r;
     } // Hyprcut fork: Save on a worker

@@ -473,6 +473,20 @@ struct Loaded {
     takes: Vec<TakeRecord>,
     /// What the loader did before it read (a script copied or pasted in), for the card.
     note: String,
+    /// What the film's script item does with the text read from a file.
+    into_film: IntoFilm,
+}
+
+/// The film's script item is the one script. A file read by the page becomes it.
+#[derive(Clone, Debug, Default, PartialEq)]
+enum IntoFilm {
+    /// The text came from the film's script item.
+    #[default]
+    Nothing,
+    /// A film without a script item adopts the script found in its folder (older films).
+    IfNone { text: String, name: String },
+    /// A file the person brought in replaces the film's script.
+    Replace { text: String, name: String },
 }
 
 /// Why the loader found nothing to read.
@@ -871,54 +885,35 @@ fn find_scripts(film_box: &Path) -> Vec<PathBuf> {
 
 fn load(film_box: PathBuf, script: Option<PathBuf>, out: PathBuf) -> std::result::Result<Loaded, LoadErr> {
     let candidates = find_scripts(&film_box);
+    // a file named outright (the start card's S) becomes the film's script; one found is adopted
+    // only by a film with none yet
+    let named = script.is_some();
     let path =
         script.or_else(|| candidates.first().cloned()).ok_or_else(|| LoadErr { missing: true, msg: format!("no script in {} yet", film_box.display()) })?;
     let md = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let parsed = parse_script(&md);
+    let mut l = loaded_from(&out, path.to_string_lossy().into_owned(), &md)?;
+    l.candidates = candidates.iter().map(|p| p.to_string_lossy().into_owned()).collect();
+    let name = path.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    l.into_film = if named { IntoFilm::Replace { text: md, name } } else { IntoFilm::IfNone { text: md, name } };
+    Ok(l)
+}
+
+/// The page reads the film's script item; the takes still come from the drive (a worker).
+fn load_text(out: PathBuf, shown: String, text: String) -> std::result::Result<Loaded, LoadErr> {
+    loaded_from(&out, shown, &text)
+}
+
+/// `md` read as the page reads a script, with the takes already in `out`.
+fn loaded_from(out: &Path, script_path: String, md: &str) -> std::result::Result<Loaded, LoadErr> {
+    let path = &script_path;
+    let parsed = parse_script(md);
     if parsed.chapters.is_empty() {
-        return Err(format!("{}: no lines to read in it", path.display()).into());
+        return Err(format!("{path}: no lines to read in it").into());
     }
     let all: Vec<TakeRecord> = std::fs::read_to_string(out.join("takes.jsonl"))
         .map(|t| t.lines().filter_map(|l| serde_json::from_str::<TakeRecord>(l).ok()).collect())
         .unwrap_or_default();
-    Ok(Loaded {
-        script_path: path.to_string_lossy().into_owned(),
-        script: parsed,
-        candidates: candidates.iter().map(|p| p.to_string_lossy().into_owned()).collect(),
-        takes: fold_kept(all),
-        note: String::new(),
-    })
-}
-
-/// A file in `dir` named `name`, or `stem-2.ext`, `stem-3.ext`… when that is taken. The caller
-/// still creates it with `create_new`, so a file that appears in between is not overwritten.
-fn free_name(dir: &Path, name: &str) -> PathBuf {
-    let first = dir.join(name);
-    if !first.exists() {
-        return first;
-    }
-    let p = Path::new(name);
-    let stem = p.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-    let ext = p.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
-    (2..).map(|n| dir.join(format!("{stem}-{n}{ext}"))).find(|p| !p.exists()).unwrap_or(first)
-}
-
-/// Writes `bytes` to a new file in `dir` named after `name`, never over a file that is there.
-fn write_new(dir: &Path, name: &str, bytes: &[u8]) -> std::result::Result<PathBuf, String> {
-    use std::io::Write as _;
-    std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    for _ in 0..8 {
-        let path = free_name(dir, name);
-        match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
-            Ok(mut f) => {
-                f.write_all(bytes).map_err(|e| format!("{}: {e}", path.display()))?;
-                return Ok(path);
-            }
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
-            Err(e) => return Err(format!("{}: {e}", path.display())),
-        }
-    }
-    Err(format!("{}: no free name for {name}", dir.display()))
+    Ok(Loaded { script_path, script: parsed, candidates: Vec::new(), takes: fold_kept(all), note: String::new(), into_film: IntoFilm::Nothing })
 }
 
 /// Whether a file is a script the page reads (`.md` or `.txt`).
@@ -932,38 +927,16 @@ fn import(film_box: PathBuf, src: PathBuf, out: PathBuf) -> std::result::Result<
     if !is_script_file(&src) {
         return Err(format!("{}: the page reads .md or .txt", src.display()).into());
     }
-    let dir = script_dir(&film_box);
-    let (path, note) = if src.parent() == Some(dir.as_path()) {
-        (src, String::new())
-    } else {
-        let bytes = std::fs::read(&src).map_err(|e| format!("{}: {e}", src.display()))?;
-        let name = src.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "script.md".into());
-        let path = write_new(&dir, &name, &bytes)?;
-        let shown = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        (path, format!("copied into the box: {SCRIPT_DIR}/{shown}"))
-    };
-    let mut l = load(film_box, Some(path), out)?;
-    l.note = note;
+    // the file becomes the film's script; the save writes it into `script/` as a copy
+    let _ = film_box;
+    let md = std::fs::read_to_string(&src).map_err(|e| format!("{}: {e}", src.display()))?;
+    let mut l = loaded_from(&out, src.to_string_lossy().into_owned(), &md)?;
+    let name = src.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    l.note = format!("the film's script is now {}", src.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
+    l.into_film = IntoFilm::Replace { text: md, name };
     Ok(l)
 }
 
-/// Writes pasted text as a new script in the box's `script` folder and loads it.
-fn paste(film_box: PathBuf, text: String, name: String, out: PathBuf) -> std::result::Result<Loaded, LoadErr> {
-    let path = write_new(&script_dir(&film_box), &name, text.as_bytes())?;
-    let shown = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    let mut l = load(film_box, Some(path), out)?;
-    l.note = format!("pasted into the box: {SCRIPT_DIR}/{shown}");
-    Ok(l)
-}
-
-/// The name a pasted script gets: `script-pasted-YYYY-MM-DD-HHMM.md` (UTC).
-fn pasted_name() -> String {
-    let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let at = chrono::DateTime::from_timestamp(i64::try_from(secs).unwrap_or(0), 0).map(|d| d.format("%Y-%m-%d-%H%M").to_string()).unwrap_or_default();
-    format!("script-pasted-{at}.md")
-}
-
-/// The takes of `takes.jsonl` with its `kept` lines applied to the takes they name.
 pub fn fold_kept(all: Vec<TakeRecord>) -> Vec<TakeRecord> {
     let mut takes: Vec<TakeRecord> = Vec::new();
     for t in all {
@@ -1174,6 +1147,7 @@ pub fn follow_film(s: &mut Session) {
 
 fn state(s: &mut Session, _p: &Value) -> Result<Value> {
     let (has_script, has_takes) = uses(s);
+    let has_script = if crate::hyprcut_script::film_script(s).is_some() { Some(true) } else { has_script }; // one script per film
     let saved = s.path.is_some();
     let script_folder = s.path.as_deref().and_then(film_box).map(|b| script_dir(&b).to_string_lossy().into_owned()).unwrap_or_default();
     let r = &s.hyprcut_record;
@@ -1346,21 +1320,30 @@ fn spawn_loader(
 fn open_script(s: &mut Session, p: &Value) -> Result<Value> {
     let b = box_for(s, p, "record.open")?;
     let script = str_p(p, "script").map(PathBuf::from);
+    // the film's script item is the script; a file is read only when named or when the
+    // film has none yet (an older film: the page then makes the item from it)
+    if script.is_none()
+        && let Some(it) = crate::hyprcut_script::film_script(s)
+        && let Some(doc) = it.as_script()
+    {
+        let text = crate::hyprcut_script::plain_text(doc);
+        let shown = crate::hyprcut_script::mirror_job(s).map_or_else(|| it.name.clone(), |j| j.path.to_string_lossy().into_owned());
+        return spawn_loader(s, "record.open", b, "reading the script", move |_, o| load_text(o, shown, text));
+    }
     spawn_loader(s, "record.open", b, "reading the script", move |b, o| load(b, script, o))
 }
 
-/// Copies a `.md` or `.txt` into the box's `script` folder (never moved, nothing overwritten) and
-/// loads it.
+/// A `.md` or `.txt` becomes the film's script (the file stays where it is) and loads.
 fn import_script(s: &mut Session, p: &Value) -> Result<Value> {
     let src = str_p(p, "path").map(PathBuf::from).ok_or_else(|| bad("record.import", "path: the .md or .txt to bring in"))?;
     if !is_script_file(&src) {
         return Err(bad("record.import", "the page reads .md or .txt"));
     }
     let b = box_for(s, p, "record.import")?;
-    spawn_loader(s, "record.import", b, "copying the script into the box", move |b, o| import(b, src, o))
+    spawn_loader(s, "record.import", b, "reading the script", move |b, o| import(b, src, o))
 }
 
-/// Writes pasted text as a new script in the box's `script` folder and loads it.
+/// Pasted text becomes the film's script and loads.
 fn paste_script(s: &mut Session, p: &Value) -> Result<Value> {
     let text = str_p(p, "text").unwrap_or("").to_string();
     if text.split_whitespace().next().is_none() {
@@ -1369,9 +1352,14 @@ fn paste_script(s: &mut Session, p: &Value) -> Result<Value> {
     if parse_script(&text).chapters.is_empty() {
         return Err(bad("record.paste", "no lines to read in that text"));
     }
-    let name = pasted_name();
     let b = box_for(s, p, "record.paste")?;
-    spawn_loader(s, "record.paste", b, "saving the pasted script", move |b, o| paste(b, text, name, o))
+    // the pasted text becomes the film's script (one undo step); the save writes the file
+    s.execute(crate::hyprcut_script::REPLACE, json!({"text": text, "name": "Pasted Script"}))?;
+    let shown = crate::hyprcut_script::mirror_job(s).map_or_else(String::new, |j| j.path.to_string_lossy().into_owned());
+    let text = crate::hyprcut_script::film_script(s).and_then(|it| it.as_script()).map(crate::hyprcut_script::plain_text).unwrap_or(text);
+    let mut l = spawn_loader(s, "record.paste", b, "reading the pasted script", move |_, o| load_text(o, shown, text))?;
+    l["pasted"] = json!(true);
+    Ok(l)
 }
 
 /// Makes the box's `script` folder when it is missing (on a worker) and names it; the page then
@@ -1530,13 +1518,15 @@ fn pump(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 fn poll_workers(s: &mut Session) {
+    let mut into_film = IntoFilm::Nothing;
     let r = &mut s.hyprcut_record;
     if let Some(rx) = &r.loading
         && let Ok(res) = rx.try_recv()
     {
         r.loading = None;
         match res {
-            Ok(l) => {
+            Ok(mut l) => {
+                into_film = std::mem::take(&mut l.into_film);
                 r.missing = false;
                 r.intro = false;
                 r.script = l.script;
@@ -1573,6 +1563,24 @@ fn poll_workers(s: &mut Session) {
     let answers: Vec<Written> = r.written.as_ref().map(|rx| rx.try_iter().collect()).unwrap_or_default();
     for answer in answers {
         on_written(r, answer);
+    }
+    into_the_film(s, into_film);
+}
+
+/// A script file the page read becomes the film's script item: a film without one adopts
+/// the script in its folder, a file the person brought in replaces it. One undo step; the next
+/// save writes it back into `script/`.
+fn into_the_film(s: &mut Session, into: IntoFilm) {
+    let (text, name, only_if_none) = match into {
+        IntoFilm::Nothing => return,
+        IntoFilm::IfNone { text, name } => (text, name, true),
+        IntoFilm::Replace { text, name } => (text, name, false),
+    };
+    if only_if_none && crate::hyprcut_script::film_script(s).is_some() {
+        return;
+    }
+    if let Err(e) = s.execute(crate::hyprcut_script::REPLACE, json!({"text": text, "name": name})) {
+        s.hyprcut_record.error = format!("the script could not join the film: {e}");
     }
 }
 

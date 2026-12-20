@@ -8,9 +8,10 @@
 
 use crate::commands::CommandSpec;
 
-/// Hook, `shortcuts::bindable`: true for one of our commands that names its own default key.
+/// Hook, `shortcuts::bindable`: true for one of our commands that names its own default key, or has
+/// a panel key of ours (`hyprcut_script::PANEL_KEYS`).
 pub(crate) fn window_key(c: &CommandSpec) -> bool {
-    c.id.starts_with("hyprcut.") && c.shortcut.is_some()
+    c.id.starts_with("hyprcut.") && (c.shortcut.is_some() || crate::hyprcut_script::PANEL_KEYS.iter().any(|k| k.0 == c.id))
 }
 
 #[cfg(test)]

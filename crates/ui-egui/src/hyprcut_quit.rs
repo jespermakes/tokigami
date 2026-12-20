@@ -53,6 +53,7 @@ pub fn close_path(ctx: &egui::Context, app: &mut FilmcraftApp) -> bool {
         return false;
     }
     crate::hyprcut_save::poll(app, ctx);
+    crate::panels::script::hyprcut_script::poll(app, ctx); // picked script files, script exports and files
     if CLOSE_AFTER.get() {
         if waits_for(app).is_none() {
             CLOSE_AFTER.set(false);
@@ -63,6 +64,7 @@ pub fn close_path(ctx: &egui::Context, app: &mut FilmcraftApp) -> bool {
         }
     }
     embed::logic(ctx, || {
+        crate::panels::script::hyprcut_script::commit_open(app); // the line being typed is part of the film
         if let Some(why) = waits_for(app) {
             CLOSE_AFTER.set(true);
             app.ui.status = why;

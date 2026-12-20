@@ -19,6 +19,8 @@ about ten minutes, and touches every page below once.
 
 ## Making the film
 
+- [Write a script and cut to it](/manual/script): the script inside the film, saved with it,
+  and its beats on the timeline as markers.
 - [Record a voice-over](/manual/record): the teleprompter that records each line of your script.
 - [VO cut](/vo-cut): turns the raw takes into one clean voice-over. A free add-on.
 - [Rough cut](/rough-cut): lays your footage against the voice-over, as a first cut to start

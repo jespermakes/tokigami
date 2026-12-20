@@ -291,38 +291,64 @@ fn a_page_closed_on_one_film_opens_on_the_next_films_box() {
     let _ = std::fs::remove_dir_all(&door);
 }
 
+/// One script per film. A file brought in becomes the film's script item (the file stays
+/// where it is, nothing is copied by hand), pasted text replaces it as one undo step, and the page
+/// reads the item: a new session on the film reads the same script.
 #[test]
-fn a_script_brought_in_is_copied_into_the_box_and_never_overwrites() {
+fn a_script_brought_in_or_pasted_becomes_the_films_one_script() {
     let (door, door_film) = film_in_box("door3", None);
     let elsewhere = tmp("elsewhere");
     let src = elsewhere.join("door voice-over.txt");
     std::fs::write(&src, "The door is five hundred years old.\n\nI am going to hang it anyway.").unwrap();
-    // a file of that name is already in the script folder
-    std::fs::create_dir_all(door.join("script")).unwrap();
-    std::fs::write(door.join("script").join("door voice-over.txt"), "## old\n\nAn older script.").unwrap();
     let mut s = Session::default();
     s.execute("file.open", json!({"path": door_film})).unwrap();
     assert!(s.execute("record.import", json!({"path": elsewhere.join("cut.mp4").to_string_lossy()})).is_err(), "only .md or .txt");
     s.execute("record.import", json!({"path": src.to_string_lossy()})).unwrap();
     let st = pump_until(&mut s, |st| st["phase"] == "ready");
     assert!(src.exists(), "the original stays where it was");
-    assert_eq!(std::fs::read_to_string(door.join("script/door voice-over.txt")).unwrap(), "## old\n\nAn older script.", "nothing overwritten");
-    assert!(st["scriptPath"].as_str().unwrap().ends_with("script/door voice-over-2.txt"));
-    assert!(st["message"].as_str().unwrap().contains("door voice-over-2.txt"));
     assert_eq!(st["chapters"].as_array().unwrap().len(), 1, "no ## heading: one chapter");
+    let script = |s: &Session| crate::hyprcut_script::film_script(s).map(|it| (it.name.clone(), crate::hyprcut_script::plain_text(it.as_script().unwrap())));
+    let (name, text) = script(&s).expect("the file became the film's script");
+    assert_eq!(name, "door voice-over");
+    assert!(text.contains("five hundred years"));
+    assert!(!door.join("script").exists(), "nothing written into the box by hand: the save writes the copy");
 
-    // pasted text becomes a new script in the same folder, found again by a new session
+    // pasted text replaces it, one undo step, still one script
     let pasted = "# DOOR\n\n## the door\n\nIt came out of a barn on Fyn.\n\n## the hinge\n\nThe hinge is new.";
     assert!(s.execute("record.paste", json!({"text": "   "})).is_err());
+    let steps = s.history.undo.len();
     s.execute("record.paste", json!({"text": pasted})).unwrap();
+    assert_eq!(s.history.undo.len(), steps + 1, "one undo step");
     let st = pump_until(&mut s, |st| st["phase"] == "ready" && st["chapters"].as_array().unwrap().len() == 2);
-    assert!(st["scriptPath"].as_str().unwrap().contains("/script/script-pasted-"));
+    assert_eq!(st["hasScript"], true);
+    assert_eq!(s.project.items.values().filter(|it| it.as_script().is_some()).count(), 1, "one script per film");
+    assert!(script(&s).unwrap().1.contains("barn on Fyn"));
+
+    // the page reads the item: saved and opened again, the film reads the pasted script
+    s.execute("file.save", json!({})).unwrap();
     let mut again = Session::default();
-    again.execute("record.open", json!({"box": door.to_string_lossy()})).unwrap();
+    again.execute("file.open", json!({"path": door_film})).unwrap();
+    again.execute("record.page", json!({"open": true})).unwrap();
     let st = pump_until(&mut again, |st| st["phase"] == "ready");
-    assert_eq!(st["candidates"].as_array().unwrap().len(), 3, "everything in the script folder counts");
+    assert_eq!(st["chapters"].as_array().unwrap().len(), 2, "the film's script, not a file");
     let _ = std::fs::remove_dir_all(&door);
     let _ = std::fs::remove_dir_all(&elsewhere);
+}
+
+/// An older film whose script is only a file in its folder adopts it as its script item.
+#[test]
+fn an_older_film_adopts_the_script_in_its_folder() {
+    let (door, door_film) = film_in_box("door4", None);
+    std::fs::create_dir_all(door.join("script")).unwrap();
+    std::fs::write(door.join("script").join("door.md"), "## the door\n\nIt came out of a barn.").unwrap();
+    let mut s = Session::default();
+    s.execute("file.open", json!({"path": door_film})).unwrap();
+    assert!(crate::hyprcut_script::film_script(&s).is_none());
+    s.execute("record.page", json!({"open": true})).unwrap();
+    pump_until(&mut s, |st| st["phase"] == "ready");
+    let it = crate::hyprcut_script::film_script(&s).expect("adopted");
+    assert_eq!(it.name, "door");
+    let _ = std::fs::remove_dir_all(&door);
 }
 
 #[test]
