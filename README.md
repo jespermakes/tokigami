@@ -162,8 +162,8 @@ open source video editor written in Rust. Almost all of the engine is theirs: de
 colour, sound, export. Tokigami adds the look, the Start page, Record, the agent panel and a lot of
 small things for the way I cut. If you like the engine, go give them a star.
 
-The fork follows FilmCraft closely and merges it every week. Our own rules for people and agents are
-in `AGENTS.md`. Want to help build it? `CONTRIBUTING.md` and
+We stopped merging FilmCraft after its commit `27a505393`, and now read it and take the engine
+fixes we want by hand. Our own rules for people and agents are in `AGENTS.md`. Want to help build it? `CONTRIBUTING.md` and
 `DEVELOPMENT.md` show the way in.
 
 ## Licence

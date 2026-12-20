@@ -1,6 +1,6 @@
 # Licences: what may come into Tokigami
 
-Binding through `AGENTS.md` rules 34 and 35. Adding a licence to a list here is a Tokigami RFC.
+Binding through `AGENTS.md` rules 32 and 37. Adding a licence to a list here is a Tokigami RFC.
 
 Tokigami is MIT OR Apache-2.0. Everything that comes in must let us keep it that way. The lists
 below are the licences the code and assets already carry; a new one is weighed before it lands.

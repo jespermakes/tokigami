@@ -29,5 +29,6 @@
 
 ## Notes for the reviewer
 
-<!-- Anything inside an upstream file, anything that could slow playback (with numbers), anything
-     you are unsure of. Written by an agent? Say which one. -->
+<!-- Anything that touches saving, undo or recovery, anything that could slow playback (with
+     `cargo xtask bench` numbers before and after), anything you are unsure of. Written by an agent?
+     Say which one. -->

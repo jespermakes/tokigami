@@ -90,7 +90,7 @@ them for you, but read what each one does.
 9. **Answer the review.** Push more commits to the same branch; the PR updates by itself. Don't
    rebase or force-push once someone has reviewed, unless they ask. If GitHub says your branch has
    a conflict with `next`: `git fetch origin && git merge origin/next`, fix the files, commit, push
-   (`AGENTS.md` rule 12).
+   (`AGENTS.md` rule 13).
 10. **After the merge:** `git switch next && git pull`, and delete your branch:
     `git branch -d fix/short-name`. Then pick the next issue.
 
@@ -178,7 +178,7 @@ them before you push.
 
 ## House rules for the code
 
-The binding text is in `AGENTS.md` (rules 18 to 36). Here is what they mean in practice:
+The binding text is in `AGENTS.md` (rules 20 to 42). Here is what they mean in practice:
 
 1. **No GPL code.** Nothing from Kdenlive, MLT or Shotcut, and no reading their source. Project
    files from those editors are read from the file format only. If you have read GPL source for a
@@ -196,8 +196,11 @@ The binding text is in `AGENTS.md` (rules 18 to 36). Here is what they mean in p
    costs a real person a real film.
 7. **Every action is a command.** Panels change state only through registered commands, so the
    automation interface and agents can do everything a person can (`AGENTS.md` rule 23).
-8. **Measure speed, do not feel it.** A change that could slow opening, playback or scrubbing says
-   in the PR what it measured, before and after.
+8. **Measure speed, do not feel it.** A change that could slow opening, playback, scrubbing or
+   export runs `cargo xtask bench` (or `cargo xtask bench-playback`) before and after, on the same
+   machine, and puts both numbers in the PR.
+9. **Keyboard first, theme tokens.** Every action can be reached by keyboard, and colours, sizes
+   and fonts come from the theme, so every Omarchy theme applies (`AGENTS.md` rules 24 and 25).
 
 ## Agents
 
@@ -209,10 +212,10 @@ Agents are welcome. Same rules, same review, plus:
 - Agents may open PRs and comment. An agent merges only with its maintainer's approval, for that
   PR or standing, and writes in the PR on whose behalf it merged. Agents never approve a PR, never
   tag, never push to `main` or `next` directly, and never push a branch without the leak guard hook
-  installed (`AGENTS.md` rules 15 to 17).
+  installed (`AGENTS.md` rules 12, 14 and 18).
 - An agent asks its person before anything a new commit cannot undo: publishing, releasing,
   force-pushing anything but its own PR branch, deleting a branch or tag, merging (unless its
-  maintainer gave a standing approval), spending money (`AGENTS.md` rules 3 and 17).
+  maintainer gave a standing approval), spending money (`AGENTS.md` rules 3 and 12).
 - Point your agent at `AGENTS.md` and this file. Most agents read `AGENTS.md` on their own;
   `CLAUDE.md` imports it for Claude Code. Keep your own setup's notes in a file outside the repo (a `CLAUDE.local.md` or a parent folder), never in a commit.
 
@@ -275,17 +278,18 @@ code under a licence that allows it, with its source written in the PR.
 Which licences may come in, for code, dependencies, fonts and other assets:
 [`docs/tokigami/licences.md`](docs/tokigami/licences.md). How we learn from other editors without
 copying them: [`docs/tokigami/clean-room.md`](docs/tokigami/clean-room.md). Both bind
-(`AGENTS.md` rules 33 to 35).
+(`AGENTS.md` rules 32 and 35 to 37).
 
 ## What we keep from FilmCraft
 
-FilmCraft's code and the docs about its code are ours to use and follow. Its organisation's
+FilmCraft's code is ours, and the docs about its code are ours to use; they do not bind. Its
 process is not ours: its standards, RFCs, claims, shared CI, translation and font repositories,
 corpus, release and nightly flows, and its `docs/gaps.md` and `docs/roadmap.md`. `AGENTS.md` has
-our rule for each (rule 4 for the docs). In short: translations go in `crates/ui-egui/src/i18n/*.tsv`, fonts and format
+our rule for each, and its "Docs we inherited" section says which docs to use and which to leave
+alone. In short: translations go in `crates/ui-egui/src/i18n/*.tsv`, fonts and format
 code stay in this repository, the backlog is our GitHub issues, releases are `packaging/tokigami/`.
 craft-libs lives in `vendor/craft-libs` as our own code; the egui, winit and cpal forks stay
-git pins at the commit upstream last used (`AGENTS.md` rule 20).
+git pins at the commit upstream last used (`AGENTS.md` rule 32).
 
 ## Credits
 
