@@ -933,6 +933,9 @@ fn route_command(
     if let Some(r) = crate::hyprcut_start::command(app, ctx, id, &params) {
         return r;
     } // Hyprcut fork: Start folds its steps, opens Premiere
+    if let Some(r) = crate::hyprcut_import::command(app, ctx, id, &params) {
+        return r;
+    } // Hyprcut fork: the quick import window's choices
     if let Some(r) = crate::hyprcut_site::command(app, ctx, id, &params) {
         return r;
     } // Hyprcut fork: tokigami.org pages in the browser
