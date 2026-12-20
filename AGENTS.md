@@ -2,8 +2,8 @@
 
 Tokigami is a video editor for Omarchy and Linux: keyboard first, fast, and built so an agent can
 drive everything a person can. These are its rules, for every person and every agent who works on
-it. They override your tool's defaults. `DEVELOPMENT.md` is the how-to with the commands; it
-explains these rules and overrides nothing.
+it. They override your tool's defaults. Start with "Workflow" below. `DEVELOPMENT.md` explains
+the workflow and these rules for people; it overrides nothing.
 
 MUST, MUST NOT, SHOULD, SHOULD NOT and MAY mean what RFC 2119 and RFC 8174 say. When you depart
 from a SHOULD, say so and why in the PR.
@@ -11,6 +11,51 @@ from a SHOULD, say so and why in the PR.
 Only this file and `docs/tokigami/` bind. Every other doc in the tree describes code; where one
 points at another organisation's standards, repositories, CI, release flow or backlog, that does
 not apply here ("Docs we inherited", below).
+
+## Workflow
+
+Follow these steps in order. Nothing on your machine needs to be set up beyond them. `origin` is
+`github.com/jespermakes/tokigami`. If you work from your own fork, push to the fork and read
+`origin/next` as the `next` branch of `jespermakes/tokigami`.
+
+**Once per clone**
+
+1. Install `git`, `gh` (signed in with `gh auth login`), `rustup` and `cargo install
+   cargo-nextest`. The Rust version comes from `rust-toolchain.toml` on its own.
+2. Install the leak guard as a pre-push hook: `scripts/leak-guard.sh --install`.
+3. Check that `gh repo set-default --view` says `jespermakes/tokigami`; if not, run
+   `gh repo set-default jespermakes/tokigami`.
+
+**Every piece of work**
+
+1. Find or open the issue and claim it (rule 5).
+2. Branch from a fresh `next`: `git fetch origin && git switch -c fix/short-name origin/next`.
+   Start the name with `fix/`, `feature/`, `docs/` or `rfc/`. An urgent fix branches from
+   `origin/main` instead.
+3. Make one change (rule 9).
+4. Run the checks for each package you changed (the `name` in the `Cargo.toml` of the folder under
+   `crates/` or `apps/`, for example `filmcraft-engine` for `crates/engine`):
+   `cargo fmt --check`, then
+   `cargo clippy -p <package> --all-targets -- -D warnings`, then
+   `cargo nextest run -p <package> --no-fail-fast`. Fix what they report. A docs-only change skips
+   them.
+5. `git add` your files, read `git diff --staged`, then commit with the id first:
+   `git commit -m "#12: Fix: what changed"`.
+6. Run `scripts/leak-guard.sh --base origin/next` (`--base origin/main` for an urgent fix). It must
+   report 0 hits.
+7. Push only your own branch: `git push -u origin fix/short-name`. Never push to `main` or `next`.
+8. Open a draft PR into `next` with the template filled in: copy
+   `.github/pull_request_template.md`, fill it in, and run
+   `gh pr create --base next --draft --title "#12: What a user would read" --body-file <your copy>`.
+   A change to this file or `docs/tokigami/` is an RFC instead: title `RFC: ...`, label `rfc`.
+9. Wait for CI once: `gh pr checks --watch --interval 60`. If a check is red, fix it and push more
+   commits to the same branch (rule 16 says when to stop).
+10. When the checks are green and a person has read the whole diff, mark it ready: `gh pr ready`.
+11. If GitHub reports a conflict: `git fetch origin && git merge origin/next`, fix, commit, push.
+    Never rebase a branch someone has reviewed.
+12. Do not merge it yourself unless rules 11 and 12 let you. A normal PR is merged into `next` by
+    Jesper; an RFC needs every maintainer's written yes first (end of this file).
+13. After the merge, delete your branch (`git branch -d fix/short-name`) and start again at step 2.
 
 ## Who decides
 
@@ -60,14 +105,15 @@ not apply here ("Docs we inherited", below).
     never squash or rebase.
 14. A person reads the whole diff before a PR leaves draft. A PR an agent wrote says so, and which
     agent.
-15. Run the checks ("This repository") for the crates you changed and fill in
+15. Run the checks ("Workflow" step 4) for the packages you changed and fill in
     `.github/pull_request_template.md`: what ran and what did not. Never report a check that did
     not run as passed.
 16. If two different fixes for the same failing check have not worked, leave the PR a draft, say
     what fails and what you tried, and stop. A failure that also happens on `next` is not yours to
     fix: link that run.
 17. Do not commit scratch files or your agent tool's own files (`.claude/`, `.cursor/`,
-    `CLAUDE.local.md`), and never pass `--no-verify`.
+    `CLAUDE.local.md`), and never pass `--no-verify`. The one agent file in the repository is the
+    root `CLAUDE.md`, which loads this file for Claude Code; keep it to that import and a few lines.
 
 ## The repository is public
 
@@ -177,10 +223,9 @@ Inside, the program and most crates are still called `filmcraft`, and much of ou
 - **Layers:** L0 to L5, in `docs/architecture.md` §1. Nothing below L5 depends on egui, eframe,
   winit, rfd or cpal; `cargo xtask layers` checks it. Where a doc links a craft-libs crate on
   GitHub, our copy is `vendor/craft-libs/crates/<name>`, and that is where a fix goes.
-- **Checks for the crates you changed:** `cargo fmt --check`;
-  `cargo clippy -p <crate> --all-targets -- -D warnings`; `cargo nextest run -p <crate>` (or
-  `cargo test -p <crate>`); `cargo xtask layers` for dependency changes; `cargo xtask assets` for
-  asset changes; `scripts/leak-guard.sh` before every push.
+- **Checks:** "Workflow" steps 4 and 6, plus `cargo xtask layers` for dependency changes and
+  `cargo xtask assets` for asset changes. CI also runs clippy on the whole workspace and the tests
+  of every package that depends on yours, on Linux x86_64 and aarch64.
 - **Time:** all edit math uses `filmcraft_time::Tick` (254 016 000 000 per second).
 - **Commands and automation:** commands live in `crates/engine`; the UI, CLI, control channel and
   MCP dispatch by command id. The agent entry point is `filmcraft-cli mcp` (`apps/filmcraft-cli`,
