@@ -193,3 +193,16 @@ fn a_cancelled_copy_leaves_no_half_file() {
     assert!(out.cancelled && out.pairs.is_empty());
     assert!(std::fs::read_dir(&to_dir).map_or(true, |mut d| d.next().is_none()), "no half-copied file left");
 }
+
+/// A folder that cannot be read (gone, or no permission) is not known to be a box: the stock
+/// default holds, beside the film. It used to read as an empty box, so the default export folder
+/// depended on whether the look's worker beat the caller.
+#[test]
+fn a_folder_that_cannot_be_read_is_not_a_box() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("not-there/cut.tokigami").to_string_lossy().into_owned();
+    assert_eq!(check(&path), None, "nothing is known about a folder that is not there");
+    assert_eq!(status(&path), None, "and the window's look finds nothing either");
+    let s = Session { path: Some(path), ..Default::default() };
+    assert_eq!(export_dir(&s), None, "exports keep the stock default");
+}
