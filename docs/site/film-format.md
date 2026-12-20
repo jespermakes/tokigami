@@ -270,6 +270,15 @@ on it, swaps the next take in. The clip keeps its place and its length, so nothi
 The take that stood there goes to the end of the list, so pressing on walks through them all and
 back to the first. Every swap is one undo step.
 
+## The film's folder
+
+A `.tokigami` lives in a folder of its own, laid out the same way for every film: `footage/`,
+`sound/` (with `vo/raw/`, `vo/cut/`, `music/`, `sfx/`), `art/`, `script/` and `exports/`. So an
+agent always knows where the script is, where the takes are and where to put what it makes,
+without asking. Media paths in the file are stored relative to it when they can be, so a film
+folder moved as a whole keeps every link. The [manual](/manual/saving#the-films-folder) has the
+details, and how a film that lies in a shared folder gets a folder of its own.
+
 ## A lean file
 
 A `.tokigami` is saved lean. A lean file leaves out every

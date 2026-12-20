@@ -36,6 +36,7 @@ pub mod hyprcut_alt_takes; // Hyprcut fork: alternative takes on a clip, one key
 pub mod hyprcut_automatch;
 pub mod hyprcut_bg_job; // Hyprcut fork: the answers of work the window does on a worker
 pub mod hyprcut_bins;
+pub mod hyprcut_box; // Hyprcut fork: a film is one folder
 pub mod hyprcut_busy;
 pub mod hyprcut_colorfix;
 pub mod hyprcut_data;

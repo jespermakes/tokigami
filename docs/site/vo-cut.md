@@ -39,8 +39,8 @@ free, like Tokigami. Your agent fetches it from there when it sets it up.
 | what | folder |
 |---|---|
 | the script | `~/films/my-film/script` |
-| your takes | `~/films/my-film/2-sound/vo/raw` |
-| the VO cut | `~/films/my-film/vocut` |
+| your takes | `~/films/my-film/sound/vo/raw` |
+| the VO cut | `~/films/my-film/sound/vo/cut` |
 | vocut itself | `~/.local/share/tokigami/addons/vocut/repo` |
 
 ### 2. Once per machine: tell your agent where Tokigami is
@@ -81,8 +81,8 @@ One at a time, and answer what it asks. Put your own folders in place of `~/film
 
 > Make a VO cut of my takes with vocut (~/.local/share/tokigami/addons/vocut/repo; if it is not set
 > up there yet, set it up first from https://github.com/jespermakes/tokigami-vocut). The script is in ~/films/my-film/script,
-> the takes are in ~/films/my-film/2-sound/vo/raw (one WAV per take, a folder per chapter). Write
-> the result to ~/films/my-film/vocut. Then put it on my timeline: import it from where it is into
+> the takes are in ~/films/my-film/sound/vo/raw (one WAV per take, a folder per chapter). Write
+> the result to ~/films/my-film/sound/vo/cut. Then put it on my timeline: import it from where it is into
 > the film open in Tokigami as a new sequence, through the tokigami MCP server, and tell me the
 > sequence's name. Never change a sequence I made. If you can't reach Tokigami, tell me the file's
 > full path and I'll drop it on Tokigami myself.
@@ -100,7 +100,7 @@ Audio 2.
 This picture is vocut's own made-up example (two takes of a short test script), brought into
 Tokigami.
 
-In `~/films/my-film/vocut` you also get:
+In `~/films/my-film/sound/vo/cut` you also get:
 
 - `vo.wav`, the cut as one file (48 kHz, 24 bit),
 - `vo.xml`, the same cut as a timeline file. That's what lands in Tokigami.
@@ -114,10 +114,10 @@ run it yourself:
 
 ```bash
 cd ~/.local/share/tokigami/addons/vocut/repo
-bin/vocut run --script ~/films/my-film/script/my-film-script.md --takes ~/films/my-film/2-sound/vo/raw --out ~/films/my-film/vocut
+bin/vocut run --script ~/films/my-film/script/my-film-script.md --takes ~/films/my-film/sound/vo/raw --out ~/films/my-film/sound/vo/cut
 ```
 
-Then bring `~/films/my-film/vocut/vo.xml` into Tokigami with **File › Import**, or drop it on the
+Then bring `~/films/my-film/sound/vo/cut/vo.xml` into Tokigami with **File › Import**, or drop it on the
 window.
 
 ## When it goes wrong

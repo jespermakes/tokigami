@@ -20,12 +20,19 @@ Open it with the **Record** tab in the top bar, or the record tile on the Start 
 
 ## Before you start: save the film
 
-Record keeps everything in the film's folder, which Tokigami calls the *box*. It's the folder
-your film is saved in. (If you saved the film inside a folder called `tokigami` or `hyprcut`, the
-box is the folder above that one.)
+Record keeps everything in the film's own folder, which Tokigami calls the *box*: the script in
+its `script` folder and the takes in `sound/vo/raw`. A new film gets its box when you make it (see
+[the film's folder](/manual/saving#the-films-folder)). (If you saved the film inside a folder
+called `tokigami` or `hyprcut`, the box is the folder above that one; a box with numbered folders
+keeps its takes in `2-sound/vo/raw`.)
 
 A film that isn't saved yet has no box, so there's nowhere to put the script or the takes. Record
 says so and gives you a **Save the film** button.
+
+A film saved straight into a folder it shares with other things (your home folder, Documents,
+Videos, Desktop, Downloads, or a folder with other films or files in it) has no box either, and
+Record writes nothing there. It says why and gives you **Move Film into Its Own Folder** (`M`),
+which makes the film a folder of its own and moves it in.
 
 ## Bring in the script
 
@@ -131,13 +138,13 @@ good takes yet.
 
 ## Where the files go
 
-Everything goes in the box, under `2-sound/vo/raw`:
+Everything goes in the box, under `sound/vo/raw` (`2-sound/vo/raw` in a box with numbered folders):
 
 ```
 my-film/
   script/
     my-film-script.md
-  2-sound/vo/raw/
+  sound/vo/raw/
     takes.jsonl
     ch01/
       ch01-l001-t1.wav

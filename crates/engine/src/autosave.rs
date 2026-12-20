@@ -1336,7 +1336,8 @@ impl Worker {
             }
             (Some(p), None) => {
                 let p = Path::new(p);
-                (names::auto_save_dir(p), crate::hyprcut_recovery::ring_name(p).unwrap_or_else(|| s.project.name.clone())) // Hyprcut fork: RE-13
+                let dir = crate::hyprcut_box::auto_save_dir(p, &self.data_dir, true).unwrap_or_else(|| names::auto_save_dir(p)); // Hyprcut fork: never into a shared folder
+                (dir, crate::hyprcut_recovery::ring_name(p).unwrap_or_else(|| s.project.name.clone())) // Hyprcut fork: RE-13
             }
             (None, _) => (self.data_dir.join(names::AUTO_SAVE_DIR), s.project.name.clone()),
         };

@@ -73,7 +73,7 @@ pub fn command(app: &mut FilmcraftApp, ctx: &egui::Context, id: &str, params: &V
     let out = match params.get("out").and_then(Value::as_str) {
         Some(o) => PathBuf::from(o),
         None => match app.session.path.as_deref().and_then(filmcraft_engine::hyprcut_record::film_box) {
-            Some(b) => b.join("vocut"),
+            Some(b) => filmcraft_engine::hyprcut_box::box_subdir(&b, filmcraft_engine::hyprcut_box::Role::VoCut), // film folder
             None => return Some(Err(tl!("Save the film first, or name vocut's out folder").to_string())),
         },
     };

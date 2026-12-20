@@ -370,7 +370,7 @@ pub fn how(step: Step, at: &Places) -> Option<How> {
     );
     match step {
         Step::VoCut => {
-            let out = film.join("vocut");
+            let out = crate::hyprcut_box::box_subdir(film, crate::hyprcut_box::Role::VoCut); // film folder
             how.folders = vec![("the script", script.clone()), ("your takes", takes.clone()), ("the VO cut", out.clone()), ("vocut itself", vocut.clone())];
             how.open = format!("cd {} && {}", sh_quote(&shown(film)), at.agent);
             how.prompts = vec![
@@ -391,8 +391,8 @@ pub fn how(step: Step, at: &Places) -> Option<How> {
             how.lands = "It lands on your timeline as a new sequence: the cut voice-over, pointing at your own takes.";
         }
         _ => {
-            let footage = film.join("footage");
-            let room = film.join("roughcut");
+            let footage = crate::hyprcut_box::box_subdir(film, crate::hyprcut_box::Role::Footage); // film folder
+            let room = crate::hyprcut_box::box_subdir(film, crate::hyprcut_box::Role::RoughCut); // film folder
             how.folders = vec![
                 ("the script", script.clone()),
                 ("your takes", takes.clone()),

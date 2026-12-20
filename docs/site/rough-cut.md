@@ -43,9 +43,9 @@ free, like Tokigami. Your agent fetches it from there when it sets it up.
 | what | folder |
 |---|---|
 | the script | `~/films/my-film/script` |
-| your takes | `~/films/my-film/2-sound/vo/raw` |
+| your takes | `~/films/my-film/sound/vo/raw` |
 | your footage | `~/films/my-film/footage` |
-| the rough cut | `~/films/my-film/roughcut` |
+| the rough cut | `~/films/my-film/exports/rough-cut` |
 | roughcut itself | `~/.local/share/tokigami/addons/roughcut/repo` |
 
 ### 2. Once per machine: tell Claude Code where Tokigami is
@@ -77,10 +77,10 @@ One at a time. Put your own folders in place of `~/films/my-film`.
 **Make a rough cut** (every film):
 
 > Make a rough cut of my film with roughcut (~/.local/share/tokigami/addons/roughcut/repo; set it up
-> first if it is not there). Make its film room at ~/films/my-film/roughcut with its
+> first if it is not there). Make its film room at ~/films/my-film/exports/rough-cut with its
 > bin/film-room: the footage is in ~/films/my-film/footage (if that folder is empty, ask me where
 > my footage is), the script is in ~/films/my-film/script, the takes are in
-> ~/films/my-film/2-sound/vo/raw. Then work in the film room by its CLAUDE.md and its rough-cut
+> ~/films/my-film/sound/vo/raw. Then work in the film room by its CLAUDE.md and its rough-cut
 > skill: start the film, chapter 1 only, and ask me the brief questions first. When chapter 1 is
 > cut, build its timeline. Then put it on my timeline: import it from where it is into the film
 > open in Tokigami as a new sequence, through the tokigami MCP server, and tell me the sequence's
@@ -138,7 +138,7 @@ sequences are never touched. Footage the film doesn't hold yet is read in the ba
 brought in a few files at a time, so the window never waits on a drive.
 
 **It costs next to nothing.** Tokigami never asks the agent anything to show this. The rough cut
-writes a small status file and one file per chapter into its folder (`~/films/my-film/roughcut`)
+writes a small status file and one file per chapter into its folder (`~/films/my-film/exports/rough-cut`)
 as it goes, and Tokigami only reads those. Writing a status line is one short command for an agent
 that is running anyway, so the run costs about what it did before, and the picture keeps coming
 even while the agent is busy thinking.

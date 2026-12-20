@@ -4620,6 +4620,7 @@ fn build() -> Vec<CommandSpec> {
     v.extend(crate::color::commands());
     v.extend(crate::hyprcut_grade::commands()); // Hyprcut fork: paste and reset a shot's grade
     v.extend(crate::hyprcut_bins::commands()); // Hyprcut fork: kits and sorting into bins
+    v.extend(crate::hyprcut_box::commands()); // Hyprcut fork: the film folder
     v.extend(crate::hyprcut_online::commands()); // Hyprcut fork: Bring Online
     v.extend(crate::hyprcut_sound::commands()); // Hyprcut fork: Fix the Sound
     v.extend(crate::hyprcut_duck::commands()); // Hyprcut fork: ducking measured off the window thread
@@ -6071,6 +6072,9 @@ fn new_project(s: &mut Session, p: &Value) -> Result<Value> {
     let taken = |path: &str| EngineError::Other(format!("{path}: a file with this name already exists"));
     let no_folder = |path: &str| EngineError::Other(format!("{}: there is no folder here", parent_folder(path)));
     if let Some(path) = &path {
+        crate::hyprcut_box::make_for_new(p, path)?; // Hyprcut fork: the film's own folder
+    }
+    if let Some(path) = &path {
         // Checked before the open project's unsaved changes are copied. A folder the host can't list is left to the write.
         let services = s.services.clone();
         crate::hyprcut_save::off_thread(|| {
@@ -6355,6 +6359,7 @@ fn auto_save_dir(s: &Session) -> std::path::PathBuf {
         return d;
     }
     match (&s.path, &s.persistence) {
+        (Some(p), Some(per)) if let Some(d) = crate::hyprcut_box::auto_save_dir(std::path::Path::new(p), &per.data_dir, false) => d, // Hyprcut fork: the film folder
         (Some(p), _) => filmcraft_format::autosave::auto_save_dir(std::path::Path::new(p)),
         (None, Some(per)) => per.data_dir.join(filmcraft_format::autosave::AUTO_SAVE_DIR),
         (None, None) => std::path::PathBuf::from(filmcraft_format::autosave::AUTO_SAVE_DIR),

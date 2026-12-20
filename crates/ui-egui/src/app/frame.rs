@@ -188,6 +188,7 @@ impl FilmcraftApp {
         crate::hyprcut_interchange::show(self, &ctx); // Hyprcut fork: what did not come across
         crate::hyprcut_export_status::show(self, &ctx); // Hyprcut fork: export details
         crate::hyprcut_save_card::show(self, &ctx); // Hyprcut fork: a failed save stays on screen
+        crate::hyprcut_box::show(self, &ctx); // Hyprcut fork: the film folder card
         crate::hyprcut_work::show(self, &ctx); // Hyprcut fork: the work card
         crate::hyprcut_live::show(self, &ctx); // Hyprcut fork: the agent at work strip (lab prototype, HYPRCUT_LIVE=on)
         crate::hyprcut_fix_card::show(self, &ctx); // Hyprcut fork: Fix the sound and Fix the colours, on the fix card

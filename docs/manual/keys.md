@@ -4,7 +4,7 @@ description: Every keyboard shortcut in Tokigami's default key set, by group, ge
 order: 90
 ---
 
-301 keys. This is the default key set, the one a new Tokigami starts with. It is generated
+311 keys. This is the default key set, the one a new Tokigami starts with. It is generated
 from the editor itself (`tools/bench/manual-keys.py`), so it is the real list, not a copy of one.
 
 Change any key in **Edit ▸ Keyboard Shortcuts…**. The same dialog switches to another built-in
@@ -31,6 +31,8 @@ panels with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>.</kbd> and <kbd>Ctrl</kbd>+<k
 | Save (File) | <kbd>Ctrl</kbd>+<kbd>S</kbd> | anywhere |
 | Save As (File) | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | anywhere |
 | Save a Copy (File) | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> | anywhere |
+| Move Film into Its Own Folder (File) | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | anywhere |
+| Gather into Film Folder (File) | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> | anywhere |
 | Import from Media Browser (File) | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>I</kbd> | anywhere |
 | Import (File) | <kbd>Ctrl</kbd>+<kbd>I</kbd> | anywhere |
 
@@ -344,6 +346,19 @@ panels with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>.</kbd> and <kbd>Ctrl</kbd>+<k
 | Preview (Window) | <kbd>Shift</kbd>+<kbd>4</kbd> | anywhere |
 | Timeline (Window) | <kbd>Shift</kbd>+<kbd>3</kbd> | anywhere |
 | Audio Track Mixer (Window) | <kbd>Shift</kbd>+<kbd>6</kbd> | anywhere |
+
+## Tokigami
+
+| What | Key | Where |
+|---|---|---|
+| Show or Hide the Agent | <kbd>Ctrl</kbd>+<kbd>J</kbd> | anywhere |
+| Stop the Agent | <kbd>Ctrl</kbd>+<kbd>.</kbd> | anywhere |
+| Accept Agent Proposal | <kbd>Alt</kbd>+<kbd>A</kbd> | anywhere |
+| Reject Agent Proposal | <kbd>Alt</kbd>+<kbd>R</kbd> | anywhere |
+| Next Open Note | <kbd>Alt</kbd>+<kbd>N</kbd> | anywhere |
+| Previous Open Note | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | anywhere |
+| Send the Open Notes to the Agent | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | anywhere |
+| Swap to Next Take | <kbd>Alt</kbd>+<kbd>T</kbd> | anywhere |
 
 ## Script
 
