@@ -3,3 +3,47 @@
 # Add a line only for a false hit, in the same PR, and say why.
 
 scripts/test_leak_guard.py *  # the guard's own test plants hits on purpose
+
+# vendor/craft-libs is upstream craft-libs copied unchanged from a public repository: these hits are
+# its own test fixtures, crate authors' addresses and licence texts, nothing of ours. One line per file,
+# so a change of ours elsewhere in vendor/ is still guarded.
+vendor/craft-libs/crates/browse/src/ui/places/stories.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/browse/src/ui/places/stories.rs mounted drive path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/browse/tests/it/places.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/control/src/agents/live.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/dialogs/src/portal/tests.rs network share  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/dialogs/src/save_tests.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/dialogs/src/save_tests.rs windows home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/dialogs/src/ui/chooser/tests.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/dialogs/src/ui/stories.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/docpath/src/lib.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/docpath/tests/docpath.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/pdf/src/link.rs network share  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/platform/src/clipboard/convert.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/platform/src/default_app_tests.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/prproj/src/read/hardening_tests.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/prproj/src/read/unit_tests.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/prproj/src/read/unit_tests.rs windows home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/ui-shell/src/shell/start.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/ui-shell/src/shell/start/stories.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/ui-shell/src/shell/start/stories.rs mounted drive path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/ui-shell/tests/it/measure/record.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/ui-shell/tests/it/shell/start.rs mounted drive path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/ui-widgets/src/display/text/stories.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/ui-widgets/src/tabs/document/stories.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/ui-widgets/tests/it/contract/elide.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/ui-widgets/tests/it/layout/row_room.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/update/src/desktop_entry.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/update/src/install/tests.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/update/src/msi_migrate.rs windows home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/update/src/self_update/detect.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/update/src/self_update/tests.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/crates/window/src/desktop/icon_theme.rs home path  # upstream craft-libs fixture or credit
+vendor/craft-libs/licenses/gruvbox/LICENSE.txt personal email  # upstream craft-libs fixture or credit
+vendor/craft-libs/vendor/hayro-cmap/Cargo.toml personal email  # upstream craft-libs fixture or credit
+vendor/craft-libs/vendor/hayro-interpret/Cargo.toml personal email  # upstream craft-libs fixture or credit
+vendor/craft-libs/vendor/hayro-jbig2/Cargo.toml personal email  # upstream craft-libs fixture or credit
+vendor/craft-libs/vendor/hayro-postscript/Cargo.toml personal email  # upstream craft-libs fixture or credit
+vendor/craft-libs/vendor/hayro-syntax/Cargo.toml personal email  # upstream craft-libs fixture or credit
+vendor/craft-libs/vendor/hayro/Cargo.toml personal email  # upstream craft-libs fixture or credit
+vendor/craft-libs/vendor/krilla/Cargo.toml personal email  # upstream craft-libs fixture or credit
