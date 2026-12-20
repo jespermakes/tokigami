@@ -1,7 +1,6 @@
 # Licences: what may come into Tokigami
 
-Binding through `TOKIGAMI-AGENTS.md` T26, in place of the craft-contrib licence standard that
-`AGENTS.md` rules 24 to 26 link. Adding a licence to a list here is a Tokigami RFC.
+Binding through `AGENTS.md` rules 34 and 35. Adding a licence to a list here is a Tokigami RFC.
 
 Tokigami is MIT OR Apache-2.0. Everything that comes in must let us keep it that way. The lists
 below are the licences the code and assets already carry; a new one is weighed before it lands.

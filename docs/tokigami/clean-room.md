@@ -1,7 +1,6 @@
 # Clean room: how Tokigami learns from other editors
 
-Binding through `TOKIGAMI-AGENTS.md` T25, in place of the craft-contrib clean-room standard that
-`AGENTS.md` rules 23 and 24 link. Changing this file is a Tokigami RFC.
+Binding through `AGENTS.md` rules 33 and 34. Changing this file is a Tokigami RFC.
 
 We learn from every editor there is. We copy from none of them. Tokigami must stay something we
 are free to give away under MIT OR Apache-2.0, and one copied file can take that away.

@@ -10,16 +10,18 @@
 #   2. "Keep ours" for the files that are Tokigami's own, or that we left out on purpose: everything
 #      under .github/ (a file upstream adds there is removed), .coderabbit.yaml,
 #      sonar-project.properties, omastore.toml, README.md, CONTRIBUTING.md, ROADMAP.md, SECURITY.md,
-#      CHANGELOG.md and CLAUDE.md. Ours means: as on this branch, or absent if this branch has none.
-#   3. AGENTS.md: if upstream changed it, take upstream's text and put our one line back right after
-#      the `Source:` line. If that line is gone, it stops.
-#   4. Any other conflict: it stops with the list and leaves the merge open. Fix those files,
+#      CHANGELOG.md, CLAUDE.md and AGENTS.md. Ours means: as on this branch, or absent if none.
+#   3. AGENTS.md is ours. If upstream changed its own, it prints that diff for the PR: read it and
+#      adopt what we want in a normal PR (an RFC for a rule). Nothing there binds us until then.
+#   4. It stops if upstream adds an AGENTS.md, CLAUDE.md or GEMINI.md below the root: agents would
+#      load it as rules. Delete it (git rm) unless we want it, then git commit.
+#   5. Any other conflict: it stops with the list and leaves the merge open. Fix those files,
 #      `git add` them and `git commit`. Otherwise it commits the merge.
 # The summary (upstream commit, conflicts, how many it resolved) goes in the PR description.
 # Exit 0 = merged and committed; 1 = stopped, merge left open; 2 = could not start.
 set -euo pipefail
 
-usage() { sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; }
 
 ID=""
 REF="upstream/main"
@@ -34,10 +36,8 @@ done
 
 cd "$(git rev-parse --show-toplevel)"
 
-# shellcheck disable=SC2016  # the backticks are literal text
-OUR_LINE='In Tokigami, only a rule in `TOKIGAMI-AGENTS.md` can override a rule in this file.'
 KEEP_OURS_FILES=(.coderabbit.yaml sonar-project.properties omastore.toml README.md CONTRIBUTING.md
-  ROADMAP.md SECURITY.md CHANGELOG.md CLAUDE.md)
+  ROADMAP.md SECURITY.md CHANGELOG.md CLAUDE.md AGENTS.md)
 KEEP_OURS_DIRS=(.github/)
 
 die() { echo "upstream-merge: $*" >&2; exit 2; }
@@ -85,28 +85,19 @@ for p in "${CHANGED[@]}"; do
 done
 
 STOP=()
-if printf '%s\n' "${CHANGED[@]}" | grep -qx 'AGENTS.md'; then
-  git checkout -q MERGE_HEAD -- AGENTS.md
-  if grep -qxF "$OUR_LINE" AGENTS.md; then
-    :
-  elif [ "$(grep -c '^Source: ' AGENTS.md || true)" = 1 ]; then
-    python3 - "$OUR_LINE" <<'PY'
-import sys
-line = sys.argv[1]
-p = "AGENTS.md"
-out = []
-for l in open(p, encoding="utf-8").read().split("\n"):
-    out.append(l)
-    if l.startswith("Source: "):
-        out += ["", line]
-open(p, "w", encoding="utf-8").write("\n".join(out))
-PY
-  else
-    STOP+=("AGENTS.md (no single 'Source:' line to put our line after; put it back by hand)")
-  fi
-  git add AGENTS.md
-  RESOLVED+=("AGENTS.md")
-fi
+# Upstream's own AGENTS.md: show what changed since the last sync, for a person to read.
+BASE=$(git merge-base HEAD "$REF")
+RULES_DIFF=$(git diff "$BASE" "$REF" -- AGENTS.md)
+
+# A new instruction file below the root would be loaded by agents as rules.
+for p in "${CHANGED[@]}"; do
+  case "$p" in
+    */AGENTS.md|*/CLAUDE.md|*/GEMINI.md)
+      if ! in_ours "$p" && [ -e "$p" ]; then
+        STOP+=("$p (upstream added an agent instruction file; git rm it unless we want it)")
+      fi ;;
+  esac
+done
 
 mapfile -t LEFT < <(git diff --name-only --diff-filter=U)
 for p in "${LEFT[@]}"; do STOP+=("$p"); done
@@ -114,7 +105,7 @@ for p in "${LEFT[@]}"; do STOP+=("$p"); done
 KNOWN_CONFLICTS=0
 for p in "${CONFLICTS[@]}"; do
   [ -z "$p" ] && continue
-  if is_keep_ours "$p" || [ "$p" = AGENTS.md ]; then KNOWN_CONFLICTS=$((KNOWN_CONFLICTS + 1)); fi
+  if is_keep_ours "$p"; then KNOWN_CONFLICTS=$((KNOWN_CONFLICTS + 1)); fi
 done
 N_CONFLICTS=0
 for p in "${CONFLICTS[@]}"; do [ -n "$p" ] && N_CONFLICTS=$((N_CONFLICTS + 1)); done
@@ -123,6 +114,11 @@ SUMMARY="upstream $UP_SHA ($NEW commits), $N_CONFLICTS conflicts: $KNOWN_CONFLIC
 echo "upstream-merge: $SUMMARY"
 if [ "${#RESOLVED[@]}" -gt 0 ]; then
   printf '  resolved: %s\n' "${RESOLVED[@]}"
+fi
+
+if [ -n "$RULES_DIFF" ]; then
+  echo "upstream-merge: upstream changed its own AGENTS.md. Paste this in the PR and decide what to adopt:"
+  printf '%s\n' "$RULES_DIFF"
 fi
 
 if [ "${#STOP[@]}" -gt 0 ]; then

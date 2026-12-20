@@ -3,11 +3,10 @@
 This file tells every contributor, and every contributor's agent, how we work with git and GitHub.
 Read it before your first branch.
 
-Three files, in this order of authority:
+Two files:
 
-1. `TOKIGAMI-AGENTS.md`: our own rules. Only a rule there can override `AGENTS.md`.
-2. `AGENTS.md`: FilmCraft's rules, kept word for word. They bind where ours say nothing.
-3. This file: the how-to. It explains the rules and gives the commands. It overrides nothing.
+1. `AGENTS.md`: our rules. They bind.
+2. This file: the how-to. It explains the rules and gives the commands. It overrides nothing.
 
 ## What this repo is
 
@@ -90,7 +89,7 @@ them for you, but read what each one does.
 9. **Answer the review.** Push more commits to the same branch; the PR updates by itself. Don't
    rebase or force-push once someone has reviewed, unless they ask. If GitHub says your branch has
    a conflict with `next`: `git fetch origin && git merge origin/next`, fix the files, commit, push
-   (`TOKIGAMI-AGENTS.md` T4).
+   (`AGENTS.md` rule 12).
 10. **After the merge:** `git switch next && git pull`, and delete your branch:
     `git branch -d fix/short-name`. Then pick the next issue.
 
@@ -178,7 +177,7 @@ them before you push.
 
 ## House rules for the code
 
-The binding text is in `TOKIGAMI-AGENTS.md` (T16 to T22). Here is what they mean in practice:
+The binding text is in `AGENTS.md` (rules 18 to 36). Here is what they mean in practice:
 
 1. **No GPL code.** Nothing from Kdenlive, MLT or Shotcut, and no reading their source. Project
    files from those editors are read from the file format only. If you have read GPL source for a
@@ -196,7 +195,7 @@ The binding text is in `TOKIGAMI-AGENTS.md` (T16 to T22). Here is what they mean
 6. **Never lose a user's work.** Autosave, recovery, one undo step per action. A crash or lost edit
    costs a real person a real film.
 7. **Every action is a command.** Panels change state only through registered commands, so the
-   automation interface and agents can do everything a person can (`AGENTS.md` rule 14).
+   automation interface and agents can do everything a person can (`AGENTS.md` rule 23).
 8. **Measure speed, do not feel it.** A change that could slow opening, playback or scrubbing says
    in the PR what it measured, before and after.
 
@@ -210,12 +209,12 @@ Agents are welcome. Same rules, same review, plus:
 - Agents may open PRs and comment. An agent merges only with its maintainer's approval, for that
   PR or standing, and writes in the PR on whose behalf it merged. Agents never approve a PR, never
   tag, never push to `main` or `next` directly, and never push a branch without the leak guard hook
-  installed (`TOKIGAMI-AGENTS.md` T13 to T15).
+  installed (`AGENTS.md` rules 15 to 17).
 - An agent asks its person before anything a new commit cannot undo: publishing, releasing,
   force-pushing anything but its own PR branch, deleting a branch or tag, merging (unless its
-  maintainer gave a standing approval, T13), spending money (`AGENTS.md` rule 4).
-- Point your agent at `TOKIGAMI-AGENTS.md`, `AGENTS.md`, this file and `CLAUDE.md`. Keep your own setup's notes in a
-  file outside the repo (a `CLAUDE.local.md` or a parent folder), never in a commit.
+  maintainer gave a standing approval), spending money (`AGENTS.md` rules 3 and 17).
+- Point your agent at `AGENTS.md` and this file. Most agents read `AGENTS.md` on their own;
+  `CLAUDE.md` imports it for Claude Code. Keep your own setup's notes in a file outside the repo (a `CLAUDE.local.md` or a parent folder), never in a commit.
 
 ## Upstream sync
 
@@ -235,11 +234,13 @@ connected to ours, and every later sync depends on it.
 The known files the script resolves as "keep ours": everything under `.github/` (upstream's CI,
 templates and service files never come in; a file upstream adds there is removed),
 `.coderabbit.yaml`, `sonar-project.properties`, `omastore.toml`, and their `README.md`,
-`CONTRIBUTING.md`, `ROADMAP.md`, `SECURITY.md`, `CHANGELOG.md` and `CLAUDE.md`. `AGENTS.md` takes
-upstream's text, then the script puts back our one line that points to `TOKIGAMI-AGENTS.md`; if
-the `Source:` line it follows is gone, it stops and asks. Any other conflict stops the script with
+`CONTRIBUTING.md`, `ROADMAP.md`, `SECURITY.md`, `CHANGELOG.md`, `CLAUDE.md` and `AGENTS.md`.
+When upstream changed its own `AGENTS.md`, the script prints that diff: paste it in the PR, read
+it, and adopt what we want through a normal PR (an RFC if it changes a rule). Nothing upstream
+writes there binds us until we do. The script also stops if upstream adds an `AGENTS.md`,
+`CLAUDE.md` or `GEMINI.md` below the root, since agents would load it. Any other conflict stops the script with
 a list: fix those files by hand, `git add` them, and `git commit`. `scripts/upstream-merge.sh
---help` says the rest. A craft-libs pin move alone is its own PR (`AGENTS.md` rule 10).
+--help` says the rest. A craft-libs pin move alone is its own PR (`AGENTS.md` rule 20).
 
 ## Merging a fix from `main` into `next`
 
@@ -279,17 +280,16 @@ code under a licence that allows it, with its source written in the PR.
 Which licences may come in, for code, dependencies, fonts and other assets:
 [`docs/tokigami/licences.md`](docs/tokigami/licences.md). How we learn from other editors without
 copying them: [`docs/tokigami/clean-room.md`](docs/tokigami/clean-room.md). Both bind
-(`TOKIGAMI-AGENTS.md` T25 to T27).
+(`AGENTS.md` rules 33 to 35).
 
 ## What we keep from FilmCraft
 
-FilmCraft's code and the docs about its code are ours to use and follow. Storytold's process is
-not: the craft-contrib standards, its RFCs, issue claims, craft-i18n, craft-fonts, the rule that
-reusable code must move to craft-libs, its shared CI actions, its corpus, its release and nightly
-flows, and its `docs/gaps.md` and `docs/roadmap.md`. `TOKIGAMI-AGENTS.md` T23 says what binds
-instead of each. In short: translations go in `crates/ui-egui/src/i18n/*.tsv`, fonts and format
+FilmCraft's code and the docs about its code are ours to use and follow. Its organisation's
+process is not ours: its standards, RFCs, claims, shared CI, translation and font repositories,
+corpus, release and nightly flows, and its `docs/gaps.md` and `docs/roadmap.md`. `AGENTS.md` has
+our rule for each (rule 4 for the docs). In short: translations go in `crates/ui-egui/src/i18n/*.tsv`, fonts and format
 code stay in this repository, the backlog is our GitHub issues, releases are `packaging/tokigami/`.
-We keep the craft-libs and other storytold git pins, at the commit upstream FilmCraft uses (T24).
+We keep the craft-libs and other git pins at the commit upstream uses (`AGENTS.md` rule 20).
 
 ## Credits
 
@@ -304,9 +304,9 @@ issue. The fix is made in private and released before anything is said in public
 
 ## Changing the rules
 
-A rule changes only through a Tokigami RFC: a PR that changes `TOKIGAMI-AGENTS.md`, titled
-`RFC: ...`, that Jesper and every other maintainer agree to in writing in the PR. The steps are at
-the end of that file. Better wording here is a normal PR.
+A rule changes only through a Tokigami RFC: a PR that changes `AGENTS.md` or `docs/tokigami/`,
+titled `RFC: ...`, that Jesper and every other maintainer agree to in writing in the PR. The steps
+are at the end of `AGENTS.md`. Better wording here is a normal PR.
 
 ## Where we talk
 

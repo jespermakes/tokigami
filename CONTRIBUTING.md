@@ -7,8 +7,8 @@ Thanks for wanting to help. Bugs, ideas and code are all welcome.
   questions and loose ideas go in Discussions.
 - **Want to send code?** Read [`DEVELOPMENT.md`](DEVELOPMENT.md) first. It walks you through your
   first PR step by step: set up, branch from `next`, the checks, the leak guard, the PR template.
-- **Using an agent?** Point it at [`TOKIGAMI-AGENTS.md`](TOKIGAMI-AGENTS.md),
-  [`AGENTS.md`](AGENTS.md) and [`DEVELOPMENT.md`](DEVELOPMENT.md). A person reads the whole diff
+- **Using an agent?** Point it at [`AGENTS.md`](AGENTS.md), our rules, and
+  [`DEVELOPMENT.md`](DEVELOPMENT.md). A person reads the whole diff
   before the PR leaves draft.
 - **Found a security problem?** Don't open a public issue. See [`SECURITY.md`](SECURITY.md).
 
