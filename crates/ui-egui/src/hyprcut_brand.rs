@@ -71,6 +71,9 @@ pub(crate) fn seal_cells() -> [[bool; SEAL_CELLS]; SEAL_CELLS] {
 /// `side` points square with its top left at `min`. The kanji is cut out: what is behind shows
 /// through, on any theme. One mesh, so no seams between the cells.
 pub fn paint_mark(painter: &egui::Painter, min: Pos2, side: f32) {
+    if crate::hyprcut_fold_look::paint_mark(painter, min, side, None) {
+        return; // the fold-time look trial draws its own mark
+    }
     paint_mark_shaded(painter, min, side, |_, _| SEAL_RED);
 }
 
@@ -126,7 +129,7 @@ pub fn wordmark_width(ctx: &egui::Context, height: f32) -> f32 {
 /// Top bar hook: the wordmark first in the bar's start row (the bar lays its items out left to
 /// right since the 16 Dec merge). With the skin off it draws nothing and takes no room.
 pub fn topbar_mark(ui: &mut egui::Ui) {
-    if !crate::hyprcut::enabled() || crate::hyprcut_look::topbar_start(ui) {
+    if !crate::hyprcut::enabled() || crate::hyprcut_look::topbar_start(ui) || crate::hyprcut_fold_look::topbar_start(ui) {
         return;
     }
     const H: f32 = 15.0;

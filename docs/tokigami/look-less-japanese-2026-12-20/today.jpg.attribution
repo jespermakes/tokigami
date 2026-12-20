@@ -1,0 +1,9 @@
+asset:        today.jpg
+title:        Look trial contact sheet: today
+author:       Tokigami contributors (screenshots)
+source:       original work (screenshots of Tokigami in a hidden X display, laid out with a script)
+license:      MIT OR Apache-2.0
+license-file:
+added:        2026-12-20 by Claude (agent) for Jesper Makes
+notes:        Shows Tokigami's own UI only. The film in the splash and timeline is generated test patterns
+              (ffmpeg testsrc2 and sine tones). Fonts are JetBrains Mono (OFL-1.1). Temporary: removed once a look is picked.
