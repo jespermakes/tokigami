@@ -58,7 +58,8 @@ them for you, but read what each one does.
 
 ### Every time: one piece of work
 
-1. **Find or open an issue.** Use the template. Comment "I'm on this" so nobody else starts it.
+1. **Find or open an issue.** Use the template. Assign yourself (or, if you can't, comment
+   "I'm on this") so nobody else starts it.
 2. **Start from a fresh `next`:**
    ```
    git fetch origin
@@ -99,8 +100,8 @@ Stuck at any step? Ask in the PR or the issue. A half-done draft PR with a quest
 
 1. **An issue first.** Every PR points to an issue or a short feature write-up. Bugs and features
    use the templates. Small fixes can open the issue and the PR together.
-2. **Say you are on it.** Comment on the issue before you write code, so two people do not build
-   the same thing. Say so when you stop.
+2. **Say you are on it.** Assign yourself on the issue, or comment, before you write code, so two
+   people do not build the same thing. Say so when you stop.
 3. **Branch from `next`**, do one job. Moving code and changing what it does are separate PRs, so a
    move reads as a move.
 4. **Open a PR into `next`.** The template asks for: what and why, the issue, what you ran,
@@ -273,6 +274,21 @@ Tokigami is MIT OR Apache-2.0, your choice. **A contribution comes in under the 
 (inbound = outbound).** Opening a PR is the agreement: no sign-off line, no contributor agreement to
 sign. Everyone keeps their own copyright. Only send work you have the right to give: your own, or
 code under a licence that allows it, with its source written in the PR.
+
+Which licences may come in, for code, dependencies, fonts and other assets:
+[`docs/tokigami/licences.md`](docs/tokigami/licences.md). How we learn from other editors without
+copying them: [`docs/tokigami/clean-room.md`](docs/tokigami/clean-room.md). Both bind
+(`TOKIGAMI-AGENTS.md` T25 to T27).
+
+## What we keep from FilmCraft
+
+FilmCraft's code and the docs about its code are ours to use and follow. Storytold's process is
+not: the craft-contrib standards, its RFCs, issue claims, craft-i18n, craft-fonts, the rule that
+reusable code must move to craft-libs, its shared CI actions, its corpus, its release and nightly
+flows, and its `docs/gaps.md` and `docs/roadmap.md`. `TOKIGAMI-AGENTS.md` T23 says what binds
+instead of each. In short: translations go in `crates/ui-egui/src/i18n/*.tsv`, fonts and format
+code stay in this repository, the backlog is our GitHub issues, releases are `packaging/tokigami/`.
+We keep the craft-libs and other storytold git pins, at the commit upstream FilmCraft uses (T24).
 
 ## Credits
 
