@@ -58,7 +58,7 @@ are the contract.
 The app links to these (`crates/engine/src/hyprcut_site.rs`), so they never move:
 
 `/`, `/manual`, `/manual/start`, `/manual/record`, `/vo-cut`, `/rough-cut`, `/agents`, `/tips`,
-`/videos`
+`/videos`, `/people`
 
 The navigation also promises: `/install`, `/faq`, `/about`, `/philosophy`, `/roadmap`,
 `/contribute`.

@@ -133,3 +133,36 @@ display_name = "Jonathan Cardoso"
 real_name = "Maksym Sukhanov"
 display_name = "AnarchByte"
 sync_github_name = true
+
+# ---------------------------------------------------------------------------------------------
+# Tokigami's people: who started it and who makes it with them. One list for the app's About card
+# and the website's /people page (site/scripts/people.mjs, crates/ui-egui/src/hyprcut_people.rs).
+# The table above is FilmCraft's contributors and stays as upstream keeps it.
+#
+# A person is listed only once they said yes to being credited (Jesper asks the people who
+# contribute, or they add their own table in their own PR), with the name and links they want.
+# consent_source says where and when they said yes. While it is empty the person is left out of the
+# app and the site; a lab run with HYPRCUT_SHOW_PENDING=1, or a site build with TG_SHOW_PENDING=1,
+# shows them marked "waiting for consent", and the site's check refuses to deploy that page.
+# links.<kind>: the person's own pages, shown under the name in this order, each an https address
+# (kinds: website, github, youtube, instagram, tiktok, mastodon, bluesky, x, linkedin; another kind
+# shows as its own word). Listed in this order. Every value is a plain one-line string. role: the site's words after the
+# name ("Jesper Makes, who started it"); about: the app's About sentence ("Jesper Makes started it.").
+
+[tokigami.jespermakes]
+name = "Jesper Makes"
+role = "who started it"
+about = "started it"
+links.website = "https://jespermakes.com"
+links.youtube = "https://youtube.com/@jespermakes"
+links.instagram = "https://instagram.com/jespermakes"
+links.tiktok = "https://tiktok.com/@jespermakes"
+links.github = "https://github.com/jespermakes"
+consent_source = "Jesper, 19 Dec 2026"
+
+[tokigami.cameronlockey]
+name = "Cameron Lockey"
+role = "who builds it with him (co-creator)"
+about = "co-creates it"
+links.github = "https://github.com/cameronlockey"
+consent_source = "Jesper asked Cameron to be co-creator and to be credited; Cameron said yes, 19 Dec 2026"

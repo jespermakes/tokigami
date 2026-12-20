@@ -31,7 +31,7 @@ pub struct Page {
 }
 
 /// Every page, in the order the site's menu should list them.
-pub const PAGES: [Page; 10] = [
+pub const PAGES: [Page; 11] = [
     Page { key: "home", path: "/", title: "Tokigami website" },
     Page { key: "manual", path: "/manual", title: "Tokigami manual" },
     Page { key: "start", path: "/manual/start", title: "How the Start page works" },
@@ -42,6 +42,7 @@ pub const PAGES: [Page; 10] = [
     Page { key: "tips", path: "/tips", title: "Tips and tricks" },
     Page { key: "videos", path: "/videos", title: "Videos" },
     Page { key: "report", path: FEEDBACK, title: "Report a problem" },
+    Page { key: "people", path: "/people", title: "Who makes Tokigami" },
 ];
 
 /// Open any page: `{"page": key}`.

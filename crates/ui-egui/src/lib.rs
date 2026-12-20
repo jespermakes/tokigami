@@ -113,6 +113,7 @@ pub mod hyprcut_notes_row; // Hyprcut fork: the Story row
 pub mod hyprcut_online; // Hyprcut fork: Bring Online asks the drive on a worker
 pub mod hyprcut_peaks_cache;
 pub mod hyprcut_peaks_stamp;
+pub mod hyprcut_people;
 pub mod hyprcut_place;
 pub mod hyprcut_premiere;
 pub mod hyprcut_quit;

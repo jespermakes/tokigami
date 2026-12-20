@@ -11,6 +11,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { peopleList } from './people.mjs';
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repo = process.env.TG_REPO || join(site, '..');
@@ -55,6 +56,15 @@ function frontmatter(text, { slug }) {
 
 const report = { real: [], stub: [], problems: [] };
 
+// /people: the list from contributors/people.toml where a page says <!-- people --> (people.mjs).
+function people(text) {
+  if (!text.includes('<!-- people -->')) return text;
+  const list = peopleList(repo, { showPending: process.env.TG_SHOW_PENDING === '1' });
+  report.problems.push(...list.problems);
+  if (list.waiting.length) console.log(`  people: waiting for consent, ${process.env.TG_SHOW_PENDING === '1' ? 'shown marked' : 'left out'}: ${list.waiting.join(', ')}`);
+  return text.replace('<!-- people -->', list.html);
+}
+
 for (const src of sources) {
   const real = new Set();
   const take = (file, base, isStub) => {
@@ -79,7 +89,7 @@ for (const src of sources) {
       return;
     }
     if (!/^title:/m.test(text.split('\n---')[0])) report.problems.push(`${relative(repo, file)}: no title`);
-    writeFileSync(dest, text);
+    writeFileSync(dest, people(text));
     (isStub ? report.stub : report.real).push(src.kind === 'site' ? `/${name}` : `/manual${name === 'index' ? '' : '/' + name.replace(/\/index$/, '')}`);
   };
   for (const f of files(src.from)) {

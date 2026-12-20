@@ -64,6 +64,7 @@ export default defineConfig({
           label: 'The project',
           items: [
             { slug: 'about' },
+            { slug: 'people' },
             { slug: 'philosophy' },
             { slug: 'roadmap' },
             { slug: 'contribute' },

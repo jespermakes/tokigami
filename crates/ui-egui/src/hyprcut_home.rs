@@ -1,5 +1,5 @@
 //! Tokigami's Start page (Jesper Makes fork, spec 1.6, plan step 3 part B): the splash as its hero
-//! (the red seal, TOKIGAMI, 時を折る fold time, a video editor for Omarchy, made by Jesper Makes),
+//! (the red seal, TOKIGAMI, 時を折る fold time, a video editor for Omarchy, tokigami.org),
 //! the drop box with the four ways to start (new film from footage, new film, open a film, from
 //! premiere), the recent films as picture tiles right under it, and under them the making of a film
 //! (record, vo cut, rough cut, the editor, the agent: `hyprcut_workflow`), folded to one row once
@@ -484,6 +484,9 @@ fn page(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect, view: f32) -> f32
         let at = pos2(rect.min.x + 28.0, foot + dy);
         let r = p.text(at, Align2::LEFT_CENTER, line, Tokens::ui(11.0), pal.dim);
         app.auto.add(&format!("home.credit.{}", -dy as i32), r, line);
+        if line == licence {
+            crate::hyprcut_people::credit_links(app, ui, &p, pos2(r.max.x + 10.0, at.y)); // credits: no name, the site and the people
+        }
     }
     foot - rect.min.y
 }

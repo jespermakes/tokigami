@@ -14,15 +14,14 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
-/// Who makes Hyprcut.
-pub const MAKER: &str = "Jesper Makes";
-
 /// The Wayland app id and X11 class of every Hyprcut window. It matches the launcher's desktop
 /// entry (`tools/falcon/hyprcut.desktop.in`), so the compositor shows our name and icon.
 pub const APP_ID: &str = "com.jespermakes.tokigami";
 
-/// The credit as the start screen shows it, in two lines that fit the side column.
-pub const CREDIT_LINES: [&str; 2] = ["a fork of FilmCraft (storytold/filmcraft)", "MIT OR Apache-2.0 · made by Jesper Makes"];
+/// The credit as the start screen shows it, in two lines that fit the side column. No person is
+/// named there: the licence line is followed by the "tokigami.org" and "people" links
+/// (`hyprcut_people::credit_links`), and About lists the people (Jesper, 19 Dec 2026).
+pub const CREDIT_LINES: [&str; 2] = ["a fork of FilmCraft (storytold/filmcraft)", "MIT OR Apache-2.0"];
 
 /// The one credit, as About shows it. The licence wants it findable.
 pub const CREDIT: &str = "Tokigami is a fork of FilmCraft (storytold/filmcraft), MIT OR Apache-2.0";
@@ -437,7 +436,7 @@ pub fn about_info(stock: craft::ui::patterns::form_dialogs::AboutInfo) -> craft:
     }
     craft::ui::patterns::form_dialogs::AboutInfo::new(
         crate::hyprcut_brand::NAME,
-        format!("A video editor for Omarchy, made by {MAKER}. {CREDIT}."),
+        format!("A video editor for Omarchy, tokigami.org. {} {CREDIT}.", crate::hyprcut_people::one_line()),
         filmcraft_time::hyprcut_app::VERSION,
     )
     .built_with(tl!("MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).").to_owned())
