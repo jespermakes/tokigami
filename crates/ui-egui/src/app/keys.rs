@@ -27,6 +27,9 @@ impl FilmcraftApp {
         if self.dialog.is_none() && self.ui.clip_dialog.is_none() && crate::hyprcut_fit_lane::keys(self, ctx) {
             self.fired.retain(|f| f.source != FireSource::Key); // Hyprcut fork: the fit mode keys
         }
+        if crate::hyprcut_import::is_open() {
+            self.fired.retain(|f| f.source != FireSource::Key); // Hyprcut fork: the quick import window keeps its keys
+        }
         for fired in std::mem::take(&mut self.fired) {
             self.run_fired(ctx, fired);
         }
