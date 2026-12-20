@@ -13,14 +13,19 @@
 pub mod ffi;
 pub mod h264;
 pub mod hevc;
+#[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+#[allow(unsafe_code)]
+pub mod hyprcut_dmabuf;
 #[cfg(target_os = "linux")]
 #[allow(unsafe_code)]
-pub mod va;
+pub mod va; // Hyprcut fork: VA-API pictures stay on the GPU
 
 #[cfg(test)]
 mod abi_tests;
+#[cfg(all(test, target_os = "linux", target_pointer_width = "64"))]
+mod hyprcut_dmabuf_probe;
 #[cfg(test)]
-mod tests;
+mod tests; // Hyprcut fork
 
 #[cfg(target_os = "linux")]
 pub use linux::VaDecoder;

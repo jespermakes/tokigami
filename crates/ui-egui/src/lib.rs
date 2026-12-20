@@ -126,6 +126,7 @@ pub mod hyprcut_save_card; // Hyprcut fork: a failed save stays on screen (RE-05
 pub mod hyprcut_site;
 pub mod hyprcut_sound;
 pub mod hyprcut_start;
+pub mod hyprcut_strip_fit;
 pub mod hyprcut_tabs;
 pub mod hyprcut_thumbs_cache;
 pub mod hyprcut_timeline;

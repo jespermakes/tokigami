@@ -1028,6 +1028,7 @@ fn resident_nv12_matches_planar_yuv_colors() {
         device: device.clone(),
         y: comp.plane_texture(4, 2, wgpu::TextureFormat::R8Unorm, &y, 1),
         uv: comp.plane_texture(2, 1, wgpu::TextureFormat::Rg8Unorm, &nv12, 2),
+        bits: 8,
     }));
     for range in [Range::Limited, Range::Full] {
         let draw = |comp: &mut GpuCompositor, data| {

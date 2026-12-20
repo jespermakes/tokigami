@@ -570,8 +570,12 @@ impl Bridge {
         }
         scratch.released += 2;
         transfer.0 = Some(scratch);
-        let textures =
-            filmcraft_gpu::Nv12Textures { device: self.device.clone(), y: y.create_view(&Default::default()), uv: uv.create_view(&Default::default()) };
+        let textures = filmcraft_gpu::Nv12Textures {
+            device: self.device.clone(),
+            y: y.create_view(&Default::default()),
+            uv: uv.create_view(&Default::default()),
+            bits: 8,
+        };
         Ok(Resident { textures, y, uv, queue: self.queue.clone(), geometry, cpu: OnceLock::new() })
     }
 

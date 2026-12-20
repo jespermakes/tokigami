@@ -241,6 +241,17 @@ impl Display {
         &self.vendor
     }
 
+    /// The DRM render node the display decodes on, as (major, minor) (Hyprcut fork: the GPU path
+    /// checks it is the window's GPU).
+    pub fn render_node(&self) -> Option<(u32, u32)> {
+        use std::os::unix::fs::MetadataExt;
+        let rdev = self._device.metadata().ok()?.rdev();
+        // glibc's gnu_dev_major / gnu_dev_minor
+        let major = ((rdev >> 8) & 0xfff) | ((rdev >> 32) & !0xfff);
+        let minor = (rdev & 0xff) | ((rdev >> 12) & !0xff);
+        Some((u32::try_from(major).ok()?, u32::try_from(minor).ok()?))
+    }
+
     /// Make `count` decode surfaces of `rt_format` at `size` (no attributes). The caller destroys
     /// them with [`destroy_surfaces`](Self::destroy_surfaces) or hands them to a session.
     pub fn create_surfaces(&self, rt_format: c_uint, size: (u32, u32), count: usize) -> Result<Vec<VASurfaceID>, String> {
@@ -653,6 +664,12 @@ impl Accel for Session {
     }
 
     fn read(&mut self, index: usize) -> Result<VideoFrame, String> {
+        #[cfg(target_pointer_width = "64")]
+        if filmcraft_frame::wants_resident_nv12()
+            && let Some(frame) = super::hyprcut_dmabuf::receive(&self.display, *self.surfaces.get(index).ok_or("surface out of range")?, &self.geometry)
+        {
+            return Ok(frame); // Hyprcut fork: the picture stays on the GPU
+        }
         if self.derive {
             match self.read_derived(index) {
                 Ok(frame) => return Ok(frame),
@@ -742,6 +759,11 @@ pub struct SurfaceDmabuf {
 /// the prerequisite of a zero-copy GPU path. Checked without opening a display.
 pub fn can_export_surface() -> bool {
     matches!(api(), Ok(a) if a.export_surface_handle.is_some())
+}
+
+/// The render node of the display sessions share (Hyprcut fork), once [`probe`] opened it.
+pub fn shared_render_node() -> Option<(u32, u32)> {
+    shared().ok()?.render_node()
 }
 
 /// Whether this system has a working VA-API driver on a DRM render node (checked once), with the
