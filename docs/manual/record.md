@@ -36,17 +36,18 @@ which makes the film a folder of its own and moves it in.
 
 ## Bring in the script
 
-The script is a plain `.md` or `.txt` file with everything you want to say. If the box has no
-script yet, Record shows three ways in:
+The script is the film's script, the one the [Script panel](/manual/script) shows: everything you
+want to say. If the film has no script yet, Record shows three ways in:
 
 | key | button | what it does |
 |---|---|---|
-| `P` | Pick a script file | copies the file you pick into the box's `script` folder and loads the copy. The original stays where it was. |
-| `Ctrl+V` | Paste it | saves the text on your clipboard as a new file in the box's `script` folder and loads it |
+| `P` | Pick a script file | the `.md` or `.txt` file you pick becomes the film's script. The original stays where it was. |
+| `Ctrl+V` | Paste it | the text on your clipboard becomes the film's script |
 | `O` | Open the script folder | makes the `script` folder if it's missing and opens it in your file manager, so you can drop a file there yourself |
 
-Nothing is ever overwritten. A script with a name that's already there is saved next to it with
-`-2` on the end.
+A film keeps one script: picking or pasting another replaces it, and <kbd>Ctrl</kbd>+<kbd>Z</kbd>
+brings the old one back. Every save of the film writes the script to the box's `script` folder as
+`<name>.md`; a file there that you changed in another editor is never written over without asking.
 
 How Record reads the script:
 
@@ -56,10 +57,11 @@ How Record reads the script:
 - Text before the first chapter is a note to yourself and is skipped. So are rules (`---`),
   lines that are all italics, quotes, comments and anything in `[square brackets]`.
 
-Record also finds a script you already keep in the box: every `.md` and `.txt` in its `script` or
-`1-script` folder, and the newest file with `script` in its name in the box itself or in a
-`5-notes` or `story` folder. Notes, fixes and cut lists written about the script are left out.
-When there is more than one, the start card says "1 of 2 in the box" and `S` picks the next.
+A film made before it kept its script inside (older than Tokigami 0.1.1) finds the script you keep
+in the box: every `.md` and `.txt` in its `script` or `1-script` folder, and the newest file with
+`script` in its name in the box itself or in a `5-notes` or `story` folder. Notes, fixes and cut
+lists written about the script are left out. The first one becomes the film's script. When there
+is more than one, the start card says "1 of 2 in the box" and `S` takes the next one instead.
 
 ## The start card
 

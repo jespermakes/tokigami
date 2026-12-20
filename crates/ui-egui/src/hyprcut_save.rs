@@ -202,6 +202,7 @@ fn run(app: &mut FilmcraftApp, id: &str, params: Value) -> Result<Value, String>
         }
         Ok(_) => {
             crate::menus::saved_status(app, id, &path);
+            crate::panels::script::hyprcut_script::saved_note(app);
             if let Some(kind) = kind_of(id) {
                 crate::hyprcut_save_card::saved(kind, &path);
             }
@@ -250,6 +251,7 @@ fn say(app: &mut FilmcraftApp, outcome: Outcome) {
         Outcome::Saved { kind, path, ms, .. } => {
             log::info!("hyprcut save: {} wrote {path} in {ms:.0} ms", kind.command());
             crate::menus::saved_status(app, kind.command(), &path);
+            crate::panels::script::hyprcut_script::saved_note(app);
             crate::hyprcut_save_card::saved(kind, &path);
         }
         Outcome::Failed { kind, path, error } => {

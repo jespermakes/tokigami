@@ -72,6 +72,7 @@ pub mod hyprcut_record_place;
 pub mod hyprcut_recovery;
 pub mod hyprcut_relink;
 pub mod hyprcut_save;
+pub mod hyprcut_script; // Hyprcut fork: name, export and beats of a script
 pub mod hyprcut_settings; // Hyprcut fork: settings files, FAT-04
 pub mod hyprcut_sheet; // Hyprcut fork: the cut sheet
 pub mod hyprcut_site;

@@ -4,7 +4,7 @@ description: Every keyboard shortcut in Tokigami's default key set, by group, ge
 order: 90
 ---
 
-311 keys. This is the default key set, the one a new Tokigami starts with. It is generated
+315 keys. This is the default key set, the one a new Tokigami starts with. It is generated
 from the editor itself (`tools/bench/manual-keys.py`), so it is the real list, not a copy of one.
 
 Change any key in **Edit ▸ Keyboard Shortcuts…**. The same dialog switches to another built-in
@@ -358,6 +358,10 @@ panels with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>.</kbd> and <kbd>Ctrl</kbd>+<k
 | Next Open Note | <kbd>Alt</kbd>+<kbd>N</kbd> | anywhere |
 | Previous Open Note | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | anywhere |
 | Send the Open Notes to the Agent | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | anywhere |
+| Rename Script | <kbd>F2</kbd> | anywhere |
+| Script Beats to Timeline | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd> | anywhere |
+| Write the Script | <kbd>N</kbd> | Script panel |
+| Pick a Script File | <kbd>P</kbd> | Script panel |
 | Swap to Next Take | <kbd>Alt</kbd>+<kbd>T</kbd> | anywhere |
 
 ## Script

@@ -4,7 +4,7 @@
 //! sunk, a clip has a little thickness, sound has one colour per kind of track (camera sound,
 //! voice, music) while picture stays neutral because it has frames, a cut is a visible seam, the
 //! waveform fills the clip, the playhead carries its time, the marked range its length, and
-//! chapter markers are named on the ruler.
+//! chapter markers and script beats are named on the ruler.
 //!
 //! Everything here is flat rectangles and a few texts, all behind [`crate::hyprcut::enabled`], with
 //! one-line hooks in the upstream timeline files. Every colour is a palette token or a mix of two.
@@ -603,6 +603,12 @@ fn short_time(full: &str) -> &str {
     s
 }
 
+/// Chapters and the script's beats (`hyprcut.script.beats`) carry their name on the ruler and a line
+/// down the tracks: both are the film's shape, what you cut to.
+fn named_on_ruler(m: &filmcraft_project::Marker) -> bool {
+    m.kind == MarkerKind::Chapter || filmcraft_engine::hyprcut_script::is_beat(m)
+}
+
 /// Hook, `ruler.rs`, after the markers: chapter markers get their name on the marker row (the
 /// tips of the markers under a name still show below it), and the
 /// marked range its length. `x_of` is the layout's; `timecode` writes a length the way the ruler does.
@@ -614,7 +620,7 @@ pub fn ruler(p: &egui::Painter, ruler: Rect, seq: &Sequence, x_of: &dyn Fn(Tick)
     let row = Rect::from_min_max(pos2(ruler.min.x, ruler.min.y + 1.0), pos2(ruler.max.x, ruler.min.y + 15.0));
     let font = Tokens::ui(10.0);
     let cw = p.ctx().fonts_mut(|f| f.glyph_width(&font, '0')).max(1.0);
-    let chapters: Vec<(f32, &str)> = seq.markers.iter().filter(|m| m.kind == MarkerKind::Chapter).map(|m| (x_of(m.start), m.name.as_str())).collect();
+    let chapters: Vec<(f32, &str)> = seq.markers.iter().filter(|m| named_on_ruler(m)).map(|m| (x_of(m.start), m.name.as_str())).collect();
     for (i, (x, name)) in chapters.iter().enumerate() {
         let next = chapters.get(i + 1).map_or(ruler.max.x, |c| c.0);
         if next < ruler.min.x || *x > ruler.max.x {
@@ -652,7 +658,7 @@ pub fn chapters_over_clips(p: &egui::Painter, tracks: Rect, seq: &Sequence, x_of
     }
     let color = wash(palette().soft, 0.3);
     let p = p.with_clip_rect(tracks.intersect(p.clip_rect()));
-    for m in seq.markers.iter().filter(|m| m.kind == MarkerKind::Chapter) {
+    for m in seq.markers.iter().filter(|m| named_on_ruler(m)) {
         let x = x_of(m.start);
         if x >= tracks.min.x && x <= tracks.max.x {
             p.rect_filled(Rect::from_min_max(pos2(x, tracks.min.y), pos2(x + 1.0, tracks.max.y)), 0.0, color);

@@ -33,6 +33,7 @@ const REBIND_WARNING: &str = "replacement is not identity-confirmed as the same 
 const REBIND_SPAN_WARNING: &str = "replacement source span excludes existing marks;";
 
 mod canvas;
+pub(crate) mod hyprcut_script; // Hyprcut fork: name, save, export and beats of a script
 mod playback;
 mod practice;
 mod recovery;
@@ -538,6 +539,7 @@ fn run_actions(app: &mut FilmcraftApp, ctx: &egui::Context, actions: Vec<Action>
             Action::Command(id, params) => {
                 let _ = command(app, id, params);
             }
+            _ if hyprcut_script::toolbar(app, ctx, matches!(action, Action::Import), matches!(action, Action::Create | Action::Import)) => {} // Hyprcut fork: one script per film
             Action::Create => {
                 if let Some(value) = command(app, "script.create", json!({"name": tl!("Untitled Script")})) {
                     tabs::activate(app, value["item"].as_u64());
@@ -553,6 +555,7 @@ fn run_actions(app: &mut FilmcraftApp, ctx: &egui::Context, actions: Vec<Action>
                         app.ui.script.selected_lines = Some((line, line));
                         open_editor(&mut app.ui.script, line, String::new(), Some(0));
                     }
+                    hyprcut_script::name_new(app); // Hyprcut fork: a new script asks for its name
                 }
             }
             Action::Import => import_text(app),
@@ -778,10 +781,12 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
         let doc = document(app);
         note_shown(&mut app.ui.script, doc.as_ref());
         toolbar::toolbar(app, ui, &scripts, doc.as_ref(), &mut actions);
+        hyprcut_script::where_line(app, ui); // Hyprcut fork: where the script lives
         // The document chooser can change the open script in this pass.
         let doc = document(app);
         note_shown(&mut app.ui.script, doc.as_ref());
         match doc {
+            _ if hyprcut_script::way_in(app, ui) => {} // Hyprcut fork: no script yet, the ways in
             Some(doc) => canvas::content(app, ui, &doc, &mut actions),
             None => getting_started(ui),
         }

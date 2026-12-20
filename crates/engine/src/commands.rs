@@ -4646,6 +4646,7 @@ fn build() -> Vec<CommandSpec> {
     v.extend(crate::hyprcut_measure::commands()); // Hyprcut fork: read-only sound measures (AG-10)
     v.extend(crate::hyprcut_notes::commands()); // Hyprcut fork: story notes
     v.extend(crate::hyprcut_note::commands()); // Hyprcut fork: playhead notes for the agent
+    v.extend(crate::hyprcut_script::commands()); // Hyprcut fork: name, export and beats of a script
     v.extend(crate::hyprcut_alt_takes::commands()); // Hyprcut fork: alternative takes (AG-13)
     v.extend(crate::hyprcut_filmcraft_copy::commands()); // Hyprcut fork: Save a FilmCraft Copy
     v.extend(crate::raw_settings::commands());
