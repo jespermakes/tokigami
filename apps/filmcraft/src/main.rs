@@ -38,6 +38,8 @@ mod control_server;
 #[cfg(target_os = "linux")]
 mod dev_icon;
 mod graphics;
+#[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+mod hyprcut_vaapi; // Hyprcut fork: VA-API pictures stay on the GPU
 mod launch_profile;
 mod nightly_session;
 mod process_identity;
@@ -356,6 +358,7 @@ fn main() -> eframe::Result {
         #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
         if mode == Mode::Default {
             graphics::enable_nvdec_vulkan(&mut options);
+            hyprcut_vaapi::enable(&mut options); // Hyprcut fork
         }
         let app_created = Arc::new(AtomicBool::new(false));
         let creator = app_creator(launch.clone(), graphics.clone(), Arc::clone(&app_created), session_notice.clone(), os_requests.clone());
@@ -703,7 +706,7 @@ fn app_creator(
             && std::env::var_os("FILMCRAFT_CPU_COMPOSITE").is_none()
         {
             #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
-            let resident_nv12 = filmcraft_platform::nvdec::vulkan::install(&rs.device, &rs.queue);
+            let resident_nv12 = filmcraft_platform::nvdec::vulkan::install(&rs.device, &rs.queue).or_else(|| hyprcut_vaapi::install(&rs.device, &rs.queue)); // Hyprcut fork: or VA-API
             app.set_wgpu(rs);
             #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
             if let Some(enabled) = resident_nv12 {

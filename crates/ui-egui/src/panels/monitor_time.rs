@@ -116,6 +116,7 @@ pub(crate) fn strip(app: &mut FilmcraftApp, ui: &mut egui::Ui, which: Which, ctx
             });
         });
     save_view(app, which, ctx, width, time_view, fitted);
+    crate::hyprcut_strip_fit::keep(ui.ctx(), which, ctx.origin, ctx.end, width, time_view, fitted); // Hyprcut fork: the strip settles at idle
     if let Some(output) = ruler_output {
         // The ruler emits press proposals in its update; each pass sees only its own events.
         if !output.playhead.events.is_empty() {
@@ -232,6 +233,9 @@ pub(crate) fn waveform(app: &mut FilmcraftApp, ui: &mut egui::Ui, which: Which, 
 fn time_view(app: &FilmcraftApp, ui: &egui::Ui, which: Which, ctx: &StripCtx, width: f32) -> (TimeView, bool) {
     let zoom = monitor_view::view(app, which).time_zoom;
     if zoom.is_none() {
+        if let Some(view) = crate::hyprcut_strip_fit::held(ui.ctx(), which, ctx.origin, ctx.end, width) {
+            return (view, true); // Hyprcut fork: the view the strip corrected to, so its zoom ease settles
+        }
         // The strip's own fit (`TimelineView::fit_origin`), so the view it is handed is the one it keeps: an empty
         // sequence's zero span would otherwise ask for a zoom the strip corrects, and writes back, every pass.
         let tokens = &craft::ui::runtime::env::Env::of(ui).tokens;

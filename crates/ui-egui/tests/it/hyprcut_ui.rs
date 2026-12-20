@@ -288,3 +288,28 @@ fn hyprcut_start_scrolls_on_a_low_window() {
     let agent = d.expect_rect("home.workflow.agent");
     assert!(inside(window, agent) && !cross(agent, status), "the agent's bar scrolls into view: {agent:?}");
 }
+
+/// An idle editor sleeps: with the film open and nothing moving, the UI asks for no frame soon.
+/// The Program monitor's fitted time strip was handed a view over its whole width, fitted itself
+/// to the width less its zoom bar, and eased its zoom between the two in every pass, so an idle
+/// window repainted at the screen's rate (85% of a laptop core; `hyprcut_strip_fit`).
+#[test]
+fn hyprcut_an_idle_film_asks_for_no_frames() {
+    let mut d = Driver::demo();
+    // motion on, as in the app (the harness runs with it off, where an ease jumps to its end)
+    d.harness.ctx.all_styles_mut(|s| s.animation_time = 1.0 / 12.0);
+    assert!(d.harness.ctx.global_style().animation_time > 0.0, "motion is on");
+    let mut idle = 0;
+    for _ in 0..120 {
+        d.frames(1);
+        if d.harness.output().viewport_output[&egui::ViewportId::ROOT].repaint_delay >= std::time::Duration::from_millis(100) {
+            idle += 1;
+            if idle == 3 {
+                break;
+            }
+        } else {
+            idle = 0;
+        }
+    }
+    assert!(idle == 3, "the idle editor kept asking for frames");
+}

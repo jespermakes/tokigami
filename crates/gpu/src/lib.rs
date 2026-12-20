@@ -281,6 +281,17 @@ pub struct Nv12Textures {
     pub device: wgpu::Device,
     pub y: wgpu::TextureView,
     pub uv: wgpu::TextureView,
+    /// Significant bits per sample: 8 (`R8Unorm` / `Rg8Unorm` planes, NV12) or 10 (`R16Unorm` /
+    /// `Rg16Unorm` planes holding the codes in their high bits, P010).
+    pub bits: u32,
+}
+
+impl Nv12Textures {
+    /// What a sample times this gives the code: 255 for 8-bit planes; for P010 the 10-bit code
+    /// sits in the top bits of a 16-bit word, so a sample is `code * 64 / 65535`.
+    fn code_scale(&self) -> f32 {
+        if self.bits > 8 { 65535.0 / (1u32 << (16 - self.bits.min(16))) as f32 } else { 255.0 }
+    }
 }
 
 /// Convert a frame's texels for upload (None when it uploads as it is).
@@ -661,7 +672,7 @@ impl GpuCompositor {
                     Uploaded {
                         views: [v.y.clone(), v.uv.clone(), dummy(), dummy()],
                         kind: 3,
-                        code_scale: 255.0,
+                        code_scale: v.code_scale(),
                         alpha_scale: 0.0,
                         chroma: (w / 2, h / 2),
                         last_used: self.clock,
@@ -785,7 +796,8 @@ impl GpuCompositor {
     fn src_info(&self, f: &VideoFrame, key: (usize, u32, u32)) -> Option<SrcInfo> {
         let up = self.uploads.get(&key)?;
         let code_levels = match &f.data {
-            PixelData::Yuv8 { .. } | PixelData::Nv12(_) => 256.0,
+            PixelData::Yuv8 { .. } => 256.0,
+            PixelData::Nv12(s) => s.textures().downcast_ref::<Nv12Textures>().map_or(256.0, |t| (t.bits as f32).exp2()),
             PixelData::Yuv16 { bits, .. } => (*bits as f32).exp2(),
             _ => 1.0,
         };
@@ -1808,5 +1820,7 @@ fn quad_bounds(l: &PlanLayer, w: u32, h: u32) -> Option<(u32, u32, u32, u32)> {
 mod blend_tests;
 #[cfg(test)]
 mod fx_tests;
+#[cfg(test)]
+mod hyprcut_p010_tests; // Hyprcut fork: 10-bit resident pictures (VA-API P010)
 #[cfg(test)]
 mod tests;
