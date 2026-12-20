@@ -19,14 +19,48 @@ narrow the list.
 Start the line with `/` or `~` and it browses that folder instead, so any file on the machine is a
 few keys away. A folder shows as a row: <kbd>Enter</kbd> on it goes in. You can paste a path too.
 
+### A whole assets folder, kept in step
+
+The first choice in the window imports a whole folder: **Sync *folder*/ into the film**
+(<kbd>Ctrl</kbd>+<kbd>Enter</kbd>). It takes the folder you are browsing, or, while you browse
+none, the folder your film is saved in. Everything under it comes in, the folder as a bin and each
+sub-folder as a bin inside it, so a film folder with `footage/`, `audio/`, `music/` and `stills/`
+lands as those bins.
+
+Run it again later on the same folder and it syncs: only the files that are not in the film yet
+come in, into the bins that are already there. Nothing is imported twice, and nothing in the film
+is moved or removed. Before you press it, the window counts what the folder holds and how much of
+it is new ("214 clips in 6 folders, 12 new").
+
+Premiere projects inside the folder are left out, and the status bar says how many; pick a
+`.prproj` by itself to import it.
+
+### Several at once
+
+<kbd>Tab</kbd> marks the row under the cursor, a file or a folder. <kbd>Ctrl</kbd>+<kbd>A</kbd>
+marks every row listed, after whatever you typed to narrow it; <kbd>Ctrl</kbd>+<kbd>D</kbd> marks
+none. <kbd>Enter</kbd> then imports everything marked: files as files, folders as bins (synced, as
+above). With the mouse, <kbd>Ctrl</kbd>+click marks a row.
+
+<kbd>Ctrl</kbd>+<kbd>1</kbd> to <kbd>4</kbd> show all files, only video, only audio or only stills.
+Folders always show. With one kind shown, <kbd>Ctrl</kbd>+<kbd>A</kbd> marks only files of that kind.
+
 | Key | What it does |
 |---|---|
 | <kbd>Up</kbd> <kbd>Down</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd> | move through the list |
-| <kbd>Enter</kbd> | import the file under the cursor (or the marked ones) |
-| <kbd>Shift</kbd>+<kbd>Enter</kbd> | import, and also put it on the timeline at the playhead, on a free track |
-| <kbd>Tab</kbd> | mark a file and move down; <kbd>Enter</kbd> then imports every marked file |
+| <kbd>Enter</kbd> | import the file under the cursor, or everything marked; on a folder with nothing marked, go in |
+| <kbd>Shift</kbd>+<kbd>Enter</kbd> | import, and also put the files on the timeline at the playhead, on a free track |
+| <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | import the whole folder, new files only |
+| <kbd>Tab</kbd> | mark a file or a folder and move down |
+| <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>D</kbd> | mark everything listed, mark nothing |
+| <kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>4</kbd> | show all, video, audio, stills |
 | <kbd>Ctrl</kbd>+<kbd>B</kbd> | close the picker and open the system's file dialog instead |
 | <kbd>Esc</kbd> | close |
+
+Every key is also a button in the window, and a command (`hyprcut.import.sync`,
+`hyprcut.import.folder`, `hyprcut.import.mark`, `markAll`, `markNone`, `kind`, `go`) that the
+command palette and an agent can run. After an import the status bar says what came in, into which
+bins, how many were in the film already, and what was left out and why.
 
 The picker reads the folders on a worker thread, so a slow or sleeping drive never holds up the
 window. The footer says where it is looking while it reads.

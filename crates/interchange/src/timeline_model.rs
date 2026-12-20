@@ -620,7 +620,7 @@ fn from_project(project: &shared::Project) -> Result<film::Project, serde_json::
     Ok(out)
 }
 
-struct FilmCatalog;
+pub(crate) struct FilmCatalog; // Hyprcut: pub(crate) for hyprcut_interchange::unsupported_transition
 impl FilmCatalog {
     fn convert(def: &film::effect::EffectDef) -> Option<shared::EffectDef> {
         use film::effect::EffectKind as F;

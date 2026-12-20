@@ -97,6 +97,7 @@ pub mod hyprcut_header;
 pub mod hyprcut_home;
 pub mod hyprcut_import;
 pub mod hyprcut_import_ahead;
+pub mod hyprcut_import_choices;
 pub mod hyprcut_interchange; // Hyprcut fork: other editors in and out
 pub mod hyprcut_kits;
 pub mod hyprcut_layout;

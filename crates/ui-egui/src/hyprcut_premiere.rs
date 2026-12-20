@@ -246,9 +246,8 @@ pub fn tick(app: &mut FilmcraftApp, ctx: &egui::Context) {
         (Ask::Import { path, bin, replace, cmd }, Ok(Ready::Import(prepared))) => {
             let params = json!({"path": path, "bin": bin, "replace": replace});
             let r = premiere::replay_import(*prepared, || app.session.execute(cmd, params.clone()));
-            if cmd == OTHER
-                && let Ok(v) = &r
-            {
+            // the "Imported from ..." card with what did not come across, Premiere included (AGENTS rule 15)
+            if let Ok(v) = &r {
                 crate::hyprcut_interchange::imported(v);
             }
             match r {

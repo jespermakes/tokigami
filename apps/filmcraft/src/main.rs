@@ -299,7 +299,7 @@ fn main() -> eframe::Result {
     let child_args = launch_profile::current().root().map(|root| launch_profile::launch_arguments(root, &[])).unwrap_or_default();
     if let Err(failed) = probe::choose(&mut graphics, launch.graphics.is_some(), log_file.as_deref(), &child_args) {
         let last = failed.last().map(|(_, error)| error.as_str()).unwrap_or_default();
-        let msg = graphics::failure_message(last, &failed, log_file.as_deref());
+        let msg = filmcraft_ui_egui::hyprcut_names::shown_owned(graphics::failure_message(last, &failed, log_file.as_deref())); // Hyprcut: our name (rule 3)
         log::error!("{msg}");
         craft::platform::logs::crash::record(&msg);
         graphics.abandon();
@@ -418,7 +418,7 @@ fn main() -> eframe::Result {
             std::process::exit(1);
         }
         let graphics = lock_graphics(&graphics);
-        let mut msg = graphics::failure_message(&e.to_string(), graphics.failed(), log_file.as_deref());
+        let mut msg = filmcraft_ui_egui::hyprcut_names::shown_owned(graphics::failure_message(&e.to_string(), graphics.failed(), log_file.as_deref())); // Hyprcut: our name (rule 3)
         // A panic saved the next mode, and this start could not go on in it: the next one will.
         if next_saved {
             msg.push_str(&format!("\n\nThe next start uses {}.", graphics::label(graphics.mode())));

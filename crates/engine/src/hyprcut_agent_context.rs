@@ -46,7 +46,7 @@ it by hand.
 
 Long jobs:
 - Some commands answer at once and finish on a worker, so the editor never waits on a drive: hyprcut.interchange.import and \
-hyprcut.interchange.export (other editors' files), hyprcut.media.bringOnline, and hyprcut.fixSound or hyprcut.fixColors called \
+hyprcut.interchange.export (other editors' files), hyprcut.import.sync (a whole folder into the film), hyprcut.media.bringOnline, and hyprcut.fixSound or hyprcut.fixColors called \
 without measurements. Their answer is {\"deferred\": true, \"job\": N} or {\"running\": true, \"job\": N}: the work has started, \
 not finished. Ask hyprcut.job.result {\"job\": N}: done false means it still runs, so look again in a few seconds; done true \
 gives result (the answer the command gives when it finishes) or error. Say it is done only after done true.

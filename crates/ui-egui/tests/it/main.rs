@@ -37,6 +37,7 @@ mod hyprcut_agent_connect_ui; // Tokigami: connect an agent from the agent panel
 mod hyprcut_alt_takes_ui; // Tokigami: Alt+T, swap to the next alternative take (AG-13)
 mod hyprcut_drop_ui; // Tokigami: a drop whose import waits keeps its place (RE-01)
 mod hyprcut_ghost_ui; // Tokigami: an agent proposal as ghosts, accept or reject (AG-06)
+mod hyprcut_import_sync_ui; // Tokigami: a folder sync over the control channel answers with a job
 mod hyprcut_note_box_ui; // Tokigami: Shift+N, a note at the playhead
 mod hyprcut_note_done_ui; // Tokigami: done and reopen in the note box, replies on the label
 mod hyprcut_notes_ui; // Tokigami: the Story row
