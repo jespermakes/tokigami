@@ -51,7 +51,8 @@ The network gets used only when you ask for it:
 
 ## Mac and Windows?
 
-Not now. Tokigami is built for Omarchy, on x86_64, and that is the only place it is tested.
+Not macOS or Windows itself. Tokigami is built for Omarchy, on x86_64 and aarch64. An Apple Silicon
+Mac can run it under Asahi Linux, with the aarch64 build.
 
 The engine underneath also runs on macOS and Windows, so a port is possible. A Mac user who writes
 code has offered to try one; that is an experiment, not a promise. There is no Windows plan. Older

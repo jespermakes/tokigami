@@ -13,7 +13,7 @@ order: 30
 
 | | |
 |---|---|
-| **System** | Omarchy, on x86_64. That is what Tokigami is made on and for. |
+| **System** | Omarchy, on x86_64 or aarch64 (ARM, such as an Apple Silicon Mac running Asahi Linux). |
 | **Graphics** | A Vulkan driver. Omarchy has one. |
 | **Sound** | ALSA, or PipeWire through its ALSA layer. Omarchy has it. |
 
@@ -23,8 +23,9 @@ Anything else is untested, and we would rather say so than guess:
   needs `curl`, `tar` and `sha256sum`. Nobody has tested it yet.
 - **Other Linux distributions:** the build comes from a rolling Arch system and needs a recent
   glibc. Older distributions are not a target.
-- **aarch64 (ARM):** the editor builds and runs on aarch64, and the install script accepts it, but
-  the first release carries an x86_64 build only. Build it from source for now (below).
+- **aarch64 (ARM), such as an Apple Silicon Mac running Asahi Linux:** the release has an aarch64
+  build too, and the install script picks it by itself. It needs glibc 2.39 or newer. It has run on
+  Asahi's own kernel in a virtual machine, not yet on a real Mac. If you try it, tell us how it went.
 - **macOS and Windows:** no. See the [FAQ](/faq).
 
 ## Install from the GitHub release
@@ -65,7 +66,8 @@ terminal.
 
 ### By hand
 
-You can also download `tokigami-0.1.0-linux-x86_64.tar.gz` and `SHA256SUMS` from the
+You can also download `tokigami-0.1.0-linux-x86_64.tar.gz` (or `tokigami-0.1.0-linux-aarch64.tar.gz`
+on ARM) and `SHA256SUMS` from the
 [release page](https://github.com/jespermakes/tokigami/releases/latest) yourself, and check it with
 `sha256sum -c SHA256SUMS`. Everything is inside it:
 unpack it anywhere and run `bin/filmcraft`. (Inside, the program keeps the name of the engine it is
