@@ -51,9 +51,10 @@ T9. Every required check is green before a merge. A red check blocks it. The req
 on Linux x86_64 and Linux aarch64.
 
 T10. **Who merges.** Jesper (`@jespermakes`) is the primary stakeholder and the daily user. He
-merges his own PRs when he is satisfied with how they work. Other maintainers send their PRs to his
-judgment and do not merge them themselves. A maintainer may later merge into `next` only, after an
-explicit yes from Jesper for that person. `main` is merged and tagged by Jesper only.
+merges his own PRs when he is satisfied with how they work, himself or through an agent acting on
+his approval (T13). Other maintainers send their PRs to his judgment and do not merge them
+themselves. A maintainer may later merge into `next` only, after an explicit yes from Jesper for
+that person. A merge into `main` is Jesper's decision alone, and only Jesper tags.
 
 T11. A fix that lands on `main` is merged into `next` right away, with a merge commit, never a
 rebase.
@@ -63,8 +64,13 @@ rebased. They keep the history connected.
 
 ## Agents
 
-T13. Agents may open PRs and comment. They never approve, merge or tag, and never push to `main`
-or `next`.
+T13. **Agents.** Agents may open PRs and comment. An agent merges a PR only with the approval of
+the maintainer it works for, given for that PR or as a standing approval, and only where T10 lets
+that maintainer merge. On Jesper's side, the agent session that coordinates the work merges on his
+standing approval. An agent that merges says in the PR on whose behalf it merged. Agents never
+approve a PR, never push to `main` or `next` directly, and never create, move or delete a tag; tags
+stay with the maintainers. For merging, this replaces the "ask your operator first" in `AGENTS.md`
+rule 4; the rest of rule 4 still binds.
 
 T14. A person reads the whole diff before a PR leaves draft. The PR says that an agent wrote it,
 and which one.

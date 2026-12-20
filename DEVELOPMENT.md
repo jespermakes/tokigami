@@ -108,8 +108,8 @@ Stuck at any step? Ask in the PR or the issue. A half-done draft PR with a quest
    screenshots for anything a user sees. Draft until it is ready.
 5. **Checks run** (below). A red check blocks the merge.
 6. **Merge.** Jesper is the primary stakeholder and the one who cuts films in it every day. He
-   merges his own PRs when he is satisfied with how they work. Every other PR goes to his judgment:
-   he merges it, or says what it needs. Reviews from anyone are welcome on any PR. Later a
+   merges his own PRs when he is satisfied with how they work (himself, or through an agent on
+   his approval). Every other PR goes to his judgment: he merges it, or says what it needs. Reviews from anyone are welcome on any PR. Later a
    maintainer may merge into `next` too, once Jesper has said yes to that person.
    (Squash or merge commit for feature PRs is not decided yet. Until it is, write every commit
    subject as if it could land on `next` as it stands.)
@@ -207,12 +207,13 @@ Agents are welcome. Same rules, same review, plus:
 - A person reads the whole diff before the PR leaves draft.
 - Say in the PR that an agent wrote it and which one. The `Co-Authored-By:` line in the commit does
   this; About credits the models from those lines.
-- Agents may open PRs and comment. They never approve a PR, never merge, never tag, never push to
-  `main` or `next`, and never push a branch without the leak guard hook installed
-  (`TOKIGAMI-AGENTS.md` T13 to T15).
+- Agents may open PRs and comment. An agent merges only with its maintainer's approval, for that
+  PR or standing, and writes in the PR on whose behalf it merged. Agents never approve a PR, never
+  tag, never push to `main` or `next` directly, and never push a branch without the leak guard hook
+  installed (`TOKIGAMI-AGENTS.md` T13 to T15).
 - An agent asks its person before anything a new commit cannot undo: publishing, releasing,
-  force-pushing anything but its own PR branch, deleting a branch or tag, merging, spending money
-  (`AGENTS.md` rule 4).
+  force-pushing anything but its own PR branch, deleting a branch or tag, merging (unless its
+  maintainer gave a standing approval, T13), spending money (`AGENTS.md` rule 4).
 - Point your agent at `TOKIGAMI-AGENTS.md`, `AGENTS.md`, this file and `CLAUDE.md`. Keep your own setup's notes in a
   file outside the repo (a `CLAUDE.local.md` or a parent folder), never in a commit.
 
