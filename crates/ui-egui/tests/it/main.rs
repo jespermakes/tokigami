@@ -33,6 +33,7 @@ mod graphics_notice_ui;
 mod graphics_templates_ui;
 mod graphics_ui;
 mod home_ui;
+mod hyprcut_agent_connect_ui; // Tokigami: connect an agent from the agent panel (agent setup)
 mod hyprcut_alt_takes_ui; // Tokigami: Alt+T, swap to the next alternative take (AG-13)
 mod hyprcut_drop_ui; // Tokigami: a drop whose import waits keeps its place (RE-01)
 mod hyprcut_ghost_ui; // Tokigami: an agent proposal as ghosts, accept or reject (AG-06)

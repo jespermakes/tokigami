@@ -963,6 +963,7 @@ impl SettingsModel<'_> {
             } else if let Some(port) = status.port {
                 text_line(ui, &words.listening.fill(&[("port", &port.to_string())]));
             }
+            crate::hyprcut_agent::connect::settings_steps(self.app, ui); // Hyprcut fork: how to add Tokigami to an agent
         }
         let mut draft = craft::ui::patterns::preferences::SettingsDraft::default();
         if let Err(e) = draft.replace(&json!({ AGENTS: self.draft.values[AGENTS].clone() })) {

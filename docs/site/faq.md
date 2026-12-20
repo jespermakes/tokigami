@@ -35,6 +35,9 @@ it work in your open film through the editor's own commands, one undo step per c
 shell. The rough cut add-on uses one too. The tiles that need something say what, and never
 pretend to work when they don't.
 
+Agents get in only when you let them: the first time, click **agent not connected** in the agent
+panel, or press `Ctrl+Shift+J`, and [connect an agent](/agents#connect-an-agent) in a minute.
+
 ## Does it phone home?
 
 No. Tokigami has no telemetry and does not check for updates by itself. Your footage never leaves

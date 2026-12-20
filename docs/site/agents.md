@@ -67,6 +67,7 @@ every other key.
 | key | does |
 |---|---|
 | <kbd>Ctrl</kbd>+<kbd>J</kbd> | opens and closes the agent panel |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> | opens the Connect an agent window ([below](#connect-an-agent)) |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | sends every open [note](/manual/notes) to the agent as one request |
 | <kbd>Alt</kbd>+<kbd>N</kbd>, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | the playhead to the next or the previous open note |
 | <kbd>Alt</kbd>+<kbd>T</kbd> | swaps the next alternative take into the clip, when an agent left some |
@@ -130,23 +131,39 @@ the film. The folders for a job's result are made when that job first needs them
 The settings files in `~/.local/share/tokigami/` are named `tokigami-…`; the agent you picked and
 whether its edits wait for you (below) are in `tokigami-agent.json`.
 
-## How the agent reaches the open editor
+<a id="how-the-agent-reaches-the-open-editor"></a>
 
-Once per machine, tell your agent where Tokigami is. Tokigami comes with a small command line tool,
-`tokigami-cli`, and `tokigami-cli mcp` is the door your agent talks through. For Claude Code:
+## Connect an agent
 
-```bash
-claude mcp add --scope user tokigami -- ~/.local/bin/tokigami-cli mcp
-```
+Tokigami lets agents in only when you say so. Until then the agent panel says **agent not
+connected**. Click those words, or press `Ctrl+Shift+J`, and a small window walks you through it:
 
-For Codex:
+![The Connect an agent window: turn agents on, then the line for each agent with a copy button](../manual/img/agent-connect.png)
 
-```bash
-codex mcp add tokigami -- ~/.local/bin/tokigami-cli mcp
-```
+1. **Let agents use Tokigami.** Press **Turn On**. It's the same switch as **Edit ▸ Preferences ▸
+   AI Integrations… ▸ Let AI agents use this window**. Only you can flip it: an agent or a script
+   can't let itself in. The agent panel works from here on.
+2. **Add Tokigami to your agent, once per machine.** Only for an agent you start in a terminal,
+   for the VO cut and the rough cut. The window shows the line for each agent, the ones on your
+   computer first, with a **Copy** button. Paste it in a terminal. For Claude Code it is:
 
-Through that door the agent can list Tokigami's commands, run them (each one a step you can undo),
-look at the film and import files. It's how the cut gets onto your timeline.
+   ```bash
+   claude mcp add --scope user tokigami -- tokigami-cli mcp
+   ```
+
+   For Codex:
+
+   ```bash
+   codex mcp add tokigami -- tokigami-cli mcp
+   ```
+
+3. **Ask your agent something about the open film.** The window closes by itself when the agent
+   connects, and the status bar says **Agent connected**.
+
+`tokigami-cli` is the small command line tool that comes with Tokigami (`~/.local/bin/tokigami-cli`;
+the window gives its full path when it isn't on your `PATH`). `tokigami-cli mcp` is how your agent
+talks to the open window. Through it the agent can list Tokigami's commands, run them (each one a
+step you can undo), look at the film and import files. It's how the cut gets onto your timeline.
 
 If the agent can't reach the open window, the prompts tell it to say so and give you the file's
 full path instead. Then you drop that file on Tokigami, or use **File › Import**, and it comes in
@@ -154,7 +171,7 @@ the same way.
 
 ### `agent_folders`
 
-One of the tools behind that door is `agent_folders`. It answers which folder Tokigami reads files
+One of the tools your agent gets is `agent_folders`. It answers which folder Tokigami reads files
 from for agents and which it saves into. It also answers `"confined": false`, which means what it
 says: Tokigami doesn't yet stop an agent from using other folders. That's why every prompt on
 these pages names the exact folders to use and says to change nothing else. Read what your agent
