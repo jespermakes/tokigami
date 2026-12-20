@@ -54,7 +54,7 @@ week.
 
 Known gaps in v0.1.0:
 
-- The release page carries an x86_64 build only. aarch64 builds from source.
+- The aarch64 build has run on Asahi's kernel in a virtual machine, not yet on a real Apple Silicon Mac.
 - The VO cut and rough cut add-ons are public
   ([tokigami-vocut](https://github.com/jespermakes/tokigami-vocut),
   [tokigami-roughcut](https://github.com/jespermakes/tokigami-roughcut)), but have no release of
