@@ -22,16 +22,26 @@
 //! craft's input hook hands each key to the focused component, so the row's buttons claim Left
 //! and Right (`craft::ui::runtime::keys::claim`) and [`before`] reads them back. Two hooks in
 //! `app/frame.rs`: [`before`] at the start of the pass, [`after`] once every dialog is drawn.
+//!
+//! The access tree is on while a craft dialog is open (19 Dec 2026). Since PERF-LM
+//! (`hyprcut_access_tree`) the tree is built only for a screen reader or an agent, and a window
+//! with no control channel (the public launcher) never built it. On a desktop with accessibility
+//! off, Omarchy's default, craft's dialogs then had no names, no row was found, and the save prompt
+//! on quit showed no default and ignored the arrows (`docs/hyprcut/dialog-keys-2026-12-19.md`).
+//! Now [`after`] turns the tree on while craft's dialog host holds a dialog and off again when it
+//! closes, and the gate keeps it on meanwhile ([`wants_tree`]). The tree costs a pass while it
+//! is on, which is fine while a dialog is up and nobody is cutting.
 
 use egui::{Context, FocusDirection, Id, LayerId, Order};
 
 use crate::FilmcraftApp as App;
 
 /// The labels that mark a row of dialog buttons.
-const ROW_MARKS: [&str; 7] = ["Cancel", "OK", "Done", "Close", "No", "Not Now", "Keep Existing Settings"];
+const ROW_MARKS: [&str; 8] = ["Cancel", "OK", "Done", "Close", "No", "Not Now", "Keep Existing Settings", "Continue"];
 /// The default button, first enabled match wins; Cancel when none matches. Revert's Yes is left
 /// out on purpose: it throws the changes away, so No is its default.
-const DEFAULTS: [&str; 10] = ["Save", "OK", "Done", "Export", "Recover", "Keep Existing Settings", "Add and apply", "Add color", "Link", "No"];
+const DEFAULTS: [&str; 12] =
+    ["Save", "Save Project", "OK", "Done", "Export", "Recover", "Keep Existing Settings", "Add and apply", "Add color", "Link", "No", "Close"];
 
 #[derive(Clone, Default)]
 struct Row {
@@ -122,6 +132,12 @@ pub fn after(app: &App, ctx: &Context) {
         return;
     }
     let found = find_row(app, ctx);
+    // the updater's prompts stand on a host of their own, the error window on none
+    #[cfg(not(target_arch = "wasm32"))]
+    let updater = app.updates_rt.dialogs.stack().ids().count();
+    #[cfg(target_arch = "wasm32")]
+    let updater = 0;
+    keep_tree(ctx, updater + usize::from(app.ui_error.is_some()), found.is_none());
     let was: Row = ctx.data(|d| d.get_temp(row_id())).unwrap_or_default();
     let Some(row) = found else {
         ctx.data_mut(|d| d.remove::<Row>(row_id()));
@@ -147,6 +163,59 @@ pub fn after(app: &App, ctx: &Context) {
     ctx.data_mut(|d| d.insert_temp(row_id(), row));
 }
 
+/// What [`keep_tree`] knows between passes, in the context's data.
+#[derive(Clone, Copy, Default)]
+struct Tree {
+    /// A craft dialog is open on the main window: its buttons are named only in the access tree.
+    wanted: bool,
+    /// [`keep_tree`] turned the tree on: nobody else had it, so it goes off when the dialogs close.
+    turned_on: bool,
+    /// How many dialogs the host held last pass: a dialog over another one settles anew.
+    open: usize,
+    /// Passes run since the number of open dialogs changed, up to [`SETTLE_PASSES`].
+    passes: u32,
+}
+
+/// Passes a new dialog may run without input: one turns the tree on, one builds it, one reads it
+/// and focuses the default, one shows the red fill. A dialog with no button row stops there.
+const SETTLE_PASSES: u32 = 4;
+
+fn tree_id() -> Id {
+    Id::unique("hyprcut-dialog-keys-tree")
+}
+
+/// Whether an open dialog needs the access tree: the gate in `hyprcut_access_tree` keeps it on.
+pub fn wants_tree(ctx: &Context) -> bool {
+    ctx.data(|d| d.get_temp::<Tree>(tree_id())).is_some_and(|t| t.wanted)
+}
+
+/// The tree on while craft's main dialog host holds a dialog or `others` are open (the
+/// updater's prompts on their own host, the error window on none), off again once none is, if it was
+/// off before. `searching`: no row yet, so the passes that build and settle the tree must run
+/// even when no input comes (a new tree is read one pass after the pass that built it), for at
+/// most [`SETTLE_PASSES`] passes after a dialog opens.
+fn keep_tree(ctx: &Context, others: usize, searching: bool) {
+    let open = crate::panels::dialogs::host(ctx).with(|h| h.stack().ids().count()) + others;
+    let mut t: Tree = ctx.data(|d| d.get_temp(tree_id())).unwrap_or_default();
+    if t.open != open {
+        (t.open, t.passes) = (open, 0);
+    }
+    t.wanted = open > 0;
+    if t.wanted {
+        if !t.turned_on && craft::ui::runtime::windows::WindowHost::of(ctx).access_tree_view(egui::ViewportId::ROOT).is_none() {
+            t.turned_on = true;
+        }
+        ctx.enable_accesskit();
+        if searching && t.passes < SETTLE_PASSES {
+            t.passes += 1;
+            ctx.request_repaint();
+        }
+    } else if std::mem::take(&mut t.turned_on) {
+        ctx.disable_accesskit();
+    }
+    ctx.data_mut(|d| d.insert_temp(tree_id(), t));
+}
+
 /// The focused button filled in the seal red, its label written again in dark ink, drawn above
 /// the dialog: some dialogs style their buttons by hand and egui's own focus look does not show
 /// on them. White on the seal red is 3.1:1, under the 4.5:1 text needs; the dark ink is over 6:1.
@@ -164,8 +233,12 @@ fn mark_focused(ctx: &Context, row: &Row) {
 fn find_row(app: &App, ctx: &Context) -> Option<Row> {
     // every focusable widget egui drew this pass, by its rect: many dialogs register their
     // buttons for automation by rect alone, without the egui id
+    // and last pass's for what is not drawn yet in this one: the error window is drawn after the
+    // `after` hook (`app.rs`), so it is always one pass behind
     let widgets: Vec<(Id, LayerId, egui::Rect, bool)> = ctx.viewport(|v| {
-        v.this_pass.widgets.layers().flat_map(|(_, ws)| ws.iter()).filter(|w| w.sense.is_focusable()).map(|w| (w.id, w.layer_id, w.rect, w.enabled)).collect()
+        let now = v.this_pass.widgets.layers().flat_map(|(_, ws)| ws.iter());
+        let before = v.prev_pass.widgets.layers().flat_map(|(_, ws)| ws.iter()).filter(|w| v.this_pass.widgets.get(w.id).is_none());
+        now.chain(before).filter(|w| w.sense.is_focusable()).map(|w| (w.id, w.layer_id, w.rect, w.enabled)).collect()
     });
     // The labels: since the 16 Dec merge most dialogs are craft's, whose buttons carry their name in
     // the access tree (a node's id is its widget's egui id) and not in our registry. Our own
@@ -213,4 +286,126 @@ fn find_row(app: &App, ctx: &Context) -> Option<Row> {
         default,
         pending: false,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use craft::quit::CloseAnswer;
+    use craft::ui::dialog::HostedUnsavedChangesDialog;
+    use serde_json::json;
+
+    /// A changed film that has a file, in a window with no control channel and no screen reader,
+    /// so the access tree is off (Omarchy's default, and the public launcher), and Quit asked: the
+    /// Save Project prompt is open.
+    fn quitting() -> (App, Context, tempfile::TempDir) {
+        crate::hyprcut::enable();
+        let ctx = Context::default();
+        crate::framework::install_headless(&ctx);
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("granat.fcproj").to_string_lossy().into_owned();
+        let mut session = filmcraft_engine::Session::default();
+        session.execute("file.openDemoProject", json!({})).unwrap();
+        session.execute("file.saveAs", json!({"path": path})).unwrap();
+        session.execute("sequence.addEdit", json!({"seconds": 1.0})).unwrap();
+        let mut app = App::new(session, &ctx);
+        ctx.disable_accesskit();
+        assert!(crate::panels::save_prompts::intercept_quit(&mut app, &ctx), "the changed film asks before closing");
+        (app, ctx, dir)
+    }
+
+    /// One pass of the window: our hooks around craft's dialogs, as `app/frame.rs` runs them.
+    fn pass(app: &App, ctx: &Context, events: Vec<egui::Event>) -> egui::FullOutput {
+        let time = ctx.input(|i| i.time) + 1.0 / 60.0;
+        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 980.0));
+        let input = egui::RawInput { events, time: Some(time), screen_rect: Some(screen), focused: true, ..Default::default() };
+        let mut output = ctx.run_ui(input, |ui| {
+            before(app, ui.ctx());
+            crate::panels::dialogs::host(ui.ctx()).with(|h| h.run(ui));
+            after(app, ui.ctx());
+        });
+        output.textures_delta.clear();
+        output
+    }
+
+    /// The passes an idle window runs: while egui asks for another one, at most 30.
+    fn settle(app: &App, ctx: &Context) {
+        for _ in 0..30 {
+            if !pass(app, ctx, Vec::new()).viewport_output.values().any(|v| v.repaint_delay.is_zero()) {
+                return;
+            }
+        }
+    }
+
+    /// A key pressed and let go, a pass each.
+    fn press(app: &App, ctx: &Context, key: egui::Key) {
+        for pressed in [true, false] {
+            let event = egui::Event::Key { key, physical_key: Some(key), pressed, repeat: false, modifiers: egui::Modifiers::NONE };
+            pass(app, ctx, vec![event]);
+        }
+        settle(app, ctx);
+    }
+
+    /// The prompt's answer, once it has one.
+    fn answer(ctx: &Context) -> Option<CloseAnswer> {
+        crate::panels::dialogs::host(ctx).with(|h| h.take::<HostedUnsavedChangesDialog>()).map(|r| r.ok().map_or(CloseAnswer::Cancel, |a| a.answer))
+    }
+
+    #[test]
+    fn the_quit_prompt_answers_the_keyboard_with_no_access_tree() {
+        // Enter on the button the prompt opens with saves: Save is the default, never Don't Save
+        let (app, ctx, _dir) = quitting();
+        settle(&app, &ctx);
+        assert!(ctx.memory(|m| m.focused()).is_some(), "a button of the prompt has focus when it opens");
+        press(&app, &ctx, egui::Key::Enter);
+        assert!(matches!(answer(&ctx), Some(CloseAnswer::Save)), "Enter saves");
+
+        // Right walks the row (the order is the platform's) and Left walks back; Enter on Cancel cancels
+        let (app, ctx, _dir) = quitting();
+        settle(&app, &ctx);
+        let focused = |ctx: &Context| -> Option<String> {
+            let row: Row = ctx.data(|d| d.get_temp(row_id()))?;
+            let f = ctx.memory(|m| m.focused())?;
+            row.buttons.iter().position(|(id, _)| *id == f).and_then(|at| row.labels.get(at).cloned())
+        };
+        assert_eq!(focused(&ctx).as_deref(), Some("Save"), "the prompt opens on Save");
+        press(&app, &ctx, egui::Key::ArrowRight);
+        let next = focused(&ctx);
+        assert!(next.is_some() && next.as_deref() != Some("Save"), "Right moves to another button: {next:?}");
+        press(&app, &ctx, egui::Key::ArrowLeft);
+        assert_eq!(focused(&ctx).as_deref(), Some("Save"), "Left walks back");
+        for _ in 0..3 {
+            if focused(&ctx).as_deref() == Some("Cancel") {
+                break;
+            }
+            press(&app, &ctx, egui::Key::ArrowRight);
+        }
+        assert_eq!(focused(&ctx).as_deref(), Some("Cancel"), "Right reaches Cancel");
+        press(&app, &ctx, egui::Key::Enter);
+        assert!(matches!(answer(&ctx), Some(CloseAnswer::Cancel)), "Enter on Cancel cancels");
+
+        // Escape cancels, and the tree goes off again once the prompt is gone
+        let (app, ctx, _dir) = quitting();
+        settle(&app, &ctx);
+        press(&app, &ctx, egui::Key::Escape);
+        assert!(matches!(answer(&ctx), Some(CloseAnswer::Cancel)), "Escape cancels");
+        settle(&app, &ctx);
+        pass(&app, &ctx, Vec::new());
+        assert!(pass(&app, &ctx, Vec::new()).platform_output.accesskit_update.is_none(), "no tree once no dialog is open");
+    }
+
+    #[test]
+    fn a_dialog_on_the_updaters_own_host_turns_the_tree_on() {
+        crate::hyprcut::enable();
+        let ctx = Context::default();
+        crate::framework::install_headless(&ctx);
+        let mut app = App::new(filmcraft_engine::Session::default(), &ctx);
+        ctx.disable_accesskit();
+        pass(&app, &ctx, Vec::new());
+        assert!(!wants_tree(&ctx), "no dialog, no tree");
+        let dialog = craft::ui::dialog::UnsavedChangesDialog::new(craft::quit::CloseScope::Quit, "granat");
+        app.updates_rt.dialogs.open(HostedUnsavedChangesDialog::new(dialog));
+        pass(&app, &ctx, Vec::new());
+        assert!(wants_tree(&ctx), "a prompt on the updater's host wants the tree");
+    }
 }

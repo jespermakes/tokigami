@@ -148,12 +148,11 @@ pub fn region(viewport: egui::ViewportId, id: &str, rect: Rect, label: &str) {
     });
 }
 
-/// Where the access tree last put the node keyed `key` in the window being drawn: a part another
-/// component lays out and reports only there (the timeline's ruler). `None` before it was drawn.
-pub fn bounds(key: &str) -> Option<Rect> {
+/// The rects of the widgets egui has drawn so far in this pass of the window being drawn that
+/// `keep` keeps: egui's own record, there with or without the access tree.
+pub fn widget_rects(keep: impl Fn(Rect) -> bool) -> Vec<Rect> {
     CTX.with(|c| {
-        let ctx = c.borrow().clone()?;
-        let tree = craft::ui::runtime::windows::WindowHost::of(&ctx).access_tree_view(ctx.viewport_id())?;
-        tree.find_key(key).into_iter().find_map(|node| tree.bounds_of(node))
+        let Some(ctx) = c.borrow().clone() else { return Vec::new() };
+        ctx.viewport(|v| v.this_pass.widgets.layers().flat_map(|(_, ws)| ws.iter()).map(|w| w.rect).filter(|r| keep(*r)).collect())
     })
 }
