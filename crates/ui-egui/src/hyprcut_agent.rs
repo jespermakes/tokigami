@@ -31,6 +31,9 @@ mod presets;
 // the agents the panel can start, one table
 #[path = "hyprcut_agents.rs"]
 pub mod agents;
+// the window that connects an agent: let agents in, add Tokigami to the agent (agent setup)
+#[path = "hyprcut_agent_connect.rs"]
+pub mod connect;
 // AG-06: the agent's proposal as ghosts on the timeline, until he accepts or rejects it
 #[path = "hyprcut_ghost.rs"]
 pub mod ghost;
@@ -273,12 +276,33 @@ pub struct Request<'a> {
     pub program: &'a str,
     /// `filmcraft-cli` beside the editor: the plug.
     pub cli: &'a str,
-    pub port: u16,
+    /// How the agent's plug reaches this window.
+    pub plug: &'a Plug,
     pub prompt: &'a str,
     /// The conversation to carry on.
     pub resume: Option<&'a str>,
     /// The folder the agent starts in, where its config files go.
     pub dir: &'a std::path::Path,
+}
+
+/// How the agent's plug reaches the open window ([`agents::plug_args`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Plug {
+    /// The control port `--control` serves (the launcher starts Tokigami so).
+    Bridge(u16),
+    /// The agent link Settings › AI Integrations turns on, found by the connection file in this
+    /// data folder (None: the default one).
+    Window(Option<std::path::PathBuf>),
+}
+
+/// How an agent reaches this window now: the launch's control port, else the agent link while it
+/// listens; None while neither does (agents are not let in yet).
+pub(crate) fn reach(app: &FilmcraftApp) -> Option<Plug> {
+    if let Some(port) = app.control_status.as_ref().filter(|c| c.error.is_none()).map(|c| c.port) {
+        return Some(Plug::Bridge(port));
+    }
+    let status = app.agents.status();
+    (status.port.is_some() && !status.launch_flags).then(|| Plug::Window(app.session.persistence.as_ref().map(|p| p.data_dir.clone())))
 }
 
 /// The agent program and its arguments for one request. Every agent gets the editor's plug and
@@ -315,7 +339,7 @@ fn token_file() -> Option<std::path::PathBuf> {
 }
 
 /// Starts the agent on `prompt`; the agent also gets `film`, the lines about the open film.
-fn send(panel: &mut Panel, port: u16, prompt: String, film: &str) -> bool {
+fn send(panel: &mut Panel, plug: &Plug, prompt: String, film: &str) -> bool {
     panel.log.push(Line::You(prompt.clone()));
     let prompt = with_film(film, &prompt);
     let Some(cli) = std::env::current_exe().ok().map(|e| e.with_file_name("filmcraft-cli").to_string_lossy().into_owned()) else {
@@ -326,7 +350,7 @@ fn send(panel: &mut Panel, port: u16, prompt: String, film: &str) -> bool {
     let program = agent.program_now();
     let resume = panel.session.lock().ok().and_then(|s| s.clone());
     let dir = work_dir();
-    let launch = (agent.launch)(&Request { choice: &panel.choice, program: &program, cli: &cli, port, prompt: &prompt, resume: resume.as_deref(), dir: &dir });
+    let launch = (agent.launch)(&Request { choice: &panel.choice, program: &program, cli: &cli, plug, prompt: &prompt, resume: resume.as_deref(), dir: &dir });
     // the agent's own config for this request (the plug, its tool limits), in its own folder
     for (name, text) in &launch.files {
         let path = dir.join(name);
@@ -347,7 +371,9 @@ fn send(panel: &mut Panel, port: u16, prompt: String, film: &str) -> bool {
     own_group(&mut command);
     // AG-12: the agent gets the token's file, not the token, so nothing it starts inherits it
     command.env_remove("FILMCRAFT_CONTROL_TOKEN");
-    if let Some(file) = token_file() {
+    if matches!(plug, Plug::Bridge(_))
+        && let Some(file) = token_file()
+    {
         command.env(TOKEN_FILE_VAR, file);
     }
     let spawned = command.spawn();
@@ -577,6 +603,13 @@ fn index(agent: Agent) -> usize {
     AGENTS.iter().position(|a| a == agent).unwrap_or(0)
 }
 
+/// The keys of the agents found on this computer: the panel's own list, which a worker keeps.
+pub(crate) fn installed_keys(app: &FilmcraftApp) -> Vec<&'static str> {
+    let Ok(mut slot) = PANEL.lock() else { return Vec::new() };
+    let panel = slot.get_or_insert_with(|| new_panel(app));
+    AGENTS.iter().filter(|a| is_installed(panel, a)).map(|a| a.key).collect()
+}
+
 fn is_installed(panel: &Panel, agent: Agent) -> bool {
     panel.installed.lock().ok().and_then(|v| v.get(index(agent)).copied()).unwrap_or(false)
 }
@@ -636,6 +669,7 @@ pub fn show(app: &mut FilmcraftApp, ctx: &egui::Context) {
     if !crate::hyprcut::enabled() {
         return;
     }
+    connect::show(app, ctx);
     // the key is `hyprcut.agent.toggle`'s, in the shortcut registry (RE-08), which sets TOGGLE
     let toggle = TOGGLE.swap(false, Ordering::Relaxed);
     let Ok(mut slot) = PANEL.lock() else { return };
@@ -1092,6 +1126,9 @@ pub fn command(app: &mut FilmcraftApp, id: &str, params: &Value) -> Option<Resul
     if !crate::hyprcut::enabled() || !(ids::PANEL_IDS.contains(&id) || id == notes::TO_AGENT) {
         return None;
     }
+    if id == ids::CONNECT {
+        return Some(connect::command(app, params));
+    }
     let Ok(mut slot) = PANEL.lock() else { return Some(Err(tl!("The agent panel is busy.").to_string())) };
     let panel = slot.get_or_insert_with(|| new_panel(app));
     let running = panel.running.load(Ordering::Relaxed);
@@ -1205,7 +1242,7 @@ pub fn panel(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
     let Ok(mut slot) = PANEL.lock() else { return };
     let panel = slot.get_or_insert_with(|| new_panel(app));
     let running = panel.running.load(Ordering::Relaxed);
-    let port = app.control_status.as_ref().filter(|c| c.error.is_none()).map(|c| c.port);
+    let port = reach(app).is_some().then_some(());
 
     // ---- the bar: robot, name, state
     let bar = Rect::from_min_size(rect.min, vec2(rect.width(), BAR_H));
@@ -1218,7 +1255,7 @@ pub fn panel(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
     let name = p.text(pos2(bar.min.x + 44.0, bar.center().y), Align2::LEFT_CENTER, tl!("agent"), Tokens::ui(15.0), pal.text);
     let chip_end = picker(app, ui, &p, panel, pos2(name.max.x + 6.0, bar.center().y), running);
     let (state, colour) = match (port, running) {
-        (None, _) => (tl!("no control door").to_string(), pal.warn),
+        (None, _) => (connect::not_connected().to_string(), pal.warn),
         (Some(_), true) => {
             let secs = panel.started.get_or_insert_with(std::time::Instant::now).elapsed().as_secs();
             (tlf!("working {clock}", clock = format!("{}:{:02}", secs / 60, secs % 60)), pal.accent)
@@ -1227,15 +1264,26 @@ pub fn panel(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
     };
     let mut right = bar.max.x - 14.0;
     // a fresh conversation, or stop a running one
-    let (label, id) = if running { (tl!("stop"), "agent.stop") } else { (tl!("new chat"), "agent.new") };
-    let galley = p.layout_no_wrap(label.to_string(), Tokens::ui(12.0), pal.text);
-    let br = Rect::from_min_max(pos2(right - galley.size().x - 16.0, bar.min.y + 8.0), pos2(right, bar.max.y - 8.0));
-    let bresp = ui.interact(br, egui::Id::unique(id), Sense::click());
-    app.auto.add(id, br, label);
-    p.rect_stroke(br, 0.0, Stroke::new(1.0, if bresp.hovered() { pal.accent } else { pal.raise }), StrokeKind::Inside);
-    p.galley_with_override_text_color(br.center() - galley.size() / 2.0, galley, if bresp.hovered() { pal.accent } else { pal.soft });
-    right = br.min.x - 12.0;
+    // with no agent connected there is no chat to start: the room goes to the warning's words
+    let mut clicked = false;
+    if running || port.is_some() {
+        let (label, id) = if running { (tl!("stop"), "agent.stop") } else { (tl!("new chat"), "agent.new") };
+        let galley = p.layout_no_wrap(label.to_string(), Tokens::ui(12.0), pal.text);
+        let br = Rect::from_min_max(pos2(right - galley.size().x - 16.0, bar.min.y + 8.0), pos2(right, bar.max.y - 8.0));
+        let bresp = ui.interact(br, egui::Id::unique(id), Sense::click());
+        app.auto.add(id, br, label);
+        p.rect_stroke(br, 0.0, Stroke::new(1.0, if bresp.hovered() { pal.accent } else { pal.raise }), StrokeKind::Inside);
+        p.galley_with_override_text_color(br.center() - galley.size() / 2.0, galley, if bresp.hovered() { pal.accent } else { pal.soft });
+        right = br.min.x - 12.0;
+        clicked = bresp.clicked();
+    }
     // the state in words where there is room, else the dot alone
+    // a narrow panel says the short form of the warning before it falls back to the dot alone
+    let state = if port.is_none() && right - p.layout_no_wrap(state.clone(), Tokens::ui(12.0), colour).size().x - 18.0 <= chip_end {
+        tl!("not connected").to_string()
+    } else {
+        state
+    };
     let words = p.layout_no_wrap(state.clone(), Tokens::ui(12.0), colour);
     let dot_x = if right - words.size().x - 18.0 > chip_end {
         let sr = p.text(pos2(right, bar.center().y), Align2::RIGHT_CENTER, &state, Tokens::ui(12.0), colour);
@@ -1244,7 +1292,20 @@ pub fn panel(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
         (chip_end + right + 6.0) / 2.0
     };
     p.circle_filled(pos2(dot_x, bar.center().y), 3.5, colour);
-    if bresp.clicked() {
+    if port.is_none() {
+        // the warning is the way in: a click opens the window that connects an agent
+        let hit = Rect::from_min_max(pos2((dot_x - 8.0).min(right - 24.0), bar.min.y + 6.0), pos2(right, bar.max.y - 6.0));
+        let wresp = ui.interact(hit, egui::Id::unique("hyprcut-agent-connect-state"), Sense::click()).on_hover_text(tl!("Connect an Agent…"));
+        wresp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("agent not connected: Connect an Agent…")));
+        app.auto.add_response("agent.connect", &wresp, tl!("agent not connected: Connect an Agent…"));
+        if wresp.hovered() {
+            p.line_segment([pos2(dot_x + 6.0, bar.center().y + 9.0), pos2(right, bar.center().y + 9.0)], Stroke::new(1.0, colour));
+        }
+        if wresp.clicked() {
+            connect::open();
+        }
+    }
+    if clicked {
         if running {
             stop(panel);
             panel.cancel = true;
@@ -1271,9 +1332,19 @@ pub fn panel(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
             if panel.log.is_empty() {
                 let hello = match port {
                     Some(_) => tl!("Say what you want done to the open film, or start from one of these. A click puts it in the request line: send it as it is, or change it first."),
-                    None => tl!("The agent needs the control door, and this Tokigami was started without it. Start Tokigami from the launcher (Super+Shift+H)."),
+                    None => tl!("No agent is connected yet. Tokigami lets agents in only when you say so: Connect an Agent… shows how, in a minute."),
                 };
                 ui.label(egui::RichText::new(hello).font(Tokens::ui(13.0)).color(pal.soft));
+                if port.is_none() {
+                    ui.add_space(8.0);
+                    let key = app.session.shortcuts.display(filmcraft_engine::hyprcut_agents::CONNECT).unwrap_or_default();
+                    let label = if key.is_empty() { tl!("Connect an Agent…").to_string() } else { format!("{}  {key}", tl!("Connect an Agent…")) };
+                    let b = ui.button(egui::RichText::new(label).font(Tokens::ui(13.0)));
+                    app.auto.add_response("agent.connectButton", &b, tl!("Connect an Agent…"));
+                    if b.clicked() {
+                        connect::open();
+                    }
+                }
                 if port.is_some() {
                     ui.add_space(8.0);
                     picked = preset_buttons(app, ui, &pal).or(picked);
@@ -1396,13 +1467,15 @@ fn submit(app: &mut FilmcraftApp, panel: &mut Panel, prompt: String) -> Result<(
             reject = keys(turn::REJECT)
         ));
     }
-    let Some(port) = app.control_status.as_ref().filter(|c| c.error.is_none()).map(|c| c.port) else {
-        return Err(tl!("The agent needs the control door, and this Tokigami was started without it.").to_string());
+    let Some(plug) = reach(app) else {
+        connect::open();
+        return Err(connect::not_connected_error(app));
     };
+
     panel.started = Some(std::time::Instant::now());
     let film = app.session.execute("hyprcut.agent.context", json!({})).ok().and_then(|v| v["film"].as_str().map(str::to_string)).unwrap_or_default();
     new_film_new_chat(app, panel);
-    if !send(panel, port, prompt.clone(), &film) {
+    if !send(panel, &plug, prompt.clone(), &film) {
         return Err(tl!("The agent did not start: see the agent tab.").to_string());
     }
     begin_turn(app, panel, &prompt);
@@ -1447,7 +1520,15 @@ mod tests {
     }
 
     fn request<'a>(choice: &'a Choice, resume: Option<&'a str>) -> Request<'a> {
-        Request { choice, program: choice.agent.program, cli: "/bin/filmcraft-cli", port: 9886, prompt: "cut here", resume, dir: std::path::Path::new("/tmp") }
+        Request {
+            choice,
+            program: choice.agent.program,
+            cli: "/bin/filmcraft-cli",
+            plug: &Plug::Bridge(9886),
+            prompt: "cut here",
+            resume,
+            dir: std::path::Path::new("/tmp"),
+        }
     }
 
     #[test]

@@ -250,6 +250,7 @@ Screenshots for the manual on tokigami.org (`docs/manual/`). Each has a `.attrib
 | `docs/manual/img/workflow-record-start.png` | Jesper Makes | Original work: Tokigami screenshot; made-up script, fake mic | MIT OR Apache-2.0 |
 | `docs/manual/img/workflow-vocut-landed.png` | Jesper Makes | Original work: Tokigami screenshot; synthetic example media | MIT OR Apache-2.0 |
 | `docs/manual/img/close-project.png` | Jesper Makes | Original work: Tokigami screenshot; media generated with FFmpeg lavfi test sources | MIT OR Apache-2.0 |
+| `docs/manual/img/agent-connect.png` | Jesper Makes | Original work: Tokigami screenshot | MIT OR Apache-2.0 |
 | `docs/manual/img/recover.png` | Jesper Makes | Original work: Tokigami screenshot; media generated with FFmpeg lavfi test sources | MIT OR Apache-2.0 |
 | `docs/manual/img/look-omarchy.jpg` | Jesper Makes (screenshot made by Claude, agent) | Tokigami screenshot of the lab film forest-walk: stills made with Z-Image Turbo (Apache-2.0) on our own machine, Kokoro TTS voice (Apache-2.0), FFmpeg sine music; nobody real in it, 2026-12-18 | MIT OR Apache-2.0 |
 | `docs/manual/img/title-in-preview.png` | Jesper Makes (screenshot made by Claude, agent) | Tokigami screenshot of the lab film forest-walk: stills made with Z-Image Turbo (Apache-2.0) on our own machine, Kokoro TTS voice (Apache-2.0), FFmpeg sine music; nobody real in it, 2026-12-18 | MIT OR Apache-2.0 |

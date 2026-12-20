@@ -80,7 +80,12 @@ pub(crate) fn commands() -> Vec<CommandSpec> {
     };
     let keyed = |id, label, key, params, run, journal| CommandSpec { shortcut: Some(key), journal, ..spec(id, label, params, run) };
     vec![
-        spec(BEGIN, "Begin Agent Turn", r#"{"label":string}  (every edit over the control door until hyprcut.agent.end is one undo step)"#, begin),
+        spec(
+            BEGIN,
+            "Begin Agent Turn",
+            r#"{"label":string}  (every edit an agent makes through its connection until hyprcut.agent.end is one undo step)"#,
+            begin,
+        ),
         spec(
             END,
             "End Agent Turn",

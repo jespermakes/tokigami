@@ -13,7 +13,7 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
-use super::{BRIEF, Line, Request, describe_call};
+use super::{BRIEF, Line, Plug, Request, describe_call};
 
 /// One agent program.
 pub struct AgentSpec {
@@ -279,9 +279,21 @@ pub fn terminal_from(script: &str, chosen: Option<String>, default: Option<Strin
     Some((program, vec!["-e".into(), "bash".into(), "-c".into(), held]))
 }
 
-/// The plug as a stdio MCP server: `filmcraft-cli mcp --bridge 127.0.0.1:PORT`.
-fn plug_args(r: &Request) -> Vec<String> {
-    vec!["mcp".into(), "--bridge".into(), format!("127.0.0.1:{}", r.port)]
+/// The plug as a stdio MCP server. Started with `--control` (the launcher):
+/// `filmcraft-cli mcp --bridge 127.0.0.1:PORT`. Otherwise the window's agent link, which Settings ›
+/// AI Integrations turns on: plain `filmcraft-cli mcp`, which finds this window by the connection
+/// file in its data folder, and says so rather than open another window when it is gone.
+pub(crate) fn plug_args(r: &Request) -> Vec<String> {
+    match r.plug {
+        Plug::Bridge(port) => vec!["mcp".into(), "--bridge".into(), format!("127.0.0.1:{port}")],
+        Plug::Window(dir) => {
+            let mut args: Vec<String> = ["mcp", "--when-closed", "error"].map(String::from).into();
+            if let Some(dir) = dir {
+                args.extend(["--data-dir".into(), dir.to_string_lossy().into_owned()]);
+            }
+            args
+        }
+    }
 }
 
 // ---- Claude Code
@@ -692,7 +704,15 @@ mod agent_tests {
     use super::*;
 
     fn request<'a>(choice: &'a Choice, resume: Option<&'a str>) -> Request<'a> {
-        Request { choice, program: choice.agent.program, cli: "/bin/filmcraft-cli", port: 9886, prompt: "cut here", resume, dir: Path::new("/w") }
+        Request {
+            choice,
+            program: choice.agent.program,
+            cli: "/bin/filmcraft-cli",
+            plug: &Plug::Bridge(9886),
+            prompt: "cut here",
+            resume,
+            dir: Path::new("/w"),
+        }
     }
 
     fn choice(key: &str) -> Choice {

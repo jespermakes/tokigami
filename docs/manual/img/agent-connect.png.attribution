@@ -1,0 +1,8 @@
+asset:        agent-connect.png
+title:        Agents page: the Connect an agent window
+author:       Jesper Makes (screenshot of Tokigami)
+source:       original work: screenshot of Tokigami captured in a hidden lab (Xvfb, sound blocked) with a scratch home folder, 19 Dec 2026
+license:      MIT OR Apache-2.0
+license-file:
+added:        2026-12-19 by Claude (agent) for Jesper Makes
+notes:        Only the window is shown, cropped from the screen; the strip at its edges is Tokigami's own timeline. UI icons are drawn in code; fonts are JetBrains Mono and Inter (OFL-1.1).

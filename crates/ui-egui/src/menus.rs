@@ -226,6 +226,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
     uic!("app.settings.plugins", "Plugins…", ["Edit", "Preferences"], None),
     uic!("app.settings.timeline", "Timeline…", ["Edit", "Preferences"], None),
     uic!("app.settings.trim", "Trim…", ["Edit", "Preferences"], None),
+    uic!("app.settings.integrations", "AI Integrations…", ["Edit", "Preferences"], None),
 ];
 
 /// The interface languages by their command ids, which scripts and saved shortcuts keep using.

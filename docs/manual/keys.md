@@ -4,7 +4,7 @@ description: Every keyboard shortcut in Tokigami's default key set, by group, ge
 order: 90
 ---
 
-315 keys. This is the default key set, the one a new Tokigami starts with. It is generated
+316 keys. This is the default key set, the one a new Tokigami starts with. It is generated
 from the editor itself (`tools/bench/manual-keys.py`), so it is the real list, not a copy of one.
 
 Change any key in **Edit ▸ Keyboard Shortcuts…**. The same dialog switches to another built-in
@@ -353,6 +353,7 @@ panels with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>.</kbd> and <kbd>Ctrl</kbd>+<k
 |---|---|---|
 | Show or Hide the Agent | <kbd>Ctrl</kbd>+<kbd>J</kbd> | anywhere |
 | Stop the Agent | <kbd>Ctrl</kbd>+<kbd>.</kbd> | anywhere |
+| Connect an Agent | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> | anywhere |
 | Accept Agent Proposal | <kbd>Alt</kbd>+<kbd>A</kbd> | anywhere |
 | Reject Agent Proposal | <kbd>Alt</kbd>+<kbd>R</kbd> | anywhere |
 | Next Open Note | <kbd>Alt</kbd>+<kbd>N</kbd> | anywhere |

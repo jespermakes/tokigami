@@ -93,6 +93,7 @@ impl FilmcraftApp {
             // a pass that drew the new layout, rather than read the access tree drawn before it.
             let changes_layout = matches!(req.method.as_str(), "ui.set" | "ui.panel.show" | "ui.panel.close");
             let _save_now = crate::hyprcut_save::control_scope(); // Hyprcut fork: a control save writes before it answers
+            crate::hyprcut_agent::connect::heard(self); // Hyprcut fork: an agent connected (agent setup)
             self.session.hyprcut_door = true; // Hyprcut fork: AG-01, the door's edits belong to an agent turn
             let reply = control::handle(self, ctx, &req);
             self.session.hyprcut_door = false;

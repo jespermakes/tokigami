@@ -29,8 +29,12 @@ pub const STOP: &str = "hyprcut.agent.stop";
 pub const NEW: &str = "hyprcut.agent.new";
 /// AG-06: whether an agent turn ends as a proposal shown as ghosts (on), or lands at once.
 pub const PREVIEW_MODE: &str = "hyprcut.agent.previewMode";
+/// Open the window that connects an agent to this Tokigami: let agents in, add Tokigami to the
+/// agent once (agent setup, 19 Dec 2026). `{"open": false}` closes it; it answers where the
+/// connection stands.
+pub const CONNECT: &str = "hyprcut.agent.connect";
 /// Every id the window answers.
-pub const PANEL_IDS: [&str; 9] = [LIST, PICK, INSTALL, SIGN_IN, TOGGLE, SEND, STOP, NEW, PREVIEW_MODE];
+pub const PANEL_IDS: [&str; 10] = [LIST, PICK, INSTALL, SIGN_IN, TOGGLE, SEND, STOP, NEW, PREVIEW_MODE, CONNECT];
 
 /// Every coding agent the editor knows, Claude Code first: its key (also its program name), the
 /// name people see, and the line that adds Tokigami's MCP server to it once per machine, with
@@ -60,6 +64,7 @@ pub(crate) fn commands() -> Vec<CommandSpec> {
         shortcut: match id {
             TOGGLE => Some("Cmd+J"),
             STOP => Some("Cmd+."),
+            CONNECT => Some("Cmd+Shift+J"),
             _ => None,
         },
         params,
@@ -77,6 +82,11 @@ pub(crate) fn commands() -> Vec<CommandSpec> {
         spec(SEND, "Send to the Agent", r#"{"text":string?}  (left out: what is in the request line)"#),
         spec(STOP, "Stop the Agent", "{}  (its changes in this request are taken back)"),
         spec(NEW, "New Agent Chat", "{}"),
+        spec(
+            CONNECT,
+            "Connect an Agent…",
+            r#"{"open":bool?}  (opens the window that connects an agent; false closes it; answers whether agents may connect, whether one did, and the line that adds Tokigami to each agent)"#,
+        ),
         spec(PREVIEW_MODE, "Agent Preview", r#"{"on":bool?}  (on: the agent's changes wait as ghosts on the timeline until accepted; left out: says which)"#),
     ]
 }
