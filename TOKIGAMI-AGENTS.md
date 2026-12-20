@@ -19,8 +19,9 @@ that points to this file.
 T2. **Rule 2 (who changes the rules).** For Tokigami, a rule changes through a Tokigami RFC that
 changes this file, not through craft-contrib.
 
-T3. **Rule 17 (shared workflows).** Workflows call `storytold/craft-common-actions`, pinned to a
-commit, never `@main`. Moving the pin is its own PR.
+T3. **Rule 17 (shared workflows).** Tokigami's workflows run our own steps and do not call
+`storytold/craft-common-actions`. We own our checks, so a change upstream never changes what our
+CI does. The other half of rule 17 holds: a CI change goes in its own PR.
 
 T4. **Rule 37 (merging `next` into your PR).** When GitHub reports a conflict with `next`, the
 author merges `next` into the PR branch and pushes. Maintainers merge their own PRs, so a conflict
