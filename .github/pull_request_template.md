@@ -1,6 +1,6 @@
 <!-- The title starts with an id, then is a line in the release notes. Write it for a user:
      "#31: Quick import: sync a folder into the film", not "update import.rs".
-     Ids: "#12:" is an issue in this repo, "REL-18:" is a feature id from the roadmap. Never mix
+     Ids: "#12:" is an issue in this repo, "REL-18:" is a feature id (a planned feature). Never mix
      them up. Use the issue number when there is one. Commit subjects start with the same id. -->
 
 **Issue:** #<!-- number, or a link to the feature write-up -->
@@ -29,5 +29,6 @@
 
 ## Notes for the reviewer
 
-<!-- Anything inside an upstream file, anything that could slow playback (with numbers), anything
-     you are unsure of. Written by an agent? Say which one. -->
+<!-- Anything that touches saving, undo or recovery, anything that could slow playback (with
+     `cargo xtask bench` numbers before and after), anything you are unsure of. Written by an agent?
+     Say which one. -->

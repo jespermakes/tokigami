@@ -6,7 +6,7 @@ machine (Jesper, 16 Dec 2026). Writes tag-jp.alpha next to this file: width and 
 little-endian u16, then one coverage byte per pixel, row by row. The app tints it
 (`crates/ui-egui/src/hyprcut_look.rs`).
 
-Provenance (AGENTS.md rule 24): the glyphs are Noto Serif CJK JP Regular (SIL Open Font License
+Provenance (AGENTS.md rule 37): the glyphs are Noto Serif CJK JP Regular (SIL Open Font License
 1.1, Google and Adobe), rasterised here; only this picture of four characters is kept, no font file.
 """
 from pathlib import Path

@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Jesper Makes
 """Tokigami's app icon set: the red pixel 時 seal. Run from anywhere: writes next to this file.
 
-Provenance (AGENTS.md rule 24): the seal is concept codex-02 (`../svg/codex-02-mark.svg`), drawn
+Provenance (AGENTS.md rule 37): the seal is concept codex-02 (`../svg/codex-02-mark.svg`), drawn
 on 16 Dec 2026 by Codex (`codex exec`) for Jesper Makes from `../brief.md`, and picked by Jesper
 the same day. This script redraws it from the same rectangles; no font, no other source.
 

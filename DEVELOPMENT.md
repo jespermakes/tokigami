@@ -36,63 +36,34 @@ Leave those names alone.
 
 ## Your first PR, step by step
 
-New to this? Follow these steps in order. Each one is a command you can paste. Your agent can run
-them for you, but read what each one does.
+The steps, with every command, are the "Workflow" section at the top of `AGENTS.md`. Your agent
+reads them on its own; you can follow them by hand just as well. They are kept in that one place so
+they can't drift. This section says why each step is there.
 
-### Once: set up
+**Once per clone.** The tools are `git`, `gh`, `rustup` and `cargo-nextest` (on Arch also
+`pkgconf`, `alsa-lib`, `libpulse`, `wayland` and `libxkbcommon`). The first `cargo build -p
+filmcraft` is slow; later ones are not. The leak guard hook checks every push for private paths and
+secrets before they reach GitHub, because a push is public at once.
 
-1. **Install the tools.** `git`, the GitHub CLI `gh`, and `rustup` (the Rust version comes from
-   `rust-toolchain.toml` on its own). On Arch also `pkgconf`, `alsa-lib`, `libpulse`, `wayland` and
-   `libxkbcommon`. Then `cargo install cargo-nextest` for the test runner.
-2. **Sign in to GitHub:** `gh auth login`.
-3. **Get the code.**
-   - You have write access to the repo (a maintainer):
-     `gh repo clone jespermakes/tokigami && cd tokigami`
-   - You don't: `gh repo fork jespermakes/tokigami --clone && cd tokigami`, then
-     `git remote rename upstream tokigami`. Your copy on GitHub is `origin`, ours is `tokigami`.
-     (We rename it because in this project `upstream` means FilmCraft.) In the steps below, read
-     `origin/next` as `tokigami/next`, and open the PR against `jespermakes/tokigami`.
-4. **Build it once** to see it works: `cargo build -p filmcraft` (the first build is slow).
-5. **Install the leak guard hook:** `scripts/leak-guard.sh --install`. It checks every push for
-   private paths and secrets before they reach GitHub.
+Get the code with `gh repo clone jespermakes/tokigami` if you have write access. If you don't, fork
+it: `gh repo fork jespermakes/tokigami --clone`, then `git remote rename upstream tokigami`. Your
+copy is `origin`, ours is `tokigami` (we rename it because in this project `upstream` means
+FilmCraft), so read `origin/next` in the workflow as `tokigami/next`.
 
-### Every time: one piece of work
+**Every piece of work.**
 
-1. **Find or open an issue.** Use the template. Assign yourself (or, if you can't, comment
-   "I'm on this") so nobody else starts it.
-2. **Start from a fresh `next`:**
-   ```
-   git fetch origin
-   git switch -c fix/short-name origin/next
-   ```
-   Pick a name that says what it does: `fix/...`, `feature/...`, `docs/...`.
-3. **Make the change.** Small is good. One job per PR.
-4. **Check it** for the crates you touched (the folder under `crates/` or `apps/`):
-   ```
-   cargo fmt
-   cargo clippy -p <crate> --all-targets -- -D warnings
-   cargo nextest run -p <crate> --no-fail-fast
-   ```
-   Fix what they report. If a check can't run on your machine, say so in the PR.
-5. **Commit.** `git add -A && git commit -m "#12: Fix: what changed, in words"`, where `#12` is
-   your issue (see "Ids in commits and titles"). Look at `git diff --staged` first: no paths from
-   your machine, no notes, no stray files.
-6. **Push your branch:** `git push -u origin fix/short-name`. The hook runs here. If it refuses,
-   fix the lines it names and push again.
-7. **Open the PR into `next`:**
-   ```
-   gh pr create --base next --draft
-   ```
-   Fill in the template: the issue number, what and why, what you ran, screenshots if a user sees
-   it. The title starts with the id and is a line in the release notes (below).
-8. **Mark it ready** when the checks are green and you have read the whole diff yourself:
-   `gh pr ready`. Watch the checks with `gh pr checks --watch`.
-9. **Answer the review.** Push more commits to the same branch; the PR updates by itself. Don't
-   rebase or force-push once someone has reviewed, unless they ask. If GitHub says your branch has
-   a conflict with `next`: `git fetch origin && git merge origin/next`, fix the files, commit, push
-   (`AGENTS.md` rule 12).
-10. **After the merge:** `git switch next && git pull`, and delete your branch:
-    `git branch -d fix/short-name`. Then pick the next issue.
+- *Claim the issue* so two people don't build the same thing.
+- *Branch from a fresh `next`*, because `next` is what the next release is cut from. The name says
+  what the branch does; it matters less than the PR title.
+- *One change per PR*, so a review can hold all of it in mind.
+- *The checks* are the same ones CI runs. Running them first saves a slow round trip: a full CI run
+  builds on two machines.
+- *The id in the commit* ties the commit to its issue in the history (below).
+- *The leak guard* runs again on the push; running it yourself shows the hits before Git refuses.
+- *A draft PR* says "not ready yet, but look". The template asks what changed and why, what you ran,
+  and for screenshots of anything a user sees.
+- *Never rebase after a review*, because everyone who reviewed or branched from your commits would
+  lose them. Merging `next` in only adds one commit.
 
 Stuck at any step? Ask in the PR or the issue. A half-done draft PR with a question is welcome.
 
@@ -109,8 +80,9 @@ Stuck at any step? Ask in the PR or the issue. A half-done draft PR with a quest
 5. **Checks run** (below). A red check blocks the merge.
 6. **Merge.** Jesper is the primary stakeholder and the one who cuts films in it every day. He
    merges his own PRs when he is satisfied with how they work (himself, or through an agent on
-   his approval). Every other PR goes to his judgment: he merges it, or says what it needs. Reviews from anyone are welcome on any PR. Later a
-   maintainer may merge into `next` too, once Jesper has said yes to that person.
+   his approval). Every other PR goes to his judgment: he merges it, or says what it needs.
+   Reviews from anyone are welcome on any PR. Later a maintainer may merge into `next` too, once
+   Jesper has said yes to that person.
    (Squash or merge commit for feature PRs is not decided yet. Until it is, write every commit
    subject as if it could land on `next` as it stands.)
 7. **Release.** When `next` is ready, Jesper opens a PR `next` into `main`, merges it with a merge
@@ -124,8 +96,8 @@ Stuck at any step? Ask in the PR or the issue. A half-done draft PR with a quest
 Every commit subject and every PR title starts with an id and a colon:
 
 - `#12:` for an issue in this repository. `#` always means an issue number.
-- `REL-18:` for a feature id from the roadmap. Letters, a dash and a number always mean a feature
-  id.
+- `REL-18:` for a feature id: a planned feature with its own write-up. Letters, a dash and a
+  number always mean a feature id.
 
 Use the issue number when there is one. Never write one form where the other belongs. Branch names
 are free; they matter much less than PR titles.
@@ -142,13 +114,9 @@ Label the PR `feature`, `fix`, `docs` or `upstream`, so it lands in the right gr
 
 ## Checks on every PR
 
-| Check | Run it yourself first |
-|---|---|
-| fmt | `cargo fmt --check` |
-| clippy | `cargo clippy -p <crate> --all-targets -- -D warnings` |
-| tests | `cargo nextest run -p <crate> --no-fail-fast` (or `cargo test -p <crate>`) |
-| leak guard | `scripts/leak-guard.sh` (also installs as a pre-push hook: `scripts/leak-guard.sh --install`) |
-| workflows | only `tokigami-*` files under `.github/workflows/` |
+The required checks are fmt, clippy, tests, the leak guard, and a check that only `tokigami-*`
+files sit under `.github/workflows/`. How to run them yourself: `AGENTS.md`, "Workflow" steps 4
+and 6.
 
 CI runs fmt, clippy and the tests on Linux x86_64 and Linux aarch64, for the crates your change
 reaches and what depends on them. Both are required: a red check on either blocks the merge.
@@ -169,7 +137,7 @@ if you delete it. So the leak guard runs before the push, not after:
   or drive names, no private email addresses. Write paths as `~/Videos/...` or `<film folder>/...`.
 - No secrets, tokens or keys. No `.env` files.
 - No footage, no voice recordings, no music. Test media is generated (`cargo xtask fixtures`) or
-  comes from a pinned corpus.
+  is our own, with provenance.
 - No notes from your own setup (agent session notes, handovers, task lists). They belong in your
   own folder, outside the repo, or in the gitignored `plan/`.
 
@@ -178,7 +146,7 @@ them before you push.
 
 ## House rules for the code
 
-The binding text is in `AGENTS.md` (rules 18 to 36). Here is what they mean in practice:
+The binding text is in `AGENTS.md` (rules 20 to 42). Here is what they mean in practice:
 
 1. **No GPL code.** Nothing from Kdenlive, MLT or Shotcut, and no reading their source. Project
    files from those editors are read from the file format only. If you have read GPL source for a
@@ -196,8 +164,11 @@ The binding text is in `AGENTS.md` (rules 18 to 36). Here is what they mean in p
    costs a real person a real film.
 7. **Every action is a command.** Panels change state only through registered commands, so the
    automation interface and agents can do everything a person can (`AGENTS.md` rule 23).
-8. **Measure speed, do not feel it.** A change that could slow opening, playback or scrubbing says
-   in the PR what it measured, before and after.
+8. **Measure speed, do not feel it.** A change that could slow opening, playback, scrubbing or
+   export runs `cargo xtask bench` (or `cargo xtask bench-playback`) before and after, on the same
+   machine, and puts both numbers in the PR.
+9. **Keyboard first, theme tokens.** Every action can be reached by keyboard, and colours, sizes
+   and fonts come from the theme, so every Omarchy theme applies (`AGENTS.md` rules 24 and 25).
 
 ## Agents
 
@@ -209,12 +180,13 @@ Agents are welcome. Same rules, same review, plus:
 - Agents may open PRs and comment. An agent merges only with its maintainer's approval, for that
   PR or standing, and writes in the PR on whose behalf it merged. Agents never approve a PR, never
   tag, never push to `main` or `next` directly, and never push a branch without the leak guard hook
-  installed (`AGENTS.md` rules 15 to 17).
+  installed (`AGENTS.md` rules 7, 12 and 18).
 - An agent asks its person before anything a new commit cannot undo: publishing, releasing,
   force-pushing anything but its own PR branch, deleting a branch or tag, merging (unless its
-  maintainer gave a standing approval), spending money (`AGENTS.md` rules 3 and 17).
-- Point your agent at `AGENTS.md` and this file. Most agents read `AGENTS.md` on their own;
-  `CLAUDE.md` imports it for Claude Code. Keep your own setup's notes in a file outside the repo (a `CLAUDE.local.md` or a parent folder), never in a commit.
+  maintainer gave a standing approval), spending money (`AGENTS.md` rules 3 and 12).
+- Your agent needs no setup of its own. Most agents read `AGENTS.md` on their own, and the root
+  `CLAUDE.md` imports it for Claude Code. Keep your own setup's notes in a file outside the repo (a
+  gitignored `CLAUDE.local.md` or a parent folder), never in a commit.
 
 ## Taking fixes from upstream
 
@@ -275,17 +247,18 @@ code under a licence that allows it, with its source written in the PR.
 Which licences may come in, for code, dependencies, fonts and other assets:
 [`docs/tokigami/licences.md`](docs/tokigami/licences.md). How we learn from other editors without
 copying them: [`docs/tokigami/clean-room.md`](docs/tokigami/clean-room.md). Both bind
-(`AGENTS.md` rules 33 to 35).
+(`AGENTS.md` rules 32 and 35 to 37).
 
 ## What we keep from FilmCraft
 
-FilmCraft's code and the docs about its code are ours to use and follow. Its organisation's
+FilmCraft's code is ours, and the docs about its code are ours to use; they do not bind. Its
 process is not ours: its standards, RFCs, claims, shared CI, translation and font repositories,
 corpus, release and nightly flows, and its `docs/gaps.md` and `docs/roadmap.md`. `AGENTS.md` has
-our rule for each (rule 4 for the docs). In short: translations go in `crates/ui-egui/src/i18n/*.tsv`, fonts and format
+what replaces them, and its "Docs we inherited" section says which docs to use and which to leave
+alone. In short: translations go in `crates/ui-egui/src/i18n/*.tsv`, fonts and format
 code stay in this repository, the backlog is our GitHub issues, releases are `packaging/tokigami/`.
 craft-libs lives in `vendor/craft-libs` as our own code; the egui, winit and cpal forks stay
-git pins at the commit upstream last used (`AGENTS.md` rule 20).
+git pins at the commit upstream last used (`AGENTS.md` rule 32).
 
 ## Credits
 

@@ -1,6 +1,5 @@
-# Hyprcut fork: the toolchain upstream FilmCraft's CI builds and lints with. Its CI installs plain
-# `stable` (storytold/craft-common-actions rust-channel, no rust-toolchain.toml upstream), which on
-# 16 Dec 2026 is 1.100.1. Pinned so clippy here sees what upstream's gate sees; move it with a merge.
+# The Rust version Tokigami builds and lints with, locally and in CI. rustup installs it on its
+# own. Moving it is its own PR: a new clippy can turn the checks red.
 [toolchain]
 channel = "1.100.1"
 components = ["clippy", "rustfmt"]
