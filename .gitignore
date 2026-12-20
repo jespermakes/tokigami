@@ -1,5 +1,7 @@
 *~
 plan/
+# your own agent notes stay out of commits (see CLAUDE.md)
+CLAUDE.local.md
 /target
 /crates/*/target/
 /dist

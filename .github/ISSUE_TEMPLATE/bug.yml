@@ -1,0 +1,41 @@
+name: Bug
+description: Something in Tokigami does not work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to get it again
+      placeholder: |
+        1. Open a film with ...
+        2. Press ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Tokigami version
+      description: Help › About shows it.
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: Omarchy on x86_64, Intel GPU
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Log or screenshot
+      description: Leave out paths and names you do not want public.

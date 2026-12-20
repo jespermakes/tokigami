@@ -1,0 +1,26 @@
+name: Feature
+description: An idea for Tokigami, or a write-up for work you want to do.
+labels: [feature]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: What do you want to do while cutting?
+      description: The moment in an edit where this would help. A story beats a spec.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today instead
+  - type: textarea
+    id: shape
+    attributes:
+      label: How it could work
+      description: Keys, where it shows up, what it never does. Sketches welcome.
+  - type: checkboxes
+    id: building
+    attributes:
+      label: Building it
+      options:
+        - label: I would like to build this myself
