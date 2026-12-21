@@ -1,0 +1,70 @@
+name: tokigami-site-check
+
+# Builds the website (site/) the way site/deploy.sh does, with its locked packages, and runs its
+# checker (site/scripts/check.mjs, part of `npm run build`), so a broken page stops a PR instead of
+# a deploy. Only when something the site reads changes: site/, the manual and site pages in docs/,
+# the people list, the app's page list and the install README. No secrets, no deploy.
+#
+# Named tokigami-* because tokigami-ci's "workflows" check allows no other workflow file.
+
+on:
+  pull_request:
+    branches: [main, next]
+    paths:
+      - 'site/**'
+      - 'docs/site/**'
+      - 'docs/manual/**'
+      - 'contributors/**'
+      - 'scripts/contributors.py'
+      - 'crates/engine/src/hyprcut_site.rs'
+      - 'packaging/tokigami/README.md'
+      - '.github/workflows/tokigami-site-check.yml'
+  push:
+    branches: [main, next]
+    paths:
+      - 'site/**'
+      - 'docs/site/**'
+      - 'docs/manual/**'
+      - 'contributors/**'
+      - 'scripts/contributors.py'
+      - 'crates/engine/src/hyprcut_site.rs'
+      - 'packaging/tokigami/README.md'
+      - '.github/workflows/tokigami-site-check.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tokigami-site-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: site build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          # Only what assemble.mjs, people.mjs and check.mjs read.
+          sparse-checkout: |
+            site
+            docs/site
+            docs/manual
+            contributors
+            crates/engine/src/hyprcut_site.rs
+            packaging/tokigami/README.md
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # astro needs node >= 22.23.4 (package-lock.json); the deploy machine runs 22.
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: npm ci
+        working-directory: site
+        run: npm ci --no-audit --no-fund
+      - name: Build and check
+        working-directory: site
+        run: npm run build

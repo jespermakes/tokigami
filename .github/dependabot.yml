@@ -1,0 +1,31 @@
+# Version updates, monthly and grouped, with few open PRs, so their CI runs stay within the
+# project's caps (at most 2 runs at a time, 16 a day). Security updates and alerts are switched
+# on separately in the repository settings (Code security), not here.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      cargo:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      site:
+        patterns: ['*']
