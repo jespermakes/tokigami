@@ -191,13 +191,55 @@ fn is_asset(path: &str) -> bool {
     std::path::Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| ASSET_EXT.contains(&e.to_ascii_lowercase().as_str()))
 }
 
+/// The vendored tree that attributes `path`: the longest `vendor/...` folder that ATTRIBUTION.md
+/// names as `` `vendor/<tree>/` ``.
+fn vendored_tree(path: &str, index: &str) -> Option<String> {
+    if !path.starts_with("vendor/") {
+        return None;
+    }
+    let mut dir = std::path::Path::new(path).parent();
+    while let Some(d) = dir {
+        let s = d.to_string_lossy();
+        if s == "vendor" || s.is_empty() {
+            return None;
+        }
+        if index.contains(&format!("`{s}/`")) {
+            return Some(s.into_owned());
+        }
+        dir = d.parent();
+    }
+    None
+}
+
+fn has_licence_file(tree: &str) -> bool {
+    std::fs::read_dir(tree).is_ok_and(|entries| {
+        entries.filter_map(Result::ok).any(|e| {
+            let name = e.file_name().to_string_lossy().to_ascii_uppercase();
+            name.starts_with("LICENSE") || name.starts_with("NOTICE") || name.starts_with("ATTRIBUTION")
+        })
+    })
+}
+
 fn assets() -> Result<(), String> {
     let files = repo_files()?;
     let index = std::fs::read_to_string("ATTRIBUTION.md").map_err(|e| format!("ATTRIBUTION.md: {e}"))?;
     let mut errors = Vec::new();
     let mut n = 0;
+    let mut delegated = 0;
     for f in files.iter().filter(|f| is_asset(f)) {
         n += 1;
+        // Vendored trees (vendor/SOURCES.toml) carry their own attribution: a row in ATTRIBUTION.md
+        // naming the tree delegates its assets to the tree's own licence files. Files we add inside a
+        // tree are not upstream's, so scripts/vendor-verify.py makes them bring their own sidecar.
+        if let Some(tree) = vendored_tree(f, &index)
+            && !std::path::Path::new(&format!("{f}.attribution")).exists()
+        {
+            if !has_licence_file(&tree) {
+                errors.push(format!("{f}: vendored tree {tree}/ has no LICENSE, NOTICE or ATTRIBUTION file"));
+            }
+            delegated += 1;
+            continue;
+        }
         let lower = f.to_ascii_lowercase();
         if lower.contains("adobe") || lower.contains("premiere") {
             errors.push(format!("{f}: asset paths must not reference Adobe/Premiere (AGENTS.md §1)"));
@@ -229,7 +271,7 @@ fn assets() -> Result<(), String> {
         }
     }
     if errors.is_empty() {
-        println!("assets: ok ({n} assets attributed)");
+        println!("assets: ok ({n} assets attributed, {delegated} of them through a vendored tree's own index)");
         Ok(())
     } else {
         Err(errors.join("\n"))
@@ -623,6 +665,17 @@ fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     use std::path::Path;
+
+    /// A vendored asset is attributed only through a tree ATTRIBUTION.md names, and the deepest
+    /// named tree wins, so a fork folder inside vendor/ cannot borrow craft-libs' index.
+    #[test]
+    fn vendored_assets_go_to_the_tree_the_index_names() {
+        let index = "| `vendor/craft-libs/` | ... |\n| `vendor/forks/egui/` | ... |";
+        assert_eq!(super::vendored_tree("vendor/craft-libs/crates/a/b.png", index).as_deref(), Some("vendor/craft-libs"));
+        assert_eq!(super::vendored_tree("vendor/forks/egui/eframe/icon.png", index).as_deref(), Some("vendor/forks/egui"));
+        assert_eq!(super::vendored_tree("vendor/forks/winit/x.png", index), None);
+        assert_eq!(super::vendored_tree("assets/vendor/craft-libs/x.png", index), None);
+    }
 
     fn macos_packaging(file: &str) -> String {
         let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../packaging/macos").join(file);

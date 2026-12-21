@@ -1,0 +1,11 @@
+# Made by scripts/vendor-fixtures.sh, never committed (our push checks refuse media files).
+crates/audio/tests/fixtures/tone.aac
+crates/audio/tests/fixtures/tone.m4a
+crates/audio/tests/fixtures/tone.mkv
+crates/audio/tests/fixtures/tone.mov
+crates/audio/tests/fixtures/tone.mp3
+crates/audio/tests/fixtures/tone.ogg
+crates/audio/tests/fixtures/tone.opus
+crates/audio/tests/fixtures/tone.webm
+# Test output of scripts/vendor-test.sh.
+target/

@@ -39,7 +39,7 @@ eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit", "
 serde_json = { workspace = true }
 log = { workspace = true }
 rfd = { workspace = true }
-cpal = { git = "https://github.com/storytold/cpal", rev = "46a1628163deed5c3304e042897cf061df6e6ab1" }
+cpal = { path = "../../vendor/forks/cpal/cpal" }
 chrono = { workspace = true, features = ["clock"] }
 
 [target.'cfg(all(target_os = "linux", target_pointer_width = "64"))'.dependencies]
@@ -62,4 +62,4 @@ winsafe = { version = "0.0.29", features = ["user", "shell"] }
 
 # GhostBSD ships a PulseAudio server.
 [target.'cfg(target_os = "freebsd")'.dependencies]
-cpal = { git = "https://github.com/storytold/cpal", rev = "46a1628163deed5c3304e042897cf061df6e6ab1", features = ["pulseaudio"] }
+cpal = { path = "../../vendor/forks/cpal/cpal", features = ["pulseaudio"] }

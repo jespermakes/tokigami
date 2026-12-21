@@ -1,0 +1,12 @@
+# Paths scripts/upstream-watch.sh leaves out, as SOURCE:PATH then the reason. Paths that handle
+# control traffic, tokens, files or untrusted input cannot be listed (the script refuses).
+craft-libs:crates/testkit only builds the vendored crates' tests, never shipped
+craft-libs:crates/media-testkit only builds the vendored crates' tests, never shipped
+craft-libs:crates/ui-test-kit only builds the vendored crates' tests, never shipped
+craft-libs:crates/cloud test-only dependency closure of the members, not in our build
+craft-libs:crates/esign test-only dependency closure of the members, not in our build
+craft-libs:crates/heif test-only dependency closure of the members, not in our build
+craft-libs:crates/jxl test-only dependency closure of the members, not in our build
+craft-libs:crates/snappy test-only dependency closure of the members, not in our build
+craft-libs:crates/font-subset test-only dependency closure of the members, not in our build
+craft-libs:crates/crw test-only dependency closure of the members, not in our build
