@@ -71,7 +71,7 @@ One at a time, and answer what it asks. Put your own folders in place of `~/film
 
 **Set up vocut** (once per machine):
 
-> Set up vocut for Tokigami. Clone the newest release of https://github.com/jespermakes/tokigami-vocut (its main branch if it has no release) into ~/.local/share/tokigami/addons/vocut/repo
+> Set up vocut for Tokigami. Clone release v0.1.0 of https://github.com/jespermakes/tokigami-vocut into ~/.local/share/tokigami/addons/vocut/repo (git clone --depth 1 --branch v0.1.0), then check that git -C ~/.local/share/tokigami/addons/vocut/repo rev-parse HEAD prints 474d005e3fa46b6002b20521ccc81cef28a4eb99. If it prints anything else, stop and tell me, and run nothing from that folder. If it matches, run its bin/setup, as its README says. On Omarchy or Arch the packages it needs are uv and ffmpeg from pacman: ask me before anything needs sudo. Then run it once on its own example (examples/synthetic) to check it works. Keep vocut itself in that folder; its models and caches can go where its setup puts them. v0.1.0 is the release this Tokigami was checked with: take a newer one only when I name it.
 > and run its bin/setup, as its README says. On Omarchy or Arch the packages it needs are uv and
 > ffmpeg from pacman: ask me before anything needs sudo. Then run it once on its own example
 > (examples/synthetic) to check it works. Keep vocut itself in that folder; its models and caches

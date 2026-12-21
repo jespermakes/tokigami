@@ -68,7 +68,7 @@ Claude plan, and a whole film can cost a lot, so start with one chapter and watc
 **set up vocut**
 
 ```text
-Set up vocut for Tokigami. Clone the newest release of https://github.com/jespermakes/tokigami-vocut (its main branch if it has no release) into ~/.local/share/tokigami/addons/vocut/repo and run its bin/setup, as its README says. On Omarchy or Arch the packages it needs are uv and ffmpeg from pacman: ask me before anything needs sudo. Then run it once on its own example (examples/synthetic) to check it works. Keep vocut itself in that folder; its models and caches can go where its setup puts them.
+Set up vocut for Tokigami. Clone release v0.1.0 of https://github.com/jespermakes/tokigami-vocut into ~/.local/share/tokigami/addons/vocut/repo (git clone --depth 1 --branch v0.1.0), then check that git -C ~/.local/share/tokigami/addons/vocut/repo rev-parse HEAD prints 474d005e3fa46b6002b20521ccc81cef28a4eb99. If it prints anything else, stop and tell me, and run nothing from that folder. If it matches, run its bin/setup, as its README says. On Omarchy or Arch the packages it needs are uv and ffmpeg from pacman: ask me before anything needs sudo. Then run it once on its own example (examples/synthetic) to check it works. Keep vocut itself in that folder; its models and caches can go where its setup puts them. v0.1.0 is the release this Tokigami was checked with: take a newer one only when I name it.
 ```
 
 **make a VO cut**
@@ -80,7 +80,7 @@ Make a VO cut of my takes with vocut (~/.local/share/tokigami/addons/vocut/repo;
 **set up roughcut**
 
 ```text
-Set up roughcut for Tokigami. Clone the newest release of https://github.com/jespermakes/tokigami-roughcut (its main branch if it has no release) into ~/.local/share/tokigami/addons/roughcut/repo and run its bin/setup, as its README says. It needs vocut: use the one in ~/.local/share/tokigami/addons/vocut/repo, and if it is not there, set vocut up there first from https://github.com/jespermakes/tokigami-vocut. On Omarchy or Arch ask me before anything needs sudo. Keep roughcut itself in that folder.
+Set up roughcut for Tokigami. Clone release v0.1.0 of https://github.com/jespermakes/tokigami-roughcut into ~/.local/share/tokigami/addons/roughcut/repo (git clone --depth 1 --branch v0.1.0), then check that git -C ~/.local/share/tokigami/addons/roughcut/repo rev-parse HEAD prints b0a750625faac26fa05805c29f66be28f8beead1. If it prints anything else, stop and tell me, and run nothing from that folder. If it matches, run its bin/setup, as its README says. It needs vocut: use the one in ~/.local/share/tokigami/addons/vocut/repo, and if it is not there, set vocut up there first the same way, release v0.1.0 of https://github.com/jespermakes/tokigami-vocut, commit 474d005e3fa46b6002b20521ccc81cef28a4eb99. On Omarchy or Arch ask me before anything needs sudo. Keep roughcut itself in that folder. These are the releases this Tokigami was checked with: take newer ones only when I name them.
 ```
 
 **make a rough cut**
