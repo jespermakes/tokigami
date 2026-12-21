@@ -181,6 +181,23 @@ the original copyright and permission notice in its header.
 | `crates/platform/src/amf/ffi.rs` | Advanced Micro Devices, Inc. (AMF SDK headers); FilmCraft contributors (Rust transcription) | Vtables (`AMFFactory`, `AMFContext`, `AMFComponent`, `AMFSurface`, `AMFPlane`, `AMFBuffer`), `AMFVariantStruct`, `AMFHDRMetadata`, component ids, result / memory / surface / variant codes and the colour-profile, primaries, transfer and output-type constants, transcribed from `amf/public/include` of the AMF SDK v1.5.3 (https://github.com/GPUOpen-LibrariesAndSDKs/AMF, commit 57ee0cfb0e1a); property names in `amf/session.rs` come from the same headers | MIT (Copyright (c) 2018-2026 Advanced Micro Devices, Inc.; notice kept in the file header) |
 | `crates/platform/src/nvenc/ffi.rs` | NVIDIA Corporation (`nvEncodeAPI.h`); FilmCraft contributors (Rust transcription) | Structures (including `NV_ENC_CONFIG_HEVC` and its bit-field masks, `NV_ENC_CONFIG_AV1` and its bit-field masks, `NV_ENC_PIC_PARAMS_HEVC`, `NV_ENC_SEI_PAYLOAD`, `NV_ENC_TIME_CODE`), function table, codec / profile GUIDs (H.264, HEVC Main, HEVC Main 10, `NV_ENC_CODEC_AV1_GUID`, `NV_ENC_AV1_PROFILE_MAIN_GUID`) and constants (`NV_ENC_LEVEL_HEVC_*`, tier, CU size, `NV_ENC_BUFFER_FORMAT_YUV420_10BIT`, `NV_ENC_CAPS_SUPPORT_10BIT_ENCODE`, `NV_ENC_CAPS_SUPPORT_LOOKAHEAD`, BT.2020 / PQ / HLG VUI codes) transcribed from `nvEncodeAPI.h`, NVIDIA Video Codec SDK, API 12.1 (https://developer.nvidia.com/video-codec-sdk) | MIT (Copyright (c) 2010-2023 NVIDIA Corporation; notice kept in the file header) |
 
+## Vendored code
+
+Code we took from other repositories lives under `vendor/`, each tree with its own licence files and,
+where upstream kept one, its own attribution index. `vendor/SOURCES.toml` names the source commit of
+every tree and every file we changed or added there; `scripts/vendor-verify.py` checks it byte for byte.
+`cargo xtask assets` accepts an asset in a tree named below through that tree's own index; a file we add
+inside a tree brings its own sidecar.
+
+| Tree | From | Licence | Its own attribution |
+|---|---|---|---|
+| `vendor/craft-libs/` | storytold/craft-libs `a754ce614e` | MIT OR Apache-2.0 | `vendor/craft-libs/ATTRIBUTION.md`, `NOTICE`, `licenses/` |
+| `vendor/forks/egui/` | storytold/egui `c4550042e0` | MIT OR Apache-2.0 | `vendor/forks/egui/LICENSE-*`; bundled fonts: `epaint_default_fonts/fonts/*.txt` and NOTICE |
+| `vendor/forks/winit/` | storytold/winit `3fd7ae6476` | Apache-2.0 | `vendor/forks/winit/LICENSE` |
+| `vendor/forks/cpal/` | storytold/cpal `46a1628163` | Apache-2.0 | `vendor/forks/cpal/LICENSE` |
+| `vendor/forks/craft-ai-integrations/` | storytold/craft-ai-integrations `d94a3593ad` | MIT OR Apache-2.0 | `vendor/forks/craft-ai-integrations/LICENSE-*` |
+| `vendor/forks/winprint.rs/` | storytold/winprint.rs `ec99944368`, `74f630be45` | BSD-3-Clause (winprint); MIT OR Apache-2.0 (craft-winprint-gdi) | `vendor/forks/winprint.rs/LICENSE.md`; `craft-winprint-gdi/LICENSE-*` |
+
 ## Downloaded at runtime
 
 These files are never in the repository or the app bundle. FilmCraft downloads them into the

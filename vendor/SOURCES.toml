@@ -1,0 +1,347 @@
+# Where every vendored file came from. scripts/vendor-verify.py checks each file under vendor/
+# against these commits, byte for byte (git blob hashes), and fails on any difference this file
+# does not name. A change to vendored code adds its file under `patched` with a reason, in the
+# same commit.
+#
+# [source.NAME]: the repository and commit. [[tree]]: one vendored folder.
+#   dest        our folder          from        the folder in the source repository
+#   include     source paths this tree takes (default: all); `omit` those left out on purpose
+#   subset      true: the source files we do not have count as left out (crates vendored by
+#               `cargo vendor`, which copies only the files a crate packages)
+#   normalized  files `cargo vendor` rewrote (their Cargo.toml), checked to exist upstream
+#   patched     our changes to source files, with the reason
+#   added       files of ours, with the reason
+
+[source.craft-libs]
+url = "https://github.com/storytold/craft-libs"
+commit = "a754ce614e68eaa6f767c8ede383085666f89264"  # the commit FilmCraft used at our last merge (FilmCraft 27a505393)
+
+[source.egui]
+url = "https://github.com/storytold/egui.git"
+commit = "c4550042e06a4bb43b2c453464b21e247e295dff"  # storytold's egui 0.37 fork, the commit FilmCraft 27a505393 used
+
+[source.winit]
+url = "https://github.com/storytold/winit.git"
+commit = "3fd7ae64762f82a73b78bd24f453f82c4291067d"  # storytold's winit 0.30 fork, as FilmCraft 27a505393
+
+[source.cpal]
+url = "https://github.com/storytold/cpal"
+commit = "46a1628163deed5c3304e042897cf061df6e6ab1"  # storytold's cpal fork, as FilmCraft 27a505393
+
+[source.craft-ai-integrations]
+url = "https://github.com/storytold/craft-ai-integrations"
+commit = "d94a3593adcff504eaaad9e5aee4c84fd2f07a72"  # as craft-libs a754ce614e
+
+[source.winprint]
+url = "https://github.com/storytold/winprint.rs"
+commit = "ec99944368d268c88e65fa9372312e7d89b3db2a"  # Windows only; as craft-libs a754ce614e
+
+[source.winprint-gdi]
+url = "https://github.com/storytold/winprint.rs"
+commit = "74f630be45b711594abf990c76f9c5fac0d61b00"  # Windows only; as craft-libs a754ce614e
+
+[[tree]]
+dest = "vendor/craft-libs"
+source = "craft-libs"
+from = ""
+include = [
+  "ATTRIBUTION.md",
+  "Cargo.lock",
+  "Cargo.toml",
+  "LICENSE-APACHE",
+  "LICENSE-MIT",
+  "NOTICE",
+  "README.md",
+  "clippy.toml",
+  "licenses",
+  "rustfmt.toml",
+  "vendor",
+  "crates/aaf",
+  "crates/appkit",
+  "crates/asr",
+  "crates/atomic",
+  "crates/audio",
+  "crates/automation",
+  "crates/behavior",
+  "crates/browse",
+  "crates/captions",
+  "crates/cfb",
+  "crates/cloud",
+  "crates/cloud-ui",
+  "crates/cms",
+  "crates/codepage",
+  "crates/color",
+  "crates/color-transform",
+  "crates/color-ui",
+  "crates/control",
+  "crates/control-protocol",
+  "crates/craft",
+  "crates/crop-geom",
+  "crates/crw",
+  "crates/dds",
+  "crates/develop-model",
+  "crates/dialogs",
+  "crates/doc",
+  "crates/docpath",
+  "crates/docx",
+  "crates/dpx",
+  "crates/draw",
+  "crates/drawingml",
+  "crates/ecproj-format",
+  "crates/esign",
+  "crates/exr",
+  "crates/fcproj-format",
+  "crates/flags",
+  "crates/font-catalog",
+  "crates/font-manager",
+  "crates/font-os-windows",
+  "crates/font-store",
+  "crates/font-subset",
+  "crates/fonts-build",
+  "crates/frame",
+  "crates/geom",
+  "crates/gpu",
+  "crates/hdr",
+  "crates/heif",
+  "crates/host",
+  "crates/i18n",
+  "crates/image-codecs",
+  "crates/imaging",
+  "crates/jpeg",
+  "crates/jsonrpc",
+  "crates/jxl",
+  "crates/keymap",
+  "crates/math",
+  "crates/media",
+  "crates/media-source",
+  "crates/media-testkit",
+  "crates/menu",
+  "crates/metadata",
+  "crates/naming",
+  "crates/nightly",
+  "crates/offcrypto",
+  "crates/opc",
+  "crates/pages",
+  "crates/pathops",
+  "crates/pcraft-format",
+  "crates/pdf",
+  "crates/platform",
+  "crates/plist",
+  "crates/png",
+  "crates/preview-policy",
+  "crates/print",
+  "crates/prproj",
+  "crates/psd",
+  "crates/quit",
+  "crates/raw",
+  "crates/review",
+  "crates/settings",
+  "crates/snappy",
+  "crates/sniff",
+  "crates/stream-codecs",
+  "crates/svg",
+  "crates/table",
+  "crates/testkit",
+  "crates/text",
+  "crates/texture",
+  "crates/tga",
+  "crates/theme",
+  "crates/theme-store",
+  "crates/tiff",
+  "crates/time",
+  "crates/timeline",
+  "crates/tracked",
+  "crates/ui",
+  "crates/ui-canvas",
+  "crates/ui-contract",
+  "crates/ui-macros",
+  "crates/ui-panels",
+  "crates/ui-patterns",
+  "crates/ui-shell",
+  "crates/ui-test-kit",
+  "crates/ui-widgets",
+  "crates/update",
+  "crates/vectorcraft-format",
+  "crates/video",
+  "crates/wayland",
+  "crates/web-api",
+  "crates/web-host",
+  "crates/win32",
+  "crates/window",
+  "crates/wordmodel",
+  "crates/xml",
+  "crates/y4m",
+  "crates/zip",
+]
+
+omit = [
+  # our push checks refuse media files; scripts/vendor-fixtures.sh makes them from the README recipe
+  "crates/audio/tests/fixtures/tone.aac",
+  "crates/audio/tests/fixtures/tone.m4a",
+  "crates/audio/tests/fixtures/tone.mkv",
+  "crates/audio/tests/fixtures/tone.mov",
+  "crates/audio/tests/fixtures/tone.mp3",
+  "crates/audio/tests/fixtures/tone.ogg",
+  "crates/audio/tests/fixtures/tone.opus",
+  "crates/audio/tests/fixtures/tone.webm",
+  # test-only crates restored so the members' tests build; their own tests do not run here
+  "crates/font-subset/tests/**",
+  "crates/jxl/tests/**",
+  "crates/media-testkit/tests/**",
+  "crates/ui-test-kit/tests/**",
+]
+
+[tree.patched]
+"Cargo.toml" = "members are the crates whose tests we run (scripts/vendor-test.sh); egui, winit and craft-ai-agents point at vendor/forks"
+"Cargo.lock" = "the lock for scripts/vendor-test.sh, after the members and paths above changed"
+"crates/print/Cargo.toml" = "winprint and craft-winprint-gdi point at vendor/forks"
+
+[tree.added]
+"TOKIGAMI.md" = "what was taken, how it builds, how it is tested"
+".gitignore" = "keeps the generated tone clips out of git"
+
+[[tree]]
+dest = "vendor/forks/cpal/cpal"
+source = "cpal"
+from = ""
+subset = true
+normalized = ["Cargo.toml"]
+
+[[tree]]
+dest = "vendor/forks/cpal/cpal/asio-sys"
+source = "cpal"
+from = "asio-sys"
+subset = true
+
+[[tree]]
+dest = "vendor/forks/cpal"
+source = "cpal"
+from = ""
+include = ["LICENSE"]
+
+[[tree]]
+dest = "vendor/forks/egui/ecolor"
+source = "egui"
+from = "crates/ecolor"
+subset = true
+normalized = ["Cargo.toml"]
+
+[[tree]]
+dest = "vendor/forks/egui/eframe"
+source = "egui"
+from = "crates/eframe"
+subset = true
+normalized = ["Cargo.toml"]
+
+[[tree]]
+dest = "vendor/forks/egui/egui"
+source = "egui"
+from = "crates/egui"
+subset = true
+normalized = ["Cargo.toml"]
+
+[[tree]]
+dest = "vendor/forks/egui/egui-wgpu"
+source = "egui"
+from = "crates/egui-wgpu"
+subset = true
+normalized = ["Cargo.toml"]
+
+[[tree]]
+dest = "vendor/forks/egui/egui-winit"
+source = "egui"
+from = "crates/egui-winit"
+subset = true
+normalized = ["Cargo.toml"]
+
+[[tree]]
+dest = "vendor/forks/egui/egui_glow"
+source = "egui"
+from = "crates/egui_glow"
+subset = true
+normalized = ["Cargo.toml"]
+
+[[tree]]
+dest = "vendor/forks/egui/egui_kittest"
+source = "egui"
+from = "crates/egui_kittest"
+subset = true
+normalized = ["Cargo.toml"]
+
+[[tree]]
+dest = "vendor/forks/egui/emath"
+source = "egui"
+from = "crates/emath"
+subset = true
+normalized = ["Cargo.toml"]
+
+[[tree]]
+dest = "vendor/forks/egui/epaint"
+source = "egui"
+from = "crates/epaint"
+subset = true
+normalized = ["Cargo.toml"]
+
+[[tree]]
+dest = "vendor/forks/egui/epaint_default_fonts"
+source = "egui"
+from = "crates/epaint_default_fonts"
+subset = true
+normalized = ["Cargo.toml"]
+
+[[tree]]
+dest = "vendor/forks/egui"
+source = "egui"
+from = ""
+include = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[tree]]
+dest = "vendor/forks/winit/winit"
+source = "winit"
+from = ""
+subset = true
+normalized = ["Cargo.toml"]
+
+[[tree]]
+dest = "vendor/forks/winit"
+source = "winit"
+from = ""
+include = ["LICENSE"]
+
+[[tree]]
+dest = "vendor/forks/craft-ai-integrations/craft-ai-agents"
+source = "craft-ai-integrations"
+from = "crates/app/ai-agents"
+subset = true
+normalized = ["Cargo.toml"]
+
+[[tree]]
+dest = "vendor/forks/craft-ai-integrations"
+source = "craft-ai-integrations"
+from = ""
+include = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[tree]]
+dest = "vendor/forks/winprint.rs/winprint"
+source = "winprint"
+from = ""
+subset = true
+normalized = ["Cargo.toml"]
+
+[[tree]]
+dest = "vendor/forks/winprint.rs/craft-winprint-gdi"
+source = "winprint-gdi"
+from = "crates/gdi"
+subset = true
+normalized = ["Cargo.toml"]
+
+[[tree]]
+dest = "vendor/forks/winprint.rs"
+source = "winprint"
+from = ""
+include = ["LICENSE.md"]
+
+# Files of ours directly under vendor/.
+[files]
+"vendor/SOURCES.toml" = "this file"
+"vendor/forks/README.md" = "what vendor/forks is"
