@@ -2,8 +2,13 @@
 
     python3 -m unittest discover -s scripts -p 'test_*.py'
 """
+import contextlib
+import io
+import json
 import os
+import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -80,6 +85,36 @@ class Plan(unittest.TestCase):
                   "crates/engine/src/harmony.rs"):
             with self.subTest(p=p):
                 self.assertFalse(ci_select.plan([p])["arch_sensitive"])
+
+    def test_arch_code_is_found_by_what_the_file_says(self):
+        # Ordinary names; one file says it only after the change, one only before it.
+        fast = '#[cfg(target_arch = "x86_64")]\nfn f() { is_x86_feature_detected!("avx2"); }\n'
+        plain = "fn f() {}\n"
+        cases = {"after": ({"src/mix.rs": plain}, {"src/mix.rs": fast}, True),
+                 "before": ({"src/mix.rs": fast}, {"src/mix.rs": plain}, True),
+                 "import": ({"src/mix.rs": plain}, {"src/mix.rs": "use std::arch::asm;\n"}, True),
+                 "untouched": ({"src/mix.rs": fast, "src/b.rs": plain}, {"src/b.rs": plain + plain}, False)}
+        for name, (old, new, want) in cases.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                def git(*a, d=d):
+                    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *a],
+                                   cwd=d, check=True, capture_output=True)
+                git("init", "-q", "-b", "main")
+                os.mkdir(os.path.join(d, "src"))
+                for files in (old, new):
+                    for p, text in files.items():
+                        with open(os.path.join(d, p), "w") as f:
+                            f.write(text)
+                    git("add", "-A")
+                    git("commit", "-q", "-m", "x")
+                out, cwd = io.StringIO(), os.getcwd()
+                os.chdir(d)
+                try:
+                    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                        ci_select.main(["--base", "HEAD~1", "--plan"])
+                finally:
+                    os.chdir(cwd)
+                self.assertEqual(json.loads(out.getvalue())["arch_sensitive"], want)
 
 
 if __name__ == "__main__":

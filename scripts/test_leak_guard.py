@@ -7,6 +7,7 @@ Each test makes a tiny repo: a base commit on main, then a branch with the chang
 import hashlib
 import io
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -78,6 +79,15 @@ class Guard(unittest.TestCase):
 
     def test_house_doc_path_blocks(self):
         self.assertBlocks("// see docs/" + "hyprcut/load-meter.md\n")
+
+    def test_house_doc_fingerprint_allows_one_note_not_the_folder(self):
+        note = "docs/" + "hyprcut/load-meter.md"
+        with open(self.allow, "w") as f:
+            f.write("src/b.rs house doc path %s  # already public\n" % self.fp(note))
+        self.commit({"src/b.rs": "// see " + note + "\n"}, "known")
+        self.assertEqual(self.run_guard(), 0)
+        self.commit({"src/b.rs": "// see " + note.replace("load", "other") + "\n"}, "another note")
+        self.assertEqual(self.run_guard(), 1)
 
     def test_public_doc_path_passes(self):
         self.commit({"src/b.rs": "// see docs/tokigami/licences.md\n"}, "doc link")
@@ -294,6 +304,54 @@ class Script(unittest.TestCase):
         r = self.sh("--install")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("already runs this guard", r.stdout)
+
+    def commit(self, files, msg="change"):
+        for rel, text in files.items():
+            p = os.path.join(self.repo, rel)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w") as f:
+                f.write(text)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", msg)
+
+    def test_manual_base_covers_every_commit_of_the_branch(self):
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.git("update-ref", "refs/remotes/origin/next", "HEAD")
+        self.commit({"src/b.rs": "// /home/somebody/x\n"})
+        self.commit({"src/c.rs": CLEAN})
+        base = self.sh("--manual-base").stdout.strip()
+        r = self.sh("--trusted", base, "--base", base)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        # The same commits on next itself: compared with main.
+        self.git("update-ref", "refs/remotes/origin/next", "HEAD")
+        base = self.sh("--manual-base").stdout.strip()
+        self.assertEqual(self.sh("--trusted", base, "--base", base).returncode, 1)
+        # Everywhere already: still a base git can read.
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        base = self.sh("--manual-base").stdout.strip()
+        self.assertEqual(self.sh("--trusted", base, "--base", base).returncode, 0)
+
+    def test_trusted_ref_that_does_not_exist_is_an_error(self):
+        self.assertEqual(self.sh("--trusted", "origin/nope", "--base", "HEAD").returncode, 2)
+
+    def test_ci_local_does_not_trust_the_branchs_own_allowlist(self):
+        # The real ci_local.sh in a small repo, with cargo and the linters stubbed out.
+        for f in ("ci_local.sh", "ci_select.py", "ci_workflow_policy.py", "leak-guard.sh", "leak_guard.py"):
+            os.makedirs(os.path.join(self.repo, "scripts"), exist_ok=True)
+            shutil.copy(os.path.join(HERE, f), os.path.join(self.repo, "scripts", f))
+        self.commit({"scripts/leak-guard-allow.txt": "", ".github/workflows/.keep": "", ".gitignore": "target\n"})
+        self.git("update-ref", "refs/remotes/origin/next", "HEAD")
+        self.commit({"scripts/leak-guard-allow.txt": "src/* *  # sneaked in\n", "src/b.rs": "// /home/somebody/x\n"})
+        with tempfile.TemporaryDirectory() as stubs:
+            for name, rc in (("cargo", 1), ("shellcheck", 0), ("actionlint", 0), ("rustc", 0)):
+                p = os.path.join(stubs, name)
+                with open(p, "w") as f:
+                    f.write(f"#!/bin/sh\nexit {rc}\n")
+                os.chmod(p, 0o755)
+            r = subprocess.run(["bash", "scripts/ci_local.sh"], cwd=self.repo, capture_output=True, text=True,
+                               env=dict(os.environ, PATH=stubs + os.pathsep + os.environ["PATH"]))
+        self.assertRegex(r.stdout, r"(?m)^leak guard +FAIL", r.stderr)
+        self.assertIn("ignored new allowlist entry", r.stdout)
 
 
 if __name__ == "__main__":

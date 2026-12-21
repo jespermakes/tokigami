@@ -15,7 +15,8 @@ for the workflow's `changes` job, so the job and the test selection classify pat
 rules (INERT_*, `docs_only`). `rust` false means nothing a build or test reads changed.
 `arch_sensitive` means the change can behave differently on aarch64 (toolchain, lock file, the
 platform crate, build scripts, SIMD code, the CI workflow itself): such a PR into next builds
-aarch64 too.
+aarch64 too. SIMD code is found by what the file says before or after the change (ARCH_CODE), not
+only by its name: most files that branch on the processor have ordinary names.
 
 Known gap: a member that reads another member's files without depending on it (a test fixture
 path) is not selected when only those files change. Pushes to main and next run every test.
@@ -38,6 +39,10 @@ ARCH_FILES = {"Cargo.lock", "Cargo.toml", "rust-toolchain.toml", ".github/workfl
 ARCH_WORDS = re.compile(r"(?i)(?<![a-z])(simd|neon|aarch64|arm64|x86(_64)?|sse\d*|avx\d*)(?![a-z])")
 
 
+# What Rust source that depends on the processor says (extended regex, for git grep).
+ARCH_CODE = r"target_arch|target_feature|target_pointer_width|target_endian|(std|core)::(arch|simd)|_feature_detected!"
+
+
 def docs_only(p, embedded=lambda p: False):
     """PATH is read by no build or test: docs, the site, licences, GitHub's own templates."""
     inert = (p in INERT_FILES or p.startswith(INERT_PREFIXES) or (p.startswith("LICENSE-") and "/" not in p)
@@ -50,9 +55,10 @@ def arch_sensitive(p):
             or bool(ARCH_WORDS.search(p)))
 
 
-def plan(changed, embedded=lambda p: False):
+def plan(changed, embedded=lambda p: False, arch_code=lambda p: False):
+    """ARCH_CODE(path): the file's text depends on the processor."""
     return {"rust": any(not docs_only(p, embedded) for p in changed),
-            "arch_sensitive": any(arch_sensitive(p) for p in changed)}
+            "arch_sensitive": any(arch_sensitive(p) or arch_code(p) for p in changed)}
 
 
 def owners(members, path):
@@ -121,10 +127,19 @@ def main(argv=None):
         r = subprocess.run(["git", "grep", "-qF", "-e", os.path.basename(p), a.head, "--", "*.rs"], cwd=root)
         return r.returncode == 0
 
+    def arch_files(rev):
+        """Every Rust file at REV whose text depends on the processor (one grep, milliseconds)."""
+        r = subprocess.run(["git", "grep", "-lzE", "-e", ARCH_CODE, rev, "--", "*.rs"], cwd=root,
+                           capture_output=True, text=True)
+        if r.returncode > 1:  # 1 is "no match"
+            raise SystemExit(f"ci_select: git grep failed: {r.stderr.strip()[:300]}")
+        return {f.split(":", 1)[1] for f in r.stdout.split("\0") if f}
+
     if a.plan:
         for p in changed:
             print(("source: " if not docs_only(p, embedded) else "docs: ") + p, file=sys.stderr)
-        print(json.dumps(plan(changed, embedded)))
+        arch = arch_files(mb) | arch_files(a.head)
+        print(json.dumps(plan(changed, embedded, arch.__contains__)))
         return 0
     members, graph = metadata(root)
 

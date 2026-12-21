@@ -154,19 +154,24 @@ Label the PR `feature`, `fix`, `docs` or `upstream`, so it lands in the right gr
 CI runs fmt, clippy and the tests for the crates your change reaches and what depends on them;
 a push to `next` or `main` checks the whole workspace and runs the doctests. Linux aarch64 builds
 on every push to `next` and `main`, on PRs into `main`, and on PRs into `next` that touch what can
-differ on ARM (the toolchain, `Cargo.lock`, `crates/platform`, build scripts, SIMD code, CI). On
-other PRs into `next` the aarch64 jobs show as skipped, not passed; a red aarch64 run on `next`
-opens an issue, and nothing else merges into `next` until a fix from a branch named `repair/...`
-is in.
+differ on ARM (the toolchain, `Cargo.lock`, `crates/platform`, build scripts, CI, and any Rust file
+that says `target_arch`, `target_feature`, `std::arch` or the like). On other PRs into `next` the
+aarch64 jobs show as skipped, not passed; a red aarch64 run on `next` opens an issue, and nothing
+else merges into `next` until a fix from a branch named `repair/...` is in.
 
 - **A draft PR** runs the cheap checks (fmt, leak guard, workflows). Its clippy and test checks
   are red on purpose: nothing was built. Mark it ready for review and a fresh run builds.
+- **A PR moved from `next` to `main`** has no result for main's two aarch64 checks, so it cannot
+  merge yet: close and reopen it, or push, and a run for `main` starts. On PRs into `next` those
+  two are named `clippy (aarch64, next)` and `test (aarch64, next)` for this reason.
 - **The budget job** refuses to build when this repository's CI already ran a lot today (several
-  runs at once, or many heavy runs in the hour or the day). The build checks then go red with
-  "the CI budget is spent": push again later. A maintainer can run the workflow by hand with
+  runs at once, many heavy runs in the hour or the day, or many runs of any length; every re-run
+  counts). The build checks then go red with "the CI budget is spent": push again later. A third
+  attempt of the same run never builds. A maintainer can run the workflow by hand with
   `budget_override` and says why in the PR.
 - **A newer push cancels the older run** on the same branch (`main` excepted). A push run compares
-  with the last green run on its branch, so nothing a cancelled run did not prove is skipped.
+  with the last commit its branch proved, so nothing a cancelled run did not prove is skipped. A
+  run you cancel by hand goes red at `fmt`: start it again.
 - **assets** and **licences** run when assets or dependencies change (`cargo xtask assets`,
   `cargo deny check licenses` with `deny.toml`). They are not required yet.
 - When you edit a PR's title or body, `tokigami-pr-text` scans the new text.
@@ -197,7 +202,8 @@ waits:
   force push and admins included all stay. Run `scripts/ci_local.sh` on the branch and paste its
   record into the PR, with what did not run and which architecture it covers. A PR merges on that.
 - **`main`:** keeps all seven checks, so nothing is released while Actions is off.
-- **When Actions is back:** the seven checks go back on `next`, and a full run on `next` must be
+- **When Actions is back:** the checks go back on `next` (the same seven, but the aarch64 pair
+  under the names PRs into `next` report, see above), and a full run on `next` must be
   green before it goes into `main`.
 
 ## What never goes into the repo

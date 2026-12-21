@@ -7,8 +7,9 @@ name: tokigami-ci
 #
 #   budget           refuses to build when this workflow already used its share of runners today
 #                    (scripts/ci_budget.py); a maintainer can skip it with a manual run
-#   changes          what changed since the last green run on the branch, or since the PR's base:
-#                    rust (anything a build reads), arm (build aarch64 too), assets, deps
+#   changes          what changed since the last proven commit on the branch (scripts/ci_base.py),
+#                    or since the PR's base: rust (anything a build reads), arm (build aarch64
+#                    too), assets, deps
 #   fmt              cargo fmt --check, cargo xtask layers
 #   clippy (ARCH)    clippy -D warnings: on a PR the members it reaches (scripts/ci_select.py),
 #                    on a push the whole workspace
@@ -20,16 +21,22 @@ name: tokigami-ci
 #   assets, licences not required yet: cargo xtask assets when assets change; cargo deny when
 #                    dependencies change
 #
-# Every job that builds starts with an Admission step. It turns three cases red, never green:
+# Every job that builds starts with an Admission step. It turns four cases red, never green:
 # the changes job did not classify the change, the PR is a draft (nothing built yet; marking it
-# ready starts a fresh run), or the budget is spent. A docs-only change passes without building.
+# ready starts a fresh run), the budget is spent, or the run was started more than twice. A
+# docs-only change passes without building.
 #
 # aarch64 builds on every push to next and main, on every PR into main, and on PRs into next that
 # touch what can differ on ARM (scripts/ci_select.py arch_sensitive). Otherwise the aarch64 jobs
 # are skipped and show as skipped, not as passed; a red aarch64 run on next opens an issue.
+# On a PR into next the two are named "clippy (aarch64, next)" and "test (aarch64, next)". GitHub
+# counts a skipped required check as passed, and changing a PR's base starts no run and keeps the
+# old results: with one name, a PR moved from next to main would count as checked on aarch64. With
+# two, main still waits for its own, which only a run not made for next reports (close and reopen
+# the PR, or push).
 #
 # A newer run on the same branch or PR cancels the older one, main excepted. A push compares with
-# the last green push run on its branch, not with the commit before it, so a docs push that cancels
+# the last commit proven on its branch, not with the commit before it, so a docs push that cancels
 # a source run still builds what the cancelled run did not prove.
 
 on:
@@ -103,34 +110,33 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          base=""
           if [ "$EVENT" = pull_request ]; then
-            base="$(git merge-base "origin/$BASE_REF" HEAD)"
+            build="$(git merge-base "origin/$BASE_REF" HEAD)"; assets_from="$build"; deps_from="$build"
           elif [ "$EVENT" = push ]; then
-            # The last push run on this branch that went green: everything up to it is proven.
-            green="$(gh api "repos/$REPO/actions/workflows/tokigami-ci.yml/runs?branch=$REF_NAME&event=push&status=success&per_page=1" \
-              --jq '.workflow_runs[0].head_sha // empty' || true)"
-            if [ -n "$green" ] && git merge-base --is-ancestor "$green" HEAD 2>/dev/null; then
-              base="$green"; echo "compared with the last green run on $REF_NAME: $green"
+            # The newest commits on this branch that a run proved, per group of checks, so a red job
+            # that is not required cannot make every later push build everything.
+            bases="$(python3 scripts/ci_base.py --repo "$REPO" --branch "$REF_NAME")"
+            echo "proven so far: $bases"
+            build="$(jq -r '.build // empty' <<<"$bases")"
+            assets_from="$(jq -r '.assets // empty' <<<"$bases")"
+            deps_from="$(jq -r '.deps // empty' <<<"$bases")"
+          else
+            build=""; assets_from=""; deps_from=""  # a manual run checks everything
+          fi
+          rust=true; arm=true; assets=true; deps=true  # what an unproven group gets
+          if [ -n "$build" ]; then
+            plan="$(python3 scripts/ci_select.py --base "$build" --head HEAD --plan)"
+            echo "plan: $plan"
+            rust="$(jq -r .rust <<<"$plan")"
+            sensitive="$(jq -r .arch_sensitive <<<"$plan")"
+            arm=false
+            if [ "$rust" = true ] && { [ "$EVENT" != pull_request ] || [ "$BASE_REF" = main ] || [ "$sensitive" = true ]; }; then
+              arm=true
             fi
           fi
-          if [ -z "$base" ]; then
-            echo "no proven base (a manual run, or no green run on this branch yet): build everything"
-            { echo "rust=true"; echo "arm=true"; echo "assets=true"; echo "deps=true"; } | tee -a "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          plan="$(python3 scripts/ci_select.py --base "$base" --head HEAD --plan)"
-          echo "plan: $plan"
-          rust="$(jq -r .rust <<<"$plan")"
-          sensitive="$(jq -r .arch_sensitive <<<"$plan")"
-          arm=false
-          if [ "$rust" = true ] && { [ "$EVENT" != pull_request ] || [ "$BASE_REF" = main ] || [ "$sensitive" = true ]; }; then
-            arm=true
-          fi
-          changed="$(git diff --name-only "$base" HEAD)"
-          assets=false; deps=false
-          grep -qE '^(assets/|design/|docs/brand/|ATTRIBUTION\.md$)|\.attribution$' <<<"$changed" && assets=true
-          grep -qE '(^|/)Cargo\.(toml|lock)$|^deny\.toml$' <<<"$changed" && deps=true
+          changed() { local files; files="$(git diff --name-only "$1" HEAD)" || return 0; grep -qE "$2" <<<"$files"; }
+          if [ -n "$assets_from" ] && ! changed "$assets_from" '^(assets/|design/|docs/brand/|ATTRIBUTION\.md$)|\.attribution$'; then assets=false; fi
+          if [ -n "$deps_from" ] && ! changed "$deps_from" '(^|/)Cargo\.(toml|lock)$|^deny\.toml$'; then deps=false; fi
           { echo "rust=$rust"; echo "arm=$arm"; echo "assets=$assets"; echo "deps=$deps"; } | tee -a "$GITHUB_OUTPUT"
 
   leak-guard:
@@ -158,28 +164,21 @@ jobs:
           boundary=27a5053933d95fa2d1ca2ce350c752cb34b85292
           extra=()
           if [ "$EVENT" = pull_request ]; then
-            base="origin/$BASE_REF"; trusted="origin/$BASE_REF"
+            base="origin/$BASE_REF"
             printf '%s\n' "$PR_TITLE" > "$RUNNER_TEMP/pr-title"
             printf '%s\n' "$PR_BODY" > "$RUNNER_TEMP/pr-body"
             extra=(--text "$RUNNER_TEMP/pr-title" --text "$RUNNER_TEMP/pr-body")
             head=HEAD^2  # the PR head, not GitHub's test merge
             git cat-file -e "$head" 2>/dev/null || head=HEAD
           elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            base="$BEFORE"; trusted="$BEFORE"; head=HEAD
+            base="$BEFORE"; head=HEAD
           else
-            base="HEAD~1"; trusted="HEAD~1"; head=HEAD
+            base="$(scripts/leak-guard.sh --manual-base HEAD)"; head=HEAD
           fi
+          echo "scanning what $head adds to $base"
           # The allowlist and the guard come from the branch the change goes into, so a change
           # cannot widen its own exceptions (new entries need an exact path and a fingerprint).
-          git show "$trusted:scripts/leak-guard-allow.txt" > "$RUNNER_TEMP/allow-base.txt" 2>/dev/null \
-            || : > "$RUNNER_TEMP/allow-base.txt"
-          guard=scripts/leak_guard.py
-          if git show "$trusted:scripts/leak_guard.py" > "$RUNNER_TEMP/leak_guard.py" 2>/dev/null \
-            && grep -q -- '--base-allow' "$RUNNER_TEMP/leak_guard.py"; then
-            guard="$RUNNER_TEMP/leak_guard.py"; echo "scanning with the guard as it is on $trusted"
-          fi
-          python3 "$guard" --base "$base" --head "$head" --exclude "$boundary" \
-            --allow scripts/leak-guard-allow.txt --base-allow "$RUNNER_TEMP/allow-base.txt" "${extra[@]}"
+          scripts/leak-guard.sh --trusted "$base" --base "$base" --head "$head" --exclude "$boundary" "${extra[@]}"
 
   workflows:
     name: workflows
@@ -210,13 +209,20 @@ jobs:
 
   fmt:
     name: fmt
-    needs: changes
-    if: ${{ !cancelled() }}
+    needs: [changes, budget]
+    # always(), alone among the required checks: a cancelled run skips the jobs that had not started,
+    # and GitHub counts a skipped required check as passed. This one still runs then, and is red.
+    if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       RUST: ${{ needs.changes.outputs.rust }}
     steps:
+      - name: Cancelled before it started
+        if: cancelled() || needs.budget.result == 'cancelled' || needs.budget.result == 'skipped'
+        run: |
+          echo "::error::the run was cancelled, so its checks prove nothing. Start it again."
+          exit 1
       - name: Admission
         env:
           CHANGES: ${{ needs.changes.result }}
@@ -230,11 +236,16 @@ jobs:
         if: env.RUST == 'true'
         with:
           persist-credentials: false
-      - if: env.RUST == 'true'
+      - if: success() && !cancelled() && env.RUST == 'true'
         run: cargo fmt --check
       - name: Layers (nothing below L5 depends on the UI)
-        if: env.RUST == 'true'
+        if: success() && !cancelled() && env.RUST == 'true'
         run: cargo xtask layers
+      - name: Cancelled on the way
+        if: cancelled()
+        run: |
+          echo "::error::the run was cancelled, so its checks prove nothing. Start it again."
+          exit 1
 
   clippy-x86_64:
     name: clippy (x86_64)
@@ -253,6 +264,7 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           BUDGET: ${{ needs.budget.result }}
           DRAFT: ${{ github.event.pull_request.draft == true }}
+          ATTEMPT: ${{ github.run_attempt }}
         run: |
           case "$CHANGES:$RUST" in
             success:true|success:false) ;;
@@ -265,6 +277,10 @@ jobs:
           fi
           if [ "$BUDGET" != success ]; then
             echo "::error::the CI budget is spent or could not be read (budget job: $BUDGET); nothing was built. Push again later."
+            exit 1
+          fi
+          if [ "$ATTEMPT" -gt 2 ]; then
+            echo "::error::attempt $ATTEMPT of this run: one re-run is the limit, and nothing was built. Read the log, fix the cause and push."
             exit 1
           fi
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
@@ -317,7 +333,7 @@ jobs:
           cargo clippy "${sel[@]}" --all-targets --locked -- -D warnings
 
   clippy-aarch64:
-    name: clippy (aarch64)
+    name: ${{ github.base_ref == 'next' && 'clippy (aarch64, next)' || 'clippy (aarch64)' }}
     needs: [changes, budget]
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.arm != 'false' || github.event.pull_request.draft == true) }}
     runs-on: ubuntu-24.04-arm
@@ -333,6 +349,7 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           BUDGET: ${{ needs.budget.result }}
           DRAFT: ${{ github.event.pull_request.draft == true }}
+          ATTEMPT: ${{ github.run_attempt }}
         run: |
           case "$CHANGES:$RUST" in
             success:true|success:false) ;;
@@ -345,6 +362,10 @@ jobs:
           fi
           if [ "$BUDGET" != success ]; then
             echo "::error::the CI budget is spent or could not be read (budget job: $BUDGET); nothing was built. Push again later."
+            exit 1
+          fi
+          if [ "$ATTEMPT" -gt 2 ]; then
+            echo "::error::attempt $ATTEMPT of this run: one re-run is the limit, and nothing was built. Read the log, fix the cause and push."
             exit 1
           fi
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
@@ -419,6 +440,7 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           BUDGET: ${{ needs.budget.result }}
           DRAFT: ${{ github.event.pull_request.draft == true }}
+          ATTEMPT: ${{ github.run_attempt }}
         run: |
           case "$CHANGES:$RUST" in
             success:true|success:false) ;;
@@ -431,6 +453,10 @@ jobs:
           fi
           if [ "$BUDGET" != success ]; then
             echo "::error::the CI budget is spent or could not be read (budget job: $BUDGET); nothing was built. Push again later."
+            exit 1
+          fi
+          if [ "$ATTEMPT" -gt 2 ]; then
+            echo "::error::attempt $ATTEMPT of this run: one re-run is the limit, and nothing was built. Read the log, fix the cause and push."
             exit 1
           fi
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
@@ -500,7 +526,7 @@ jobs:
         run: cargo test --workspace --doc --locked
 
   test-aarch64:
-    name: test (aarch64)
+    name: ${{ github.base_ref == 'next' && 'test (aarch64, next)' || 'test (aarch64)' }}
     needs: [changes, budget]
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.arm != 'false' || github.event.pull_request.draft == true) }}
     runs-on: ubuntu-24.04-arm
@@ -522,6 +548,7 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           BUDGET: ${{ needs.budget.result }}
           DRAFT: ${{ github.event.pull_request.draft == true }}
+          ATTEMPT: ${{ github.run_attempt }}
         run: |
           case "$CHANGES:$RUST" in
             success:true|success:false) ;;
@@ -534,6 +561,10 @@ jobs:
           fi
           if [ "$BUDGET" != success ]; then
             echo "::error::the CI budget is spent or could not be read (budget job: $BUDGET); nothing was built. Push again later."
+            exit 1
+          fi
+          if [ "$ATTEMPT" -gt 2 ]; then
+            echo "::error::attempt $ATTEMPT of this run: one re-run is the limit, and nothing was built. Read the log, fix the cause and push."
             exit 1
           fi
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
@@ -594,8 +625,10 @@ jobs:
 
   report-arm:
     name: report aarch64
-    needs: [clippy-aarch64, test-aarch64]
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/next' && !cancelled() && (needs.clippy-aarch64.result == 'failure' || needs.test-aarch64.result == 'failure') }}
+    needs: [changes, budget, clippy-aarch64, test-aarch64]
+    # Only a real failure: refused by changes, the budget or the re-run limit, the aarch64 jobs are
+    # red but built nothing.
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/next' && !cancelled() && needs.changes.result == 'success' && needs.budget.result == 'success' && github.run_attempt <= 2 && (needs.clippy-aarch64.result == 'failure' || needs.test-aarch64.result == 'failure') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

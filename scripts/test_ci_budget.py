@@ -14,10 +14,10 @@ NOW = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
 ME = 1000
 
 
-def run(rid, mins_ago, wall=40, status="completed"):
+def run(rid, mins_ago, wall=40, status="completed", attempt=1):
     t = lambda m: (NOW - timedelta(minutes=m)).strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
     return {"id": rid, "created_at": t(mins_ago), "run_started_at": t(mins_ago),
-            "updated_at": t(mins_ago - wall), "status": status}
+            "updated_at": t(mins_ago - wall), "status": status, "run_attempt": attempt}
 
 
 def refused(runs):
@@ -49,6 +49,26 @@ class Budget(unittest.TestCase):
         old["updated_at"] = (NOW - timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
         hour = [run(i, 5 + i, wall=8) for i in range(2, 9)] + [old]
         self.assertTrue(refused(hour))
+
+    def test_a_burst_of_short_runs_refuses(self):
+        cap = ci_budget.MAX_RUNS_HOUR
+        self.assertTrue(refused([run(i, 5 + i, wall=2) for i in range(1, cap + 1)]))
+        self.assertFalse(refused([run(i, 5 + i, wall=2) for i in range(1, cap)]))
+
+    def test_a_day_of_short_runs_refuses(self):
+        cap = ci_budget.MAX_RUNS_DAY
+        self.assertTrue(refused([run(i, 55 * i, wall=2) for i in range(1, cap + 1)]))
+        self.assertFalse(refused([run(i, 55 * i, wall=2) for i in range(1, cap)]))
+
+    def test_every_attempt_counts(self):
+        self.assertTrue(refused([run(1, 20, wall=2, attempt=ci_budget.MAX_RUNS_HOUR)]))
+        self.assertTrue(refused([run(1, 200, wall=40, attempt=ci_budget.MAX_HEAVY_DAY)]))
+
+    def test_own_earlier_attempts_count(self):
+        def me(attempt):
+            return [run(ME, 1, 0, "in_progress", attempt=attempt)]
+        self.assertFalse(refused(me(2)))
+        self.assertTrue(refused(me(ci_budget.MAX_RUNS_HOUR + 1)))
 
 
 if __name__ == "__main__":

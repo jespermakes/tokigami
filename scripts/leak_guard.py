@@ -46,7 +46,8 @@ RULES = [
                                       r"|(?<![\w.~-])(?:/run)?/media/" + NAME)),
     ("network share", re.compile(r"\b(?:smb|sftp|afp|nfs)://[A-Za-z0-9-]+", re.I)),
     # The maintainers' private notes folder: a path into it means nothing to a reader of the repo.
-    ("house doc path", re.compile(r"\bdocs/hyprcu[t]\b")),
+    # The match is the whole path, so an allowlist fingerprint covers one note, not the folder.
+    ("house doc path", re.compile(r"\bdocs/hyprcu[t]\b[\w./-]*")),
     ("secret", re.compile(
         r"gh[pousr]_[A-Za-z0-9]{30,}|github_[p]at_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}"
         r"|hf_[A-Za-z0-9]{30,}|sk-[a]nt-[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{32,}|sk-(?:proj|svcacct)-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}"

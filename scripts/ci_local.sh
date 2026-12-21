@@ -81,7 +81,8 @@ else
   echo "clippy ($arch)        none reached" >> "$out"
   echo "test ($arch)          none reached" >> "$out"
 fi
-check "leak guard" python3 scripts/leak_guard.py --base "$base" --head HEAD \
+# The allowlist and the guard of the base, as in CI: the branch cannot excuse its own lines.
+check "leak guard" scripts/leak-guard.sh --trusted "$base" --base "$base" --head HEAD \
   --exclude 27a5053933d95fa2d1ca2ce350c752cb34b85292
 check "workflows policy" python3 scripts/ci_workflow_policy.py .github/workflows
 check "shellcheck" shellcheck -S warning scripts/*.sh packaging/tokigami/*.sh

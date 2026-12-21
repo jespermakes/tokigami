@@ -54,6 +54,17 @@ class Policy(unittest.TestCase):
     def test_missing_timeout(self):
         self.assertTrue(self.findings(GOOD.replace("    timeout-minutes: 5\n", "")))
 
+    def test_a_required_check_that_can_be_skipped(self):
+        with open(os.path.join(ROOT, pol.CI)) as f:
+            text = f.read()
+        self.assertEqual(self.findings(text, pol.CI), [])
+        one_name = "${{ github.base_ref == 'next' && 'test (aarch64, next)' || 'test (aarch64)' }}"
+        for old, new in ((one_name, "test (aarch64)"), ("name: workflows\n", "name: workflows\n    if: false\n"),
+                         ("name: workflows\n", "name: lint\n"), ("if: ${{ always() }}", "if: ${{ !cancelled() }}")):
+            with self.subTest(old=old):
+                self.assertIn(old, text)
+                self.assertTrue(self.findings(text.replace(old, new), pol.CI))
+
     def test_our_workflows_pass(self):
         self.assertEqual(pol.main([ROOT]), 0)
 

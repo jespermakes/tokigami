@@ -10,7 +10,8 @@ Refuses a workflow file that:
     secrets on code nobody reviewed);
   - asks for a write permission that WRITE_ALLOWED does not list for that workflow and job, or
     sets permissions to write-all, or leaves out the top-level permissions;
-  - has a job without timeout-minutes.
+  - has a job without timeout-minutes;
+  - is tokigami-ci.yml and can skip a check that main requires (see skip_findings).
 Exit 0 clean, 1 findings. Needs PyYAML (on GitHub's runners and most systems).
 """
 import os
@@ -23,8 +24,13 @@ ALLOWED_TRIGGERS = {"push", "pull_request", "workflow_dispatch", "schedule"}
 # (workflow file, job id or "*" for top level) -> scopes that may be write.
 WRITE_ALLOWED = {
     ("tokigami-ci.yml", "report-arm"): {"issues"},
-    ("tokigami-release.yml", "draft"): {"contents"},  # attaches the archives to a draft release
+    # attaches the archives to a draft release and signs where they were built
+    ("tokigami-release.yml", "draft"): {"contents", "id-token", "attestations"},
 }
+# The checks the branch rules of main require, by the name a run reports.
+CI = "tokigami-ci.yml"
+REQUIRED = {"fmt", "clippy (x86_64)", "clippy (aarch64)", "test (x86_64)", "test (aarch64)",
+            "leak guard", "workflows"}
 SHA = re.compile(r"^[^@\s]+@[0-9a-f]{40}$")
 
 
@@ -46,6 +52,37 @@ def perms_findings(name, where, perms):
         for scope, level in perms.items():
             if level == "write" and scope not in allowed:
                 out.append(f"{name} {where}: '{scope}: write' is not allowed (add it to WRITE_ALLOWED in review)")
+    return out
+
+
+def bare(expr):
+    """An `if` without its ${{ }}."""
+    m = re.fullmatch(r"\s*\$\{\{(.*)\}\}\s*", str(expr), re.S)
+    return (m.group(1) if m else str(expr)).strip()
+
+
+def skip_findings(name, jobs):
+    """GitHub counts a skipped required check as passed. So a job under a required name may be
+    skipped only when the run is cancelled, or on a PR into next, where it then has a name of its
+    own (a PR moved to main must not bring the skip along). And one of them runs with always(), so
+    a cancelled run has a red check."""
+    out, seen, always = [], set(), False
+    for jid, job in jobs.items():
+        title = str(job.get("name", jid))
+        names = REQUIRED & ({title} | set(re.findall(r"'([^']*)'", title)))
+        if not names:
+            continue
+        seen |= names
+        cond = bare(job["if"]) if "if" in job else ("success()" if job.get("needs") else "")
+        always = always or cond == "always()"
+        n = min(names)
+        apart = "${{ github.base_ref == 'next' && '%s, next)' || '%s' }}" % (n[:-1], n)
+        if cond not in ("", "always()", "!cancelled()") and title != apart:
+            out.append(f"{name} {jid}: required check '{n}' can be skipped, which GitHub counts as passed;"
+                       f" run it always, or name it {apart}")
+    out += [f"{name}: no job reports the required check '{n}'" for n in sorted(REQUIRED - seen)]
+    if not always:
+        out.append(f"{name}: no required check runs with always(), so a cancelled run can look passed")
     return out
 
 
@@ -75,6 +112,8 @@ def check_file(path):
             u = step.get("uses")
             if u and not u.startswith(("./", "docker://")) and not SHA.match(u):
                 out.append(f"{name} {jid}: action {u} not pinned to a full commit sha")
+    if name == CI:
+        out += skip_findings(name, doc.get("jobs") or {})
     return out
 
 
