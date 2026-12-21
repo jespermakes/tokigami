@@ -195,6 +195,8 @@ class Workflows(unittest.TestCase):
         names = set(re.findall(r"^    name: (.+)$", ci, re.M))
         for n in list(names):
             names |= {n.replace("${{ matrix.arch }}", arch) for arch in ("x86_64", "aarch64")}
+            # ${{ BASE is next && 'one name' || 'another' }}: a push has no base, so it gets the last
+            names |= set(re.findall(r"\|\| '([^']+)' \}\}$", n))
         self.assertLessEqual(set(gate.REQUIRED), names)
         for step in set(gate.BUILDS.values()):
             command = step.removeprefix("Run ")
