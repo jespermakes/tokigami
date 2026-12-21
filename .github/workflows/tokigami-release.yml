@@ -194,7 +194,8 @@ jobs:
           tar -xzf "${archives[0]}" -C "$root"
           bad=0
           { echo "### $ARCH: glibc (floor $GLIBC_FLOOR) and libraries"; echo "| binary | newest glibc | missing libraries |"; echo "|---|---|---|"; } >> "$GITHUB_STEP_SUMMARY"
-          for name in filmcraft filmcraft-cli; do
+          # The programs themselves; bin/filmcraft and bin/filmcraft-cli are links to them.
+          for name in tokigami tokigami-cli; do
             bins=("$root"/*/bin/"$name")
             [ "${#bins[@]}" = 1 ] || { echo "::error::$name is not in the archive"; bad=1; continue; }
             b="${bins[0]}"

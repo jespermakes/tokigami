@@ -38,12 +38,13 @@ sha256sums_aarch64=('@SHA256_AARCH64@')
 
 package() {
   cd "tokigami-$_ver-linux-$CARCH"
-  # The editor finds filmcraft-cli beside itself, so both live in one folder.
-  install -Dm755 bin/filmcraft "$pkgdir/usr/lib/tokigami/filmcraft"
-  install -Dm755 bin/filmcraft-cli "$pkgdir/usr/lib/tokigami/filmcraft-cli"
+  # The editor finds its command line tool as filmcraft-cli beside itself, so bin/ goes in as
+  # packed: tokigami, tokigami-cli and the filmcraft, filmcraft-cli links to them, in one folder.
+  install -Dm755 bin/tokigami bin/tokigami-cli -t "$pkgdir/usr/lib/tokigami/bin/"
+  cp -P bin/filmcraft bin/filmcraft-cli "$pkgdir/usr/lib/tokigami/bin/"
   install -dm755 "$pkgdir/usr/bin"
-  ln -s /usr/lib/tokigami/filmcraft "$pkgdir/usr/bin/tokigami"
-  ln -s /usr/lib/tokigami/filmcraft-cli "$pkgdir/usr/bin/tokigami-cli"
+  ln -s /usr/lib/tokigami/bin/tokigami "$pkgdir/usr/bin/tokigami"
+  ln -s /usr/lib/tokigami/bin/tokigami-cli "$pkgdir/usr/bin/tokigami-cli"
 
   install -Dm644 share/applications/com.jespermakes.tokigami.desktop \
     "$pkgdir/usr/share/applications/com.jespermakes.tokigami.desktop"

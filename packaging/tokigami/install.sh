@@ -66,12 +66,23 @@ refresh_menus() {
         gtk-update-icon-cache -q -t "$ICONS" 2>/dev/null || true
     fi
 }
+# The editor and the command line tool of the release in DIR: bin/tokigami and bin/tokigami-cli,
+# or bin/filmcraft and bin/filmcraft-cli in releases up to v0.1.0, which have only those (so
+# --version v0.1.0 still installs). Prints nothing when DIR has neither.
+editor_in() {
+    if [ -x "$1/bin/tokigami" ]; then echo "$1/bin/tokigami"
+    elif [ -x "$1/bin/filmcraft" ]; then echo "$1/bin/filmcraft"; fi
+}
+cli_in() {
+    if [ -x "$1/bin/tokigami-cli" ]; then echo "$1/bin/tokigami-cli"
+    elif [ -x "$1/bin/filmcraft-cli" ]; then echo "$1/bin/filmcraft-cli"; fi
+}
 # The libraries the programs in DIR/bin load that this machine does not have, one per line.
 missing_libs() {
     command -v ldd >/dev/null 2>&1 || return 0
     local b
-    for b in "$1/bin/filmcraft" "$1/bin/filmcraft-cli"; do
-        [ -e "$b" ] && { ldd "$b" 2>/dev/null || true; }
+    for b in "$(editor_in "$1")" "$(cli_in "$1")"; do
+        [ -n "$b" ] && { ldd "$b" 2>/dev/null || true; }
     done | awk '/not found/ {print $1}' | sort -u
 }
 tell_missing() {
@@ -152,7 +163,7 @@ name="tokigami-$version-linux-$arch"
 
 current=""
 [ -L "$LIB/current" ] && current=$(basename "$(readlink "$LIB/current")")
-if [ "$current" = "$version" ] && [ -x "$LIB/releases/$version/bin/filmcraft" ]; then
+if [ "$current" = "$version" ] && [ -n "$(editor_in "$LIB/releases/$version")" ]; then
     # nothing to download, but the command, icons and launcher entry are written again (step 5):
     # a rerun is how a lost or broken launcher entry is repaired
     say "Tokigami $version is installed and current: nothing to download, repairing the launcher entry"
@@ -181,8 +192,8 @@ mkdir -p "$LIB/releases"
 rm -rf "$NEW"
 mkdir "$NEW"
 tar -xzf "$tmp/$name.tar.gz" -C "$NEW" --strip-components=1
-if [ ! -x "$NEW/bin/filmcraft" ] || [ ! -x "$NEW/bin/filmcraft-cli" ]; then
-    die "the archive has no bin/filmcraft and bin/filmcraft-cli. Nothing was installed."
+if [ -z "$(editor_in "$NEW")" ] || [ -z "$(cli_in "$NEW")" ]; then
+    die "the archive has no bin/tokigami and bin/tokigami-cli. Nothing was installed."
 fi
 missing=$(missing_libs "$NEW")
 if [ -n "$missing" ]; then
@@ -192,7 +203,7 @@ if [ -n "$missing" ]; then
     fi
     die "add them and run this again. Nothing was installed."
 fi
-"$NEW/bin/filmcraft" --version >/dev/null 2>&1 || die "the new build does not start here (try: tar -xzf $name.tar.gz && $name/bin/filmcraft --version). Your old version is still current."
+"$(editor_in "$NEW")" --version >/dev/null 2>&1 || die "the new build does not start here (try: tar -xzf $name.tar.gz && $name/bin/tokigami --version). Your old version is still current."
 rm -rf "$LIB/releases/$version"
 mv "$NEW" "$LIB/releases/$version"
 R="$LIB/releases/$version"
@@ -200,15 +211,19 @@ ln -sfn "releases/$version" "$LIB/.current.new"
 mv -T "$LIB/.current.new" "$LIB/current"
 fi
 
-# 5. Command, icon, launcher entry, file type.
+# 5. Command, icon, launcher entry, file type. The command and the link go through current, under
+# the names this release has (bin/tokigami, or bin/filmcraft up to v0.1.0); every run writes them
+# again, so going back to v0.1.0 and forward again both leave them right.
+editor=$(basename "$(editor_in "$R")")
+cli=$(basename "$(cli_in "$R")")
 mkdir -p "$BIN" "$APPS"
 cat > "$BIN/.tokigami.new" <<EOF
 #!/bin/sh
 # Start Tokigami (written by install.sh; a second run of it updates the program).
-exec "$LIB/current/bin/filmcraft" "\$@"
+exec "$LIB/current/bin/$editor" "\$@"
 EOF
 chmod +x "$BIN/.tokigami.new" && mv -f "$BIN/.tokigami.new" "$BIN/tokigami"
-ln -sfn "$LIB/current/bin/filmcraft-cli" "$BIN/tokigami-cli"
+ln -sfn "$LIB/current/bin/$cli" "$BIN/tokigami-cli"
 if [ -d "$R/share/icons/hicolor" ]; then
     mkdir -p "$ICONS"
     cp -r "$R/share/icons/hicolor/." "$ICONS/"

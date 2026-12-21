@@ -11,6 +11,9 @@
 # first and stops the build when CHANGELOG.md, crates/time/src/hyprcut_app.rs, the PKGBUILD or the
 # --tag say something else. <arch> is `uname -m` (x86_64 or aarch64).
 #
+# The archive holds the programs as bin/tokigami and bin/tokigami-cli; cargo still builds them as
+# filmcraft and filmcraft-cli (the crate names).
+#
 # --prebuilt DIR (or TOKIGAMI_PREBUILT_DIR=DIR) packs the filmcraft and filmcraft-cli already in DIR
 # and does not run cargo: a quick way to try the packaging into a scratch folder. They must be built
 # from this tree for this machine; the archive's COMMIT says which commit the tree was on, not the
@@ -61,8 +64,16 @@ STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 D="$STAGE/$NAME"
 mkdir -p "$D/bin" "$D/share/applications"
-install -m 755 "$BINDIR/filmcraft" "$BINDIR/filmcraft-cli" "$D/bin/"
-strip "$D/bin/filmcraft" "$D/bin/filmcraft-cli" 2>/dev/null || true
+install -m 755 "$BINDIR/filmcraft" "$D/bin/tokigami"
+install -m 755 "$BINDIR/filmcraft-cli" "$D/bin/tokigami-cli"
+strip "$D/bin/tokigami" "$D/bin/tokigami-cli" 2>/dev/null || true
+# The old names stay as relative links, for two readers: the editor finds its command line tool as
+# filmcraft-cli beside its own executable (crates/ui-egui/src/hyprcut_agent.rs,
+# crates/engine/src/hyprcut_workflow.rs), and an install.sh from v0.1.0 or older (also when it is
+# used to roll back) starts bin/filmcraft. They go once the editor looks for tokigami-cli (an app
+# follow-up) and no supported install.sh reads bin/filmcraft.
+ln -s tokigami "$D/bin/filmcraft"
+ln -s tokigami-cli "$D/bin/filmcraft-cli"
 for png in "$SRC"/design/tokigami-logo/icons/png/*-apps-tokigami.png; do
     size=$(basename "$png" | cut -d- -f1)
     mkdir -p "$D/share/icons/hicolor/${size}x${size}/apps"
@@ -84,7 +95,7 @@ done
 echo "$VERSION" > "$D/VERSION"
 git -C "$SRC" rev-parse HEAD > "$D/COMMIT" 2>/dev/null || true
 
-said=$("$D/bin/filmcraft" --version 2>/dev/null) || { echo "build-release: the binary does not answer --version" >&2; exit 1; }
+said=$("$D/bin/tokigami" --version 2>/dev/null) || { echo "build-release: the binary does not answer --version" >&2; exit 1; }
 [ "$said" = "tokigami $VERSION" ] || { echo "build-release: --version says '$said', Cargo.toml says $VERSION (VERSION in crates/time/src/hyprcut_app.rs, or binaries from another tree)" >&2; exit 1; }
 
 tar -C "$STAGE" -czf "$OUT/$NAME.tar.gz" "$NAME"

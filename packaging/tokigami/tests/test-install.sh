@@ -12,8 +12,9 @@
 #   --installer FILE   test another copy of install.sh (default: the one in this tree)
 #
 # Covers: fresh install, a rerun that repairs the launcher entry, update, going back with
-# --version, a corrupted download, a release without SHA256SUMS, a --version that is not a
-# version, missing libraries in either program, the build-record check with and without gh, the
+# --version, a release from before the rename (only bin/filmcraft*, as v0.1.0) and going back to
+# it, a corrupted download, a release without SHA256SUMS, a --version that is not a version,
+# missing libraries in either program, the build-record check with and without gh, the
 # tokigami-cli link, the launcher entry and .tokigami file type, removal, and the install lines of
 # the README pasted into a terminal in one go. The missing-library cases need a C compiler (cc)
 # and are skipped without one. Exits 1 if any check fails.
@@ -28,7 +29,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --archive-dir) ARCHIVE_DIR=$(cd "${2:?--archive-dir needs a folder}" && pwd); shift 2 ;;
         --installer) INSTALL=$(cd "$(dirname "${2:?--installer needs a file}")" && pwd)/$(basename "$2"); shift 2 ;;
-        -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "test-install: unknown option $1 (try --help)" >&2; exit 2 ;;
     esac
 done
@@ -75,12 +76,19 @@ next_version() {  # next_version VERSION N: the patch number plus N, pre-release
 # --- the releases -----------------------------------------------------------------------------
 REL="$T/rel"
 mkdir -p "$REL"
-fake_tree() {  # fake_tree DIR VERSION: a release tree whose programs are shell scripts
-    local d=$1 v=$2
+fake_tree() {  # fake_tree DIR VERSION [old]: a release tree whose programs are shell scripts
+    # The layout build-release.sh packs: bin/tokigami and bin/tokigami-cli, and bin/filmcraft and
+    # bin/filmcraft-cli as relative links to them. With "old", the v0.1.0 layout: only bin/filmcraft*.
+    local d=$1 v=$2 editor=tokigami cli=tokigami-cli
+    [ "${3:-}" != old ] || { editor=filmcraft; cli=filmcraft-cli; }
     mkdir -p "$d/bin" "$d/share/applications" "$d/share/mime/packages" "$d/share/icons/hicolor/256x256/apps"
-    printf '#!/bin/sh\ncase "$1" in --version|-V) echo "tokigami %s" ;; *) echo "a stand-in for the editor" ;; esac\n' "$v" > "$d/bin/filmcraft"
-    printf '#!/bin/sh\ncase "$1" in --version|-V) echo "tokigami-cli %s" ;; *) echo "usage: tokigami-cli COMMAND" ;; esac\n' "$v" > "$d/bin/filmcraft-cli"
-    chmod +x "$d/bin/filmcraft" "$d/bin/filmcraft-cli"
+    printf '#!/bin/sh\ncase "$1" in --version|-V) echo "tokigami %s" ;; *) echo "a stand-in for the editor" ;; esac\n' "$v" > "$d/bin/$editor"
+    printf '#!/bin/sh\ncase "$1" in --version|-V) echo "tokigami-cli %s" ;; *) echo "usage: tokigami-cli COMMAND" ;; esac\n' "$v" > "$d/bin/$cli"
+    chmod +x "$d/bin/$editor" "$d/bin/$cli"
+    if [ "${3:-}" != old ]; then
+        ln -s tokigami "$d/bin/filmcraft"
+        ln -s tokigami-cli "$d/bin/filmcraft-cli"
+    fi
     cp "$ROOT/packaging/tokigami/com.jespermakes.tokigami.desktop" "$d/share/applications/"
     cp "$ROOT/packaging/tokigami/com.jespermakes.tokigami.mime.xml" "$d/share/mime/packages/com.jespermakes.tokigami.xml"
     cp "$ROOT/design/tokigami-logo/icons/png/256-apps-tokigami.png" "$d/share/icons/hicolor/256x256/apps/com.jespermakes.tokigami.png"
@@ -120,11 +128,16 @@ if [ -n "$ARCHIVE_DIR" ]; then
             sh -c "cd '$ARCHIVE_DIR' && grep ' install.sh\$' SHA256SUMS | sha256sum -c --quiet -"
     fi
     listing=$(tar -tzf "$src")
-    for f in bin/filmcraft bin/filmcraft-cli LICENSE-MIT LICENSE-APACHE NOTICE VERSION \
+    for f in bin/tokigami bin/tokigami-cli bin/filmcraft bin/filmcraft-cli LICENSE-MIT LICENSE-APACHE NOTICE VERSION \
              share/applications/com.jespermakes.tokigami.desktop share/mime/packages/com.jespermakes.tokigami.xml \
              share/icons/hicolor/256x256/apps/com.jespermakes.tokigami.png; do
         check "archive holds $f" has "$listing" "^tokigami-$v1-linux-$ARCH/$f\$"
     done
+    # tar -tv lists a link as "l... NAME -> TARGET": the old names must point at the new ones.
+    long=$(tar -tvzf "$src")
+    check "bin/filmcraft is a link to tokigami" has "$long" "^l.* tokigami-$v1-linux-$ARCH/bin/filmcraft -> tokigami\$"
+    check "bin/filmcraft-cli is a link to tokigami-cli" has "$long" "^l.* tokigami-$v1-linux-$ARCH/bin/filmcraft-cli -> tokigami-cli\$"
+    check "bin/tokigami is a file, not a link" has "$long" "^-.* tokigami-$v1-linux-$ARCH/bin/tokigami\$"
     if [ -f "$ROOT/THIRD_PARTY_NOTICES.md" ]; then
         check "archive holds THIRD_PARTY_NOTICES.md" has "$listing" "/THIRD_PARTY_NOTICES.md\$"
     fi
@@ -179,8 +192,9 @@ if said=$(env -i HOME="$H" PATH="$SB" "$H/.local/bin/tokigami" --version 2>&1); 
 else
     bad "tokigami --version: $said"
 fi
-check "tokigami-cli links to current/bin/filmcraft-cli" \
-    [ "$(readlink "$H/.local/bin/tokigami-cli")" = "$H/.local/lib/tokigami/current/bin/filmcraft-cli" ]
+check "tokigami-cli links to current/bin/tokigami-cli" \
+    [ "$(readlink "$H/.local/bin/tokigami-cli")" = "$H/.local/lib/tokigami/current/bin/tokigami-cli" ]
+check "tokigami starts current/bin/tokigami" grep -q "/current/bin/tokigami\"" "$H/.local/bin/tokigami"
 check "tokigami-cli answers --help" sh -c "env -i HOME='$H' PATH='$SB' '$H/.local/bin/tokigami-cli' --help >/dev/null 2>&1"
 check "desktop entry Exec is the absolute command" grep -q "^Exec=$H/.local/bin/tokigami %F\$" "$D"
 if command -v desktop-file-validate >/dev/null 2>&1; then
@@ -217,6 +231,28 @@ echo "== 4. --version goes back"
 out=$(run "$H" --version "$v1") || true
 check "back on $v1 (tag given without v)" [ "$(current_of "$H")" = "releases/$v1" ]
 
+echo "== 4b. a release from before the rename (only bin/filmcraft*, as v0.1.0) installs, and going back to it works"
+vold=0.0.1
+fake_tree "$T/tree-$vold/tokigami-$vold-linux-$ARCH" "$vold" old
+publish "$vold" "$T/tree-$vold"
+serve "v$v1" "v$v2" "v$vbad" "v$vnosums" "v$vold"
+HO="$T/home-old"
+out=$(run "$HO" --version "v$vold") || true
+check "old layout: fresh install" [ "$(current_of "$HO")" = "releases/$vold" ]
+check "old layout: tokigami starts current/bin/filmcraft" grep -q "/current/bin/filmcraft\"" "$HO/.local/bin/tokigami"
+check "old layout: tokigami --version answers" sh -c "env -i HOME='$HO' PATH='$SB' '$HO/.local/bin/tokigami' --version | grep -q 'tokigami $vold'"
+check "old layout: tokigami-cli links to current/bin/filmcraft-cli" \
+    [ "$(readlink "$HO/.local/bin/tokigami-cli")" = "$HO/.local/lib/tokigami/current/bin/filmcraft-cli" ]
+out=$(run "$H" --version "v$vold") || true
+check "rolled back from $v1 to $vold" [ "$(current_of "$H")" = "releases/$vold" ]
+check "rolled back: tokigami --version says $vold" sh -c "env -i HOME='$H' PATH='$SB' '$H/.local/bin/tokigami' --version | grep -q 'tokigami $vold'"
+check "rolled back: tokigami-cli answers" sh -c "env -i HOME='$H' PATH='$SB' '$H/.local/bin/tokigami-cli' --help >/dev/null 2>&1"
+out=$(run "$H" --version "v$v1") || true
+check "forward again to $v1" [ "$(current_of "$H")" = "releases/$v1" ]
+check "forward again: tokigami starts current/bin/tokigami" grep -q "/current/bin/tokigami\"" "$H/.local/bin/tokigami"
+check "forward again: tokigami-cli links to current/bin/tokigami-cli" \
+    [ "$(readlink "$H/.local/bin/tokigami-cli")" = "$H/.local/lib/tokigami/current/bin/tokigami-cli" ]
+
 echo "== 5. a corrupted download is refused and changes nothing"
 out=$(run "$H" --version "v$vbad") || true
 check "checksum mismatch refused" has "$out" "checksum mismatch"
@@ -247,9 +283,9 @@ if [ -n "$CC" ]; then
     "$CC" -shared -fPIC -o "$T/cc/libtokigami-test-missing.so" "$T/cc/lib.c"
     "$CC" -o "$T/cc/needs-missing" "$T/cc/main.c" -L"$T/cc" -ltokigami-test-missing
     vlib1=$(next_version "$v1" 4)    # the editor cannot load
-    d=$(derive "$vlib1"); cp "$T/cc/needs-missing" "$d/tokigami-$vlib1-linux-$ARCH/bin/filmcraft"; publish "$vlib1" "$d"
+    d=$(derive "$vlib1"); cp "$T/cc/needs-missing" "$d/tokigami-$vlib1-linux-$ARCH/bin/tokigami"; publish "$vlib1" "$d"
     vlib2=$(next_version "$v1" 5)    # the editor loads, the command line tool cannot
-    d=$(derive "$vlib2"); cp "$T/cc/needs-missing" "$d/tokigami-$vlib2-linux-$ARCH/bin/filmcraft-cli"; publish "$vlib2" "$d"
+    d=$(derive "$vlib2"); cp "$T/cc/needs-missing" "$d/tokigami-$vlib2-linux-$ARCH/bin/tokigami-cli"; publish "$vlib2" "$d"
     serve "v$v1" "v$v2" "v$vlib1" "v$vlib2"
 
     out=$(run "$H" --version "v$vlib1") || true

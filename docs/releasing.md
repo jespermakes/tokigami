@@ -72,7 +72,7 @@ Copy it into the release PR's description and tick it off there. The examples us
    ```
 
 9. **Try the draft's archive on a test machine.** `install.sh` only fetches published releases, so
-   unpack the downloaded archive and run the editor in its `bin/`: `--version` says `tokigami 0.2.0`; open
+   unpack the downloaded archive and run `bin/tokigami` from it: `--version` says `tokigami 0.2.0`; open
    a film, play it, cut, save, reopen. The install path itself was tried on the candidate, built
    from the same commit.
 10. **Publish** the draft. The README's install line now gives users this release. Run the install
