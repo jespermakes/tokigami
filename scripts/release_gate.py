@@ -177,9 +177,10 @@ def problems(root, github, sha, main):
             bad.append(f"commit {sha} is not on main (not an ancestor of {main})")
 
     def own_run():
-        runs = github.runs(sha)
+        # next can hold the same commit, and its run may be cancelled by a later push there.
+        runs = [r for r in github.runs(sha) if r.get("head_branch") == "main"]
         if not runs:
-            bad.append(f"{WORKFLOW} never ran on this commit (a pull request's run does not count)")
+            bad.append(f"{WORKFLOW} never ran on this commit on main (a pull request's run does not count)")
             return
         found = own_run_problems(runs[0], github.jobs(runs[0]))
         bad.extend(found)

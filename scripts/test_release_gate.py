@@ -44,9 +44,10 @@ class Fake(gate.GitHub):
         super().__init__("o/r")
         self.all = []
 
-    def run(self, sha, js, conclusion="success", status="completed", event="push"):
+    def run(self, sha, js, conclusion="success", status="completed", event="push", branch="main"):
         n = len(self.all) + 1
         self.all.append(({"id": n, "run_number": n, "head_sha": sha, "event": event, "status": status,
+                          "head_branch": branch,
                           "conclusion": conclusion, "html_url": f"run-{n}"}, js))
 
     def get(self, path):
@@ -91,6 +92,14 @@ class Gate(unittest.TestCase):
     def test_a_commit_whose_own_run_built_is_allowed(self):
         self.hub.run(self.source, jobs())
         self.allowed(self.source)
+
+    def test_only_the_run_on_main_speaks_for_the_commit_itself(self):
+        self.hub.run(self.source, jobs())
+        self.hub.run(self.source, jobs(), conclusion="cancelled", branch="next")
+        self.allowed(self.source)
+        self.hub = Fake()
+        self.hub.run(self.source, jobs(), branch="next")
+        self.refused(self.source, "never ran on this commit on main")
 
     def test_green_checks_that_built_nothing_are_refused(self):
         for js in (NOT_BUILT, ARM_SKIPPED):
