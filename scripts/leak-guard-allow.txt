@@ -67,3 +67,4 @@ vendor/forks/egui/eframe/src/web/web_logger.rs home path  # upstream fork: autho
 vendor/forks/egui/egui/src/callstack.rs home path  # upstream fork: author credit or example path
 vendor/forks/winit/winit/Cargo.toml personal email  # upstream fork: author credit or example path
 vendor/forks/winprint.rs/winprint/Cargo.toml personal email  # upstream fork: author credit or example path
+vendor/forks/winit/winit/docs/egui-037-migration-plan.md home path  # upstream winit fork doc (another machine's paths), in the import commit and left out since
