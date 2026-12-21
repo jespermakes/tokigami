@@ -234,7 +234,7 @@ fn main() -> eframe::Result {
     let mut launch = match args::parse(arguments.clone()) {
         Ok(Cli::Run(l)) => l,
         Ok(Cli::Help) => {
-            tell(args::USAGE, false);
+            tell(&filmcraft_time::hyprcut_app::renamed(args::USAGE), false); // Hyprcut fork: our command name
             return Ok(());
         }
         Ok(Cli::Version) => {

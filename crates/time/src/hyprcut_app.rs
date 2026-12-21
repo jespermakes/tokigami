@@ -67,7 +67,29 @@ pub fn renamed(text: &str) -> std::borrow::Cow<'_, str> {
     if !ours() || !(text.contains(UPSTREAM) || text.contains("filmcraft")) {
         return text.into();
     }
-    commands_renamed(&text.replace(UPSTREAM, HYPRCUT)).into()
+    commands_renamed(&upstream_renamed(text)).into()
+}
+
+/// Phrases that keep FilmCraft's name: its people and the fork's credit to it, and Save a
+/// FilmCraft Copy, which writes a file for FilmCraft and so names it.
+pub const KEPT: [&str; 4] = ["FilmCraft contributors", "FilmCraft authors", "FilmCraft (storytold/filmcraft)", "FilmCraft Copy"];
+
+/// "FilmCraft" as "Tokigami", except inside a [`KEPT`] phrase.
+fn upstream_renamed(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(UPSTREAM) {
+        out.push_str(&rest[..at]);
+        let tail = &rest[at..];
+        let (put, len) = match KEPT.iter().find(|k| tail.starts_with(**k)) {
+            Some(kept) => (*kept, kept.len()),
+            None => (HYPRCUT, UPSTREAM.len()),
+        };
+        out.push_str(put);
+        rest = &tail[len..];
+    }
+    out.push_str(rest);
+    out
 }
 
 /// Every whole-word `filmcraft` or `filmcraft-cli` command in `text`, as ours.
@@ -115,6 +137,13 @@ mod tests {
         assert_eq!(name(), UPSTREAM);
         assert_eq!(renamed("FilmCraft 1.0"), "FilmCraft 1.0");
         assert_eq!(version_line("filmcraft-cli", "0.21.1"), "filmcraft-cli 0.21.1");
+    }
+
+    /// FilmCraft's people, the credit and Save a FilmCraft Copy keep the name; the app's name changes.
+    #[test]
+    fn kept_phrases_keep_the_name() {
+        assert_eq!(upstream_renamed("FilmCraft could not save. Use Save a FilmCraft Copy…"), "Tokigami could not save. Use Save a FilmCraft Copy…");
+        assert_eq!(upstream_renamed("by the FilmCraft authors"), "by the FilmCraft authors");
     }
 
     /// The commands a user types are renamed; paths, identifiers and URIs that hold the word are not.

@@ -45,7 +45,7 @@ fn failure_message_for(error: &str, failed: &[(Mode, String)], log: Option<&Path
     if let Some(log) = log {
         msg.push_str(&format!("\nDetails are in {}", log.display()));
     }
-    msg
+    filmcraft_time::hyprcut_app::renamed(&msg).into_owned() // Hyprcut fork: our name
 }
 
 /// Use an interop-capable Vulkan device when the Linux NVDEC preview is enabled.

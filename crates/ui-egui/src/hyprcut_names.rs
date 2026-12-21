@@ -38,7 +38,7 @@ const OURS: &str = filmcraft_time::hyprcut_app::HYPRCUT;
 /// Phrases that name FilmCraft's people, or the fork's credit to it, not this app: they keep their
 /// name (it is their credit). The credit's line also reaches the access tree through [`shown`],
 /// so a screen reader would otherwise read "a fork of Tokigami".
-const KEPT: [&str; 3] = ["FilmCraft contributors", "FilmCraft authors", "FilmCraft (storytold/filmcraft)"];
+const KEPT: [&str; 4] = filmcraft_time::hyprcut_app::KEPT;
 
 /// `text` with FilmCraft's name replaced by ours. Pure: it does not look at the skin switch.
 /// Borrowed when there is nothing to change.
@@ -617,6 +617,8 @@ mod tests {
     fn hyprcut_names_keep_the_credit_to_filmcrafts_people() {
         assert_eq!(rename("FilmCraft contributors"), "FilmCraft contributors");
         assert_eq!(rename("Made in FilmCraft by FilmCraft contributors"), "Made in Tokigami by FilmCraft contributors");
+        // the menu item writes a file for FilmCraft, so it names FilmCraft (21 Dec: it read Tokigami)
+        assert_eq!(rename("Save a FilmCraft Copy…"), "Save a FilmCraft Copy…");
         for credit in CREDIT_LINES.into_iter().chain([CREDIT]) {
             assert_eq!(rename(credit), credit, "the credit keeps FilmCraft's name");
         }
