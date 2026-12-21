@@ -8,19 +8,51 @@ Prints one line: `all`, `none`, or the member names separated by spaces (pass ea
 `all` when a changed file belongs to no member (Cargo.lock, the root Cargo.toml, the toolchain,
 CI, assets/, design/, tools/, docs/ that code embeds ...): those can reach any crate.
 
+    scripts/ci_select.py --base origin/main [--head HEAD] --plan
+
+`--plan` needs no cargo: it prints one JSON line {"rust": true|false, "arch_sensitive": true|false}
+for the workflow's `changes` job, so the job and the test selection classify paths with the same
+rules (INERT_*, `docs_only`). `rust` false means nothing a build or test reads changed.
+`arch_sensitive` means the change can behave differently on aarch64 (toolchain, lock file, the
+platform crate, build scripts, SIMD code, the CI workflow itself): such a PR into next builds
+aarch64 too.
+
 Known gap: a member that reads another member's files without depending on it (a test fixture
 path) is not selected when only those files change. Pushes to main and next run every test.
 """
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 
-# Changed paths that no build or test reads: they select nothing on their own.
-INERT_PREFIXES = ("site/", ".github/ISSUE_TEMPLATE/")
+# Changed paths that no build or test reads: they select nothing on their own, unless Rust code
+# embeds them (include_str!, a build script), which `embedded` checks.
+INERT_PREFIXES = ("site/", "docs/", ".github/ISSUE_TEMPLATE/")
 INERT_FILES = {".github/release.yml", ".github/pull_request_template.md",
-               ".github/workflows/tokigami-release.yml"}
+               ".github/workflows/tokigami-release.yml", "NOTICE"}
+# Paths whose change can behave differently on aarch64 than on x86_64.
+ARCH_PREFIXES = (".cargo/", "crates/platform/", "packaging/")
+ARCH_FILES = {"Cargo.lock", "Cargo.toml", "rust-toolchain.toml", ".github/workflows/tokigami-ci.yml"}
+ARCH_WORDS = re.compile(r"(?i)(?<![a-z])(simd|neon|aarch64|arm64|x86(_64)?|sse\d*|avx\d*)(?![a-z])")
+
+
+def docs_only(p, embedded=lambda p: False):
+    """PATH is read by no build or test: docs, the site, licences, GitHub's own templates."""
+    inert = (p in INERT_FILES or p.startswith(INERT_PREFIXES) or (p.startswith("LICENSE-") and "/" not in p)
+             or (p.endswith(".md") and "/src/" not in p))
+    return inert and not embedded(p)
+
+
+def arch_sensitive(p):
+    return (p in ARCH_FILES or p.startswith(ARCH_PREFIXES) or os.path.basename(p) == "build.rs"
+            or bool(ARCH_WORDS.search(p)))
+
+
+def plan(changed, embedded=lambda p: False):
+    return {"rust": any(not docs_only(p, embedded) for p in changed),
+            "arch_sensitive": any(arch_sensitive(p) for p in changed)}
 
 
 def owners(members, path):
@@ -51,9 +83,7 @@ def select(changed, members, graph, embedded=lambda p: False):
     """'all', 'none' or a sorted list of member names."""
     seeds = set()
     for p in changed:
-        if p in INERT_FILES or p.startswith(INERT_PREFIXES):
-            continue
-        if ((p.endswith(".md") and "/src/" not in p) or p.startswith("docs/")) and not embedded(p):
+        if docs_only(p, embedded):
             continue
         m = owners(members, p)
         if m is None:
@@ -79,17 +109,24 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
     ap.add_argument("--head", default="HEAD")
+    ap.add_argument("--plan", action="store_true", help="print the changes job's JSON (no cargo)")
     a = ap.parse_args(argv)
     root = subprocess.run(["git", "rev-parse", "--show-toplevel"], check=True, capture_output=True,
                           text=True).stdout.strip()
     git = lambda *x: subprocess.run(["git", *x], cwd=root, check=True, capture_output=True, text=True).stdout
     mb = git("merge-base", a.base, a.head).strip()
     changed = [p for p in git("diff", "-z", "--name-only", mb, a.head).split("\0") if p]
-    members, graph = metadata(root)
 
     def embedded(p):
-        r = subprocess.run(["git", "grep", "-qF", os.path.basename(p), a.head, "--", "*.rs"], cwd=root)
+        r = subprocess.run(["git", "grep", "-qF", "-e", os.path.basename(p), a.head, "--", "*.rs"], cwd=root)
         return r.returncode == 0
+
+    if a.plan:
+        for p in changed:
+            print(("source: " if not docs_only(p, embedded) else "docs: ") + p, file=sys.stderr)
+        print(json.dumps(plan(changed, embedded)))
+        return 0
+    members, graph = metadata(root)
 
     result = select(changed, members, graph, embedded)
     print(result if isinstance(result, str) else " ".join(result))

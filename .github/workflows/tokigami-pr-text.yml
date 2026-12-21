@@ -1,0 +1,38 @@
+name: tokigami-pr-text
+
+# When a PR's title or body is edited, scan the new text with the leak guard as it is on the base
+# branch. tokigami-ci scans the text when a PR opens or gets new commits; an edit starts no CI run,
+# so without this an edited body would never be checked. A few seconds, no build, no secrets.
+
+on:
+  pull_request:
+    branches: [main, next]
+    types: [edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tokigami-pr-text-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-text:
+    name: pr text
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Scan the title and body
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$PR_TITLE" > "$RUNNER_TEMP/pr-title"
+          printf '%s\n' "$PR_BODY" > "$RUNNER_TEMP/pr-body"
+          python3 scripts/leak_guard.py --base HEAD --head HEAD --text "$RUNNER_TEMP/pr-title" --text "$RUNNER_TEMP/pr-body"

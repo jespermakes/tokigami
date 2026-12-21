@@ -143,24 +143,57 @@ Label the PR `feature`, `fix`, `docs` or `upstream`, so it lands in the right gr
 
 | Check | Run it yourself first |
 |---|---|
-| fmt | `cargo fmt --check` |
+| fmt | `cargo fmt --check` and `cargo xtask layers` |
 | clippy | `cargo clippy -p <crate> --all-targets -- -D warnings` |
 | tests | `cargo nextest run -p <crate> --no-fail-fast` (or `cargo test -p <crate>`) |
 | leak guard | `scripts/leak-guard.sh` (also installs as a pre-push hook: `scripts/leak-guard.sh --install`) |
-| workflows | only `tokigami-*` files under `.github/workflows/` |
+| workflows | `python3 scripts/ci_workflow_policy.py`, `shellcheck -S warning scripts/*.sh`, `actionlint` |
 
-CI runs fmt, clippy and the tests for the crates your change reaches and what depends on them.
-On a PR, clippy and the tests build on Linux x86_64; Linux aarch64 builds after the merge, on the
-push to `next`, because people run Tokigami on ARM machines, Apple Silicon Macs with Linux among
-them. A draft PR gets only the cheap checks (fmt, leak guard, workflows); clippy and the tests
-build when you mark it ready for review. A newer push cancels the older run on the same branch.
-CI time is limited, so run the checks for your crates locally before you push, and keep a PR a
-draft until it is ready.
+`scripts/ci_local.sh` runs all of them at once for your branch, the way CI does.
+
+CI runs fmt, clippy and the tests for the crates your change reaches and what depends on them;
+a push to `next` or `main` checks the whole workspace and runs the doctests. Linux aarch64 builds
+on every push to `next` and `main`, on PRs into `main`, and on PRs into `next` that touch what can
+differ on ARM (the toolchain, `Cargo.lock`, `crates/platform`, build scripts, SIMD code, CI). On
+other PRs into `next` the aarch64 jobs show as skipped, not passed; a red aarch64 run on `next`
+opens an issue, and nothing else merges into `next` until a fix from a branch named `repair/...`
+is in.
+
+- **A draft PR** runs the cheap checks (fmt, leak guard, workflows). Its clippy and test checks
+  are red on purpose: nothing was built. Mark it ready for review and a fresh run builds.
+- **The budget job** refuses to build when this repository's CI already ran a lot today (several
+  runs at once, or many heavy runs in the hour or the day). The build checks then go red with
+  "the CI budget is spent": push again later. A maintainer can run the workflow by hand with
+  `budget_override` and says why in the PR.
+- **A newer push cancels the older run** on the same branch (`main` excepted). A push run compares
+  with the last green run on its branch, so nothing a cancelled run did not prove is skipped.
+- **assets** and **licences** run when assets or dependencies change (`cargo xtask assets`,
+  `cargo deny check licenses` with `deny.toml`). They are not required yet.
+- When you edit a PR's title or body, `tokigami-pr-text` scans the new text.
+
+CI time is limited for everyone, so run the checks for your crates locally before you push, push
+once with your commits batched, and keep a PR a draft until it is ready.
 
 - Say in the PR what ran and what did not. Never report a check that did not run as passed.
 - Never delete, weaken, skip or `#[ignore]` a test to make a check pass.
 - Fix what a lint reports; do not silence it.
 - Docs-only PRs skip the tests.
+
+### Keeping CI within limits (both maintainers)
+
+GitHub can switch Actions off for a whole account after a burst of runs.
+The budget job is the repository's own brake for every way a run starts. On top of it:
+
+- Merge one PR into `next`, let its run on `next` finish, then merge the next one.
+- Never re-run a failed run before reading its log; at most one re-run per PR.
+- Mark a PR ready only when it is done; open at most a few PRs an hour.
+
+### When CI cannot run
+
+If Actions is off (an account block or an outage), no PR can merge: both branches require the
+seven checks. Run `scripts/ci_local.sh` on an x86_64 and on an aarch64 machine and paste both
+records into the PR. Only the repository owner decides whether to merge on them, by relaxing the
+required checks for that one PR and putting them back right after, and says so in the PR.
 
 ## What never goes into the repo
 

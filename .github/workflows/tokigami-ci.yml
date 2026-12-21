@@ -1,25 +1,36 @@
 name: tokigami-ci
 
-# Every pull request into next or main, and every push to them. Our own recipe (no shared gate):
-#   changes          is this docs only? (then the Rust jobs pass without building)
-#   fmt              cargo fmt --check
-#   clippy (ARCH)    cargo clippy --workspace --all-targets -- -D warnings
-#   test (ARCH)      cargo nextest on the members a PR touches and their dependents
-#                    (scripts/ci_select.py); pushes to main and next test the whole workspace
-#   leak guard       scripts/leak-guard.sh on what the change adds
-#   workflows        only tokigami-* files in .github/workflows
-# ARCH is x86_64 (ubuntu-24.04) and aarch64 (ubuntu-24.04-arm); both are required.
+# Every pull request into next or main, and every push to them. Our own recipe (no shared gate).
+#
 # Required checks, stable names (rename only together with the branch rules):
 #   fmt, clippy (x86_64), clippy (aarch64), test (x86_64), test (aarch64), leak guard, workflows
-# The Rust jobs always run, so their names always report; on a docs-only change every step after
-# the first is skipped and the job passes. Caches are saved by pushes to main and next only;
-# pull requests restore them.
-# Kept light, so a burst of pushes does not cost hours of runners:
-#   - a draft PR runs only changes, fmt, leak guard and workflows; clippy and test build when it
-#     is marked ready for review (that event starts a fresh run)
-#   - on a PR, clippy and test build on x86_64 only; aarch64 builds on the push to next or main
-#     after the merge (the job still reports, so the required check names stay)
-#   - a newer run on the same branch cancels the older one, next included; main runs to the end
+#
+#   budget           refuses to build when this workflow already used its share of runners today
+#                    (scripts/ci_budget.py); a maintainer can skip it with a manual run
+#   changes          what changed since the last green run on the branch, or since the PR's base:
+#                    rust (anything a build reads), arm (build aarch64 too), assets, deps
+#   fmt              cargo fmt --check, cargo xtask layers
+#   clippy (ARCH)    clippy -D warnings: on a PR the members it reaches (scripts/ci_select.py),
+#                    on a push the whole workspace
+#   test (ARCH)      cargo nextest on the same members; pushes test the whole workspace and run the
+#                    doctests (x86_64); x86_64 also runs the keyboard and dialog tests with the
+#                    accessibility tree on demand, the setting people actually use
+#   leak guard       scripts/leak_guard.py on what the change adds, with the allowlist of the base
+#   workflows        actionlint, scripts/ci_workflow_policy.py, shellcheck
+#   assets, licences not required yet: cargo xtask assets when assets change; cargo deny when
+#                    dependencies change
+#
+# Every job that builds starts with an Admission step. It turns three cases red, never green:
+# the changes job did not classify the change, the PR is a draft (nothing built yet; marking it
+# ready starts a fresh run), or the budget is spent. A docs-only change passes without building.
+#
+# aarch64 builds on every push to next and main, on every PR into main, and on PRs into next that
+# touch what can differ on ARM (scripts/ci_select.py arch_sensitive). Otherwise the aarch64 jobs
+# are skipped and show as skipped, not as passed; a red aarch64 run on next opens an issue.
+#
+# A newer run on the same branch or PR cancels the older one, main excepted. A push compares with
+# the last green push run on its branch, not with the commit before it, so a docs push that cancels
+# a source run still builds what the cancelled run did not prove.
 
 on:
   pull_request:
@@ -28,54 +39,99 @@ on:
   push:
     branches: [main, next]
   workflow_dispatch:
+    inputs:
+      budget_override:
+        description: "Build even when the CI budget is spent (maintainers only; say why in the PR)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
-# A newer run on the same branch or PR cancels the older one; main runs to the end.
 concurrency:
   group: tokigami-ci-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  budget:
+    name: budget
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Within today's CI budget?
+        if: ${{ inputs.budget_override != true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: python3 scripts/ci_budget.py --repo "$REPO" --run-id "$RUN_ID"
+      - name: Budget skipped by hand
+        if: ${{ inputs.budget_override == true }}
+        run: echo "::warning::the CI budget check was skipped by a manual run (budget_override)"
+
   changes:
     name: changes
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
     outputs:
       rust: ${{ steps.classify.outputs.rust }}
+      arm: ${{ steps.classify.outputs.arm }}
+      assets: ${{ steps.classify.outputs.assets }}
+      deps: ${{ steps.classify.outputs.deps }}
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
         with:
           fetch-depth: 0
           persist-credentials: false
       - id: classify
-        name: Docs only?
+        name: What changed
         env:
           EVENT: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
-          BEFORE: ${{ github.event.before }}
+          REF_NAME: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          base=""
           if [ "$EVENT" = pull_request ]; then
             base="$(git merge-base "origin/$BASE_REF" HEAD)"
-          elif [ "$EVENT" = push ] && [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            base="$BEFORE"
-          else
-            echo "rust=true" >> "$GITHUB_OUTPUT"; echo "not a PR or a known push: build"; exit 0
+          elif [ "$EVENT" = push ]; then
+            # The last push run on this branch that went green: everything up to it is proven.
+            green="$(gh api "repos/$REPO/actions/workflows/tokigami-ci.yml/runs?branch=$REF_NAME&event=push&status=success&per_page=1" \
+              --jq '.workflow_runs[0].head_sha // empty' || true)"
+            if [ -n "$green" ] && git merge-base --is-ancestor "$green" HEAD 2>/dev/null; then
+              base="$green"; echo "compared with the last green run on $REF_NAME: $green"
+            fi
           fi
-          rust=false
-          while IFS= read -r -d '' f; do
-            case "$f" in
-              docs/*|site/*|*.md|LICENSE-*|NOTICE|.github/release.yml|.github/ISSUE_TEMPLATE/*|.github/workflows/tokigami-release.yml)
-                # A doc that Rust code embeds (include_str!, a build script) is source.
-                if git grep -qF -- "$(basename "$f")" -- '*.rs'; then
-                  echo "source (embedded): $f"; rust=true
-                fi ;;
-              *) echo "source: $f"; rust=true ;;
-            esac
-          done < <(git diff -z --name-only "$base" HEAD)
-          echo "rust=$rust" | tee -a "$GITHUB_OUTPUT"
+          if [ -z "$base" ]; then
+            echo "no proven base (a manual run, or no green run on this branch yet): build everything"
+            { echo "rust=true"; echo "arm=true"; echo "assets=true"; echo "deps=true"; } | tee -a "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          plan="$(python3 scripts/ci_select.py --base "$base" --head HEAD --plan)"
+          echo "plan: $plan"
+          rust="$(jq -r .rust <<<"$plan")"
+          sensitive="$(jq -r .arch_sensitive <<<"$plan")"
+          arm=false
+          if [ "$rust" = true ] && { [ "$EVENT" != pull_request ] || [ "$BASE_REF" = main ] || [ "$sensitive" = true ]; }; then
+            arm=true
+          fi
+          changed="$(git diff --name-only "$base" HEAD)"
+          assets=false; deps=false
+          grep -qE '^(assets/|design/|docs/brand/|ATTRIBUTION\.md$)|\.attribution$' <<<"$changed" && assets=true
+          grep -qE '(^|/)Cargo\.(toml|lock)$|^deny\.toml$' <<<"$changed" && deps=true
+          { echo "rust=$rust"; echo "arm=$arm"; echo "assets=$assets"; echo "deps=$deps"; } | tee -a "$GITHUB_OUTPUT"
 
   leak-guard:
     name: leak guard
@@ -86,10 +142,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Test the guard
+      - name: Test the guard and the CI scripts
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
-      - name: Fetch upstream FilmCraft (its commits are not ours to scan)
-        run: git fetch --no-tags --quiet https://github.com/storytold/filmcraft.git +main:refs/remotes/upstream/main
       - name: Scan what the change adds
         env:
           EVENT: ${{ github.event_name }}
@@ -99,20 +153,33 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           set -euo pipefail
+          # The last FilmCraft commit Tokigami merged: its history is FilmCraft's, not ours to scan.
+          # A fixed commit in our own history, so no run fetches storytold/filmcraft.
+          boundary=27a5053933d95fa2d1ca2ce350c752cb34b85292
           extra=()
           if [ "$EVENT" = pull_request ]; then
-            base="origin/$BASE_REF"
+            base="origin/$BASE_REF"; trusted="origin/$BASE_REF"
             printf '%s\n' "$PR_TITLE" > "$RUNNER_TEMP/pr-title"
             printf '%s\n' "$PR_BODY" > "$RUNNER_TEMP/pr-body"
             extra=(--text "$RUNNER_TEMP/pr-title" --text "$RUNNER_TEMP/pr-body")
             head=HEAD^2  # the PR head, not GitHub's test merge
             git cat-file -e "$head" 2>/dev/null || head=HEAD
           elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            base="$BEFORE"; head=HEAD
+            base="$BEFORE"; trusted="$BEFORE"; head=HEAD
           else
-            base="HEAD~1"; head=HEAD
+            base="HEAD~1"; trusted="HEAD~1"; head=HEAD
           fi
-          scripts/leak-guard.sh --base "$base" --head "$head" --exclude refs/remotes/upstream/main "${extra[@]}"
+          # The allowlist and the guard come from the branch the change goes into, so a change
+          # cannot widen its own exceptions (new entries need an exact path and a fingerprint).
+          git show "$trusted:scripts/leak-guard-allow.txt" > "$RUNNER_TEMP/allow-base.txt" 2>/dev/null \
+            || : > "$RUNNER_TEMP/allow-base.txt"
+          guard=scripts/leak_guard.py
+          if git show "$trusted:scripts/leak_guard.py" > "$RUNNER_TEMP/leak_guard.py" 2>/dev/null \
+            && grep -q -- '--base-allow' "$RUNNER_TEMP/leak_guard.py"; then
+            guard="$RUNNER_TEMP/leak_guard.py"; echo "scanning with the guard as it is on $trusted"
+          fi
+          python3 "$guard" --base "$base" --head "$head" --exclude "$boundary" \
+            --allow scripts/leak-guard-allow.txt --base-allow "$RUNNER_TEMP/allow-base.txt" "${extra[@]}"
 
   workflows:
     name: workflows
@@ -122,60 +189,88 @@ jobs:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
         with:
           persist-credentials: false
-          sparse-checkout: .github
-      - name: Only tokigami-* workflows
-        # An upstream sync must not bring FilmCraft's own workflows (they need its secrets and
-        # runners). Strict on the whole folder: main has none of FilmCraft's today.
+          sparse-checkout: |
+            .github
+            scripts
+            packaging
+      - name: Workflow policy (names, pinned actions, triggers, permissions, timeouts)
+        run: python3 scripts/ci_workflow_policy.py .github/workflows
+      - name: actionlint
         run: |
           set -euo pipefail
-          bad=0
-          for f in .github/workflows/*; do
-            [ -e "$f" ] || continue
-            case "$(basename "$f")" in
-              tokigami-*.yml|tokigami-*.yaml) echo "ok: $f" ;;
-              *) echo "::error file=$f::not a tokigami-* workflow; delete it (upstream syncs keep ours only)"; bad=1 ;;
-            esac
-          done
-          exit $bad
+          v=1.7.12
+          sum=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+          curl -fsSL -o "$RUNNER_TEMP/actionlint.tgz" \
+            "https://github.com/rhysd/actionlint/releases/download/v$v/actionlint_${v}_linux_amd64.tar.gz"
+          echo "$sum  $RUNNER_TEMP/actionlint.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/actionlint.tgz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
+      - name: shellcheck
+        run: shellcheck -S warning scripts/*.sh packaging/tokigami/*.sh
 
   fmt:
     name: fmt
     needs: changes
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      RUST: ${{ needs.changes.outputs.rust }}
     steps:
+      - name: Admission
+        env:
+          CHANGES: ${{ needs.changes.result }}
+        run: |
+          case "$CHANGES:$RUST" in
+            success:true|success:false) ;;
+            *) echo "::error::the changes job did not classify this change (result $CHANGES, rust '$RUST'); nothing was checked"; exit 1 ;;
+          esac
+          [ "$RUST" = true ] || echo "docs only: nothing to format"
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
-        if: needs.changes.outputs.rust == 'true'
+        if: env.RUST == 'true'
         with:
           persist-credentials: false
-      - if: needs.changes.outputs.rust == 'true'
+      - if: env.RUST == 'true'
         run: cargo fmt --check
-      - if: needs.changes.outputs.rust != 'true'
-        run: echo "docs-only change, nothing to format"
+      - name: Layers (nothing below L5 depends on the UI)
+        if: env.RUST == 'true'
+        run: cargo xtask layers
 
-  clippy:
-    name: clippy (${{ matrix.arch }})
-    needs: changes
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { arch: x86_64, os: ubuntu-24.04 }
-          - { arch: aarch64, os: ubuntu-24.04-arm }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
+  clippy-x86_64:
+    name: clippy (x86_64)
+    needs: [changes, budget]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
     env:
-      # 'skip' on a draft PR, and for aarch64 on any PR (see the top of this file).
-      RUST: ${{ (github.event_name == 'pull_request' && (github.event.pull_request.draft || matrix.arch == 'aarch64')) && 'skip' || needs.changes.outputs.rust }}
+      RUST: ${{ needs.changes.outputs.rust }}
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: "0"
       CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
-      - if: env.RUST != 'true'
-        run: echo "no build here (RUST=$RUST), because it is docs only, a draft PR, or aarch64 on a PR"
+      - name: Admission
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          BUDGET: ${{ needs.budget.result }}
+          DRAFT: ${{ github.event.pull_request.draft == true }}
+        run: |
+          case "$CHANGES:$RUST" in
+            success:true|success:false) ;;
+            *) echo "::error::the changes job did not classify this change (result $CHANGES, rust '$RUST'); nothing was checked"; exit 1 ;;
+          esac
+          if [ "$RUST" != true ]; then echo "docs only: nothing to build"; exit 0; fi
+          if [ "$DRAFT" = true ]; then
+            echo "::error::draft PR: this check has not built anything, so it is red on purpose. Mark the PR ready for review to build."
+            exit 1
+          fi
+          if [ "$BUDGET" != success ]; then
+            echo "::error::the CI budget is spent or could not be read (budget job: $BUDGET); nothing was built. Push again later."
+            exit 1
+          fi
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
         if: env.RUST == 'true'
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Build packages
         if: env.RUST == 'true'
@@ -190,39 +285,154 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         if: env.RUST == 'true'
         with:
-          shared-key: clippy-${{ matrix.arch }}
+          shared-key: clippy-x86_64
           save-if: ${{ github.event_name == 'push' }}
+      - name: Which members
+        id: select
+        if: env.RUST == 'true'
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = pull_request ]; then
+            sel=$(python3 scripts/ci_select.py --base "origin/$BASE_REF" --head HEAD)
+          else
+            sel=all
+          fi
+          echo "selected: $sel"
+          echo "selected ($RUNNER_ARCH): $sel" >> "$GITHUB_STEP_SUMMARY"
+          echo "members=$sel" >> "$GITHUB_OUTPUT"
       - name: clippy
         if: env.RUST == 'true'
-        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+        env:
+          MEMBERS: ${{ steps.select.outputs.members }}
+        run: |
+          set -euo pipefail
+          case "$MEMBERS" in
+            none) echo "no member is reached by this change"; exit 0 ;;
+            all) sel=(--workspace) ;;
+            *) sel=(); for m in $MEMBERS; do sel+=(-p "$m"); done ;;
+          esac
+          cargo clippy "${sel[@]}" --all-targets --locked -- -D warnings
 
-  test:
-    name: test (${{ matrix.arch }})
-    needs: changes
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { arch: x86_64, os: ubuntu-24.04 }
-          - { arch: aarch64, os: ubuntu-24.04-arm }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 150
+  clippy-aarch64:
+    name: clippy (aarch64)
+    needs: [changes, budget]
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.arm != 'false' || github.event.pull_request.draft == true) }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 75
     env:
-      # 'skip' on a draft PR, and for aarch64 on any PR (see the top of this file).
-      RUST: ${{ (github.event_name == 'pull_request' && (github.event.pull_request.draft || matrix.arch == 'aarch64')) && 'skip' || needs.changes.outputs.rust }}
+      RUST: ${{ needs.changes.outputs.rust }}
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - name: Admission
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          BUDGET: ${{ needs.budget.result }}
+          DRAFT: ${{ github.event.pull_request.draft == true }}
+        run: |
+          case "$CHANGES:$RUST" in
+            success:true|success:false) ;;
+            *) echo "::error::the changes job did not classify this change (result $CHANGES, rust '$RUST'); nothing was checked"; exit 1 ;;
+          esac
+          if [ "$RUST" != true ]; then echo "docs only: nothing to build"; exit 0; fi
+          if [ "$DRAFT" = true ]; then
+            echo "::error::draft PR: this check has not built anything, so it is red on purpose. Mark the PR ready for review to build."
+            exit 1
+          fi
+          if [ "$BUDGET" != success ]; then
+            echo "::error::the CI budget is spent or could not be read (budget job: $BUDGET); nothing was built. Push again later."
+            exit 1
+          fi
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        if: env.RUST == 'true'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build packages
+        if: env.RUST == 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends pkg-config libxkbcommon-dev \
+            libwayland-dev libx11-dev libxcb1-dev libxcursor-dev libxrandr-dev libxi-dev \
+            libfontconfig1-dev libfreetype-dev libasound2-dev libpulse-dev libvulkan1 mesa-vulkan-drivers
+      - name: Toolchain (rust-toolchain.toml)
+        if: env.RUST == 'true'
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: env.RUST == 'true'
+        with:
+          shared-key: clippy-aarch64
+          save-if: ${{ github.event_name == 'push' }}
+      - name: Which members
+        id: select
+        if: env.RUST == 'true'
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = pull_request ]; then
+            sel=$(python3 scripts/ci_select.py --base "origin/$BASE_REF" --head HEAD)
+          else
+            sel=all
+          fi
+          echo "selected: $sel"
+          echo "selected ($RUNNER_ARCH): $sel" >> "$GITHUB_STEP_SUMMARY"
+          echo "members=$sel" >> "$GITHUB_OUTPUT"
+      - name: clippy
+        if: env.RUST == 'true'
+        env:
+          MEMBERS: ${{ steps.select.outputs.members }}
+        run: |
+          set -euo pipefail
+          case "$MEMBERS" in
+            none) echo "no member is reached by this change"; exit 0 ;;
+            all) sel=(--workspace) ;;
+            *) sel=(); for m in $MEMBERS; do sel+=(-p "$m"); done ;;
+          esac
+          cargo clippy "${sel[@]}" --all-targets --locked -- -D warnings
+
+  test-x86_64:
+    name: test (x86_64)
+    needs: [changes, budget]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      RUST: ${{ needs.changes.outputs.rust }}
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: "0"
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
       # The GPU tests run on Mesa's software Vulkan (lavapipe) instead of skipping.
       FILMCRAFT_REQUIRE_GPU: "1"
-      # The UI test harness needs the accessibility tree every frame. Without a desktop
-      # session bus (CI has none) the on-demand gate turns it off and the harness panics,
-      # so CI keeps it always on, as the stock build does.
+      # Most UI tests read the accessibility tree every frame; CI has no desktop bus to switch it
+      # on, so it is always on here. The keyboard step below runs with it on demand.
       HYPRCUT_ACCESS_TREE: always
     steps:
-      - if: env.RUST != 'true'
-        run: echo "no build here (RUST=$RUST), because it is docs only, a draft PR, or aarch64 on a PR"
+      - name: Admission
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          BUDGET: ${{ needs.budget.result }}
+          DRAFT: ${{ github.event.pull_request.draft == true }}
+        run: |
+          case "$CHANGES:$RUST" in
+            success:true|success:false) ;;
+            *) echo "::error::the changes job did not classify this change (result $CHANGES, rust '$RUST'); nothing was checked"; exit 1 ;;
+          esac
+          if [ "$RUST" != true ]; then echo "docs only: nothing to build"; exit 0; fi
+          if [ "$DRAFT" = true ]; then
+            echo "::error::draft PR: this check has not built anything, so it is red on purpose. Mark the PR ready for review to build."
+            exit 1
+          fi
+          if [ "$BUDGET" != success ]; then
+            echo "::error::the CI budget is spent or could not be read (budget job: $BUDGET); nothing was built. Push again later."
+            exit 1
+          fi
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
         if: env.RUST == 'true'
         with:
@@ -248,9 +458,9 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         if: env.RUST == 'true'
         with:
-          shared-key: test-${{ matrix.arch }}
+          shared-key: test-x86_64
           save-if: ${{ github.event_name == 'push' }}
-      - name: Which members to test
+      - name: Which members
         id: select
         if: env.RUST == 'true'
         env:
@@ -278,3 +488,161 @@ jobs:
             *) sel=(); for m in $MEMBERS; do sel+=(-p "$m"); done ;;
           esac
           cargo nextest run "${sel[@]}" --lib --bins --tests --no-fail-fast --locked
+      - name: Keyboard and dialogs with the accessibility tree on demand (the normal setting)
+        # A release once broke dialog keys only for people whose desktop has accessibility off,
+        # while every test ran with the tree always on.
+        if: env.RUST == 'true' && (steps.select.outputs.members == 'all' || contains(format(' {0} ', steps.select.outputs.members), ' filmcraft-ui-egui '))
+        env:
+          HYPRCUT_ACCESS_TREE: ""
+        run: cargo nextest run -p filmcraft-ui-egui --test it --no-fail-fast --locked -E 'test(/dialog|keyboard|_key|keys|shortcut|focus/)'
+      - name: Doctests
+        if: env.RUST == 'true' && steps.select.outputs.members == 'all'
+        run: cargo test --workspace --doc --locked
+
+  test-aarch64:
+    name: test (aarch64)
+    needs: [changes, budget]
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.arm != 'false' || github.event.pull_request.draft == true) }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    env:
+      RUST: ${{ needs.changes.outputs.rust }}
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      # The GPU tests run on Mesa's software Vulkan (lavapipe) instead of skipping.
+      FILMCRAFT_REQUIRE_GPU: "1"
+      # Most UI tests read the accessibility tree every frame; CI has no desktop bus to switch it
+      # on, so it is always on here. The keyboard step below runs with it on demand.
+      HYPRCUT_ACCESS_TREE: always
+    steps:
+      - name: Admission
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          BUDGET: ${{ needs.budget.result }}
+          DRAFT: ${{ github.event.pull_request.draft == true }}
+        run: |
+          case "$CHANGES:$RUST" in
+            success:true|success:false) ;;
+            *) echo "::error::the changes job did not classify this change (result $CHANGES, rust '$RUST'); nothing was checked"; exit 1 ;;
+          esac
+          if [ "$RUST" != true ]; then echo "docs only: nothing to build"; exit 0; fi
+          if [ "$DRAFT" = true ]; then
+            echo "::error::draft PR: this check has not built anything, so it is red on purpose. Mark the PR ready for review to build."
+            exit 1
+          fi
+          if [ "$BUDGET" != success ]; then
+            echo "::error::the CI budget is spent or could not be read (budget job: $BUDGET); nothing was built. Push again later."
+            exit 1
+          fi
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        if: env.RUST == 'true'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Free disk space
+        if: env.RUST == 'true'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift &
+      - name: Build packages
+        if: env.RUST == 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends pkg-config libxkbcommon-dev \
+            libwayland-dev libx11-dev libxcb1-dev libxcursor-dev libxrandr-dev libxi-dev \
+            libfontconfig1-dev libfreetype-dev libasound2-dev libpulse-dev libvulkan1 mesa-vulkan-drivers
+      - name: Toolchain (rust-toolchain.toml)
+        if: env.RUST == 'true'
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
+        if: env.RUST == 'true'
+        with:
+          tool: cargo-nextest@0.9.150
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: env.RUST == 'true'
+        with:
+          shared-key: test-aarch64
+          save-if: ${{ github.event_name == 'push' }}
+      - name: Which members
+        id: select
+        if: env.RUST == 'true'
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = pull_request ]; then
+            sel=$(python3 scripts/ci_select.py --base "origin/$BASE_REF" --head HEAD)
+          else
+            sel=all
+          fi
+          echo "selected: $sel"
+          echo "selected ($RUNNER_ARCH): $sel" >> "$GITHUB_STEP_SUMMARY"
+          echo "members=$sel" >> "$GITHUB_OUTPUT"
+      - name: nextest
+        if: env.RUST == 'true'
+        env:
+          MEMBERS: ${{ steps.select.outputs.members }}
+        run: |
+          set -euo pipefail
+          case "$MEMBERS" in
+            none) echo "no member's tests are reached" ; exit 0 ;;
+            all) sel=(--workspace) ;;
+            *) sel=(); for m in $MEMBERS; do sel+=(-p "$m"); done ;;
+          esac
+          cargo nextest run "${sel[@]}" --lib --bins --tests --no-fail-fast --locked
+
+  report-arm:
+    name: report aarch64
+    needs: [clippy-aarch64, test-aarch64]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/next' && !cancelled() && (needs.clippy-aarch64.result == 'failure' || needs.test-aarch64.result == 'failure') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open one issue (or none, if one is open)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="aarch64 CI is red on next"
+          open="$(gh issue list -R "$REPO" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$open" ]; then echo "already open: #$open"; exit 0; fi
+          gh issue create -R "$REPO" --title "$title" --body "The aarch64 build or tests failed on next at $SHA: $RUN_URL
+          PRs into next build aarch64 only when they touch what can differ on ARM, so this is the first place it showed. Merge a fix from a branch named repair/... before other PRs."
+
+  assets:
+    name: assets
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.assets == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+      - name: Every asset has its sidecar and its ATTRIBUTION.md row
+        run: cargo xtask assets
+
+  licences:
+    name: licences
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.deps == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
+        with:
+          tool: cargo-deny@0.22.3
+      - name: Licences of every dependency (docs/tokigami/licences.md, in deny.toml)
+        run: cargo deny --locked check licenses
+      - name: Advisories (information; a new advisory does not block)
+        continue-on-error: true
+        run: cargo deny --locked check advisories

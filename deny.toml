@@ -1,0 +1,26 @@
+# cargo deny: the licences of every dependency, from docs/tokigami/licences.md (AGENTS.md rules 34
+# and 35). Changing the allow list here is a Tokigami RFC, like changing that file. CI runs
+# `cargo deny check licenses` when a Cargo.toml, Cargo.lock or this file changes (tokigami-ci,
+# job licences); advisories are shown there as information.
+
+[graph]
+all-features = false
+
+[licenses]
+# Allowed alone or in combination; MPL-2.0 only as an unmodified dependency (licences.md).
+allow = [
+    "MIT", "MIT-0", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-1-Clause", "BSD-2-Clause",
+    "BSD-3-Clause", "ISC", "Zlib", "BSL-1.0", "Unlicense", "CC0-1.0", "Unicode-3.0", "NCSA", "IJG",
+    "CDLA-Permissive-2.0", "MPL-2.0",
+    # Fonts and other assets that crates carry.
+    "OFL-1.1", "CC-BY-4.0", "Ubuntu-font-1.0",
+]
+confidence-threshold = 0.9
+# The list is the project's, not this lock file's: a licence no crate uses yet is fine.
+unused-allowed-license = "allow"
+
+[licenses.private]
+ignore = true
+
+[advisories]
+yanked = "warn"

@@ -47,5 +47,40 @@ class Select(unittest.TestCase):
         self.assertEqual(ci_select.select(["crates/engine/inner/src/a.rs"], members, graph), ["inner"])
 
 
+    def test_licence_and_notice_are_docs(self):
+        self.assertEqual(sel("NOTICE", "LICENSE-MIT", "LICENSE-APACHE"), "none")
+
+    def test_a_crate_licence_file_is_not_docs(self):
+        self.assertEqual(sel("crates/time/LICENSE-MIT"), ["app", "engine", "time", "ui"])
+
+
+class Plan(unittest.TestCase):
+    """The changes job and the test selection must agree (one classifier)."""
+
+    def test_docs_only_plans_no_build(self):
+        self.assertEqual(ci_select.plan(["README.md", "docs/a.md", "NOTICE", "site/x.astro"])["rust"], False)
+
+    def test_plan_and_select_agree(self):
+        cases = [["README.md"], ["NOTICE"], ["crates/engine/src/lib.rs"], ["crates/engine/src/notes.md"],
+                 ["docs/guide.md"], ["Cargo.lock"], [".github/workflows/tokigami-release.yml"]]
+        for changed in cases:
+            with self.subTest(changed=changed):
+                rust = ci_select.plan(changed)["rust"]
+                self.assertEqual(rust, ci_select.select(changed, MEMBERS, GRAPH) != "none")
+
+    def test_embedded_doc_is_source(self):
+        self.assertTrue(ci_select.plan(["docs/project-files.md"], lambda p: True)["rust"])
+
+    def test_arch_sensitive(self):
+        for p in ("Cargo.lock", "rust-toolchain.toml", "crates/platform/src/vaapi.rs", "crates/codecs/build.rs",
+                  "crates/render/src/simd_blend.rs", ".github/workflows/tokigami-ci.yml"):
+            with self.subTest(p=p):
+                self.assertTrue(ci_select.plan([p])["arch_sensitive"])
+        for p in ("crates/ui-egui/src/panels/timeline.rs", "README.md", "assets/x.png", "crates/engine/src/session.rs",
+                  "crates/engine/src/harmony.rs"):
+            with self.subTest(p=p):
+                self.assertFalse(ci_select.plan([p])["arch_sensitive"])
+
+
 if __name__ == "__main__":
     unittest.main()
