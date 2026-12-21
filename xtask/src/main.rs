@@ -231,14 +231,14 @@ fn assets() -> Result<(), String> {
         // Vendored trees (vendor/SOURCES.toml) carry their own attribution: a row in ATTRIBUTION.md
         // naming the tree delegates its assets to the tree's own licence files. Files we add inside a
         // tree are not upstream's, so scripts/vendor-verify.py makes them bring their own sidecar.
-        if let Some(tree) = vendored_tree(f, &index) {
-            if !std::path::Path::new(&format!("{f}.attribution")).exists() {
-                if !has_licence_file(&tree) {
-                    errors.push(format!("{f}: vendored tree {tree}/ has no LICENSE, NOTICE or ATTRIBUTION file"));
-                }
-                delegated += 1;
-                continue;
+        if let Some(tree) = vendored_tree(f, &index)
+            && !std::path::Path::new(&format!("{f}.attribution")).exists()
+        {
+            if !has_licence_file(&tree) {
+                errors.push(format!("{f}: vendored tree {tree}/ has no LICENSE, NOTICE or ATTRIBUTION file"));
             }
+            delegated += 1;
+            continue;
         }
         let lower = f.to_ascii_lowercase();
         if lower.contains("adobe") || lower.contains("premiere") {

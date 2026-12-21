@@ -47,3 +47,23 @@ vendor/craft-libs/vendor/hayro-postscript/Cargo.toml personal email  # upstream 
 vendor/craft-libs/vendor/hayro-syntax/Cargo.toml personal email  # upstream craft-libs fixture or credit
 vendor/craft-libs/vendor/hayro/Cargo.toml personal email  # upstream craft-libs fixture or credit
 vendor/craft-libs/vendor/krilla/Cargo.toml personal email  # upstream craft-libs fixture or credit
+
+# vendor/forks is storytold's public egui, winit, cpal and winprint forks, copied unchanged (cargo vendor):
+# these hits are crate authors' addresses in manifests and licences, and example paths in upstream code.
+vendor/forks/cpal/cpal/asio-sys/Cargo.toml personal email  # upstream fork: author credit or example path
+vendor/forks/egui/LICENSE-MIT personal email  # upstream fork: author credit or example path
+vendor/forks/egui/ecolor/Cargo.toml personal email  # upstream fork: author credit or example path
+vendor/forks/egui/eframe/Cargo.toml personal email  # upstream fork: author credit or example path
+vendor/forks/egui/egui-wgpu/Cargo.toml personal email  # upstream fork: author credit or example path
+vendor/forks/egui/egui-winit/Cargo.toml personal email  # upstream fork: author credit or example path
+vendor/forks/egui/egui/Cargo.toml personal email  # upstream fork: author credit or example path
+vendor/forks/egui/egui_glow/Cargo.toml personal email  # upstream fork: author credit or example path
+vendor/forks/egui/egui_kittest/Cargo.toml personal email  # upstream fork: author credit or example path
+vendor/forks/egui/emath/Cargo.toml personal email  # upstream fork: author credit or example path
+vendor/forks/egui/epaint/Cargo.toml personal email  # upstream fork: author credit or example path
+vendor/forks/egui/epaint_default_fonts/Cargo.toml personal email  # upstream fork: author credit or example path
+vendor/forks/egui/eframe/src/native/file_storage.rs home path  # upstream fork: author credit or example path
+vendor/forks/egui/eframe/src/web/web_logger.rs home path  # upstream fork: author credit or example path
+vendor/forks/egui/egui/src/callstack.rs home path  # upstream fork: author credit or example path
+vendor/forks/winit/winit/Cargo.toml personal email  # upstream fork: author credit or example path
+vendor/forks/winprint.rs/winprint/Cargo.toml personal email  # upstream fork: author credit or example path
