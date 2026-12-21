@@ -1,21 +1,29 @@
 # Maintainer: Jesper Makes <hello@jespermakes.com>
 #
-# DRAFT, not submitted to the AUR. Packages the release archive (tokigami-bin); a from-source
-# `tokigami` package can follow once the build is known to work on a clean Arch chroot.
-# Before submitting: set pkgver, fill sha256sums from the release's SHA256SUMS, run
-# `makepkg --printsrcinfo > .SRCINFO`, `namcap PKGBUILD *.pkg.tar.zst`, and build in a clean
-# chroot (`extra-x86_64-build`).
+# DRAFT, not submitted to the AUR: submitting it is the maintainer's call. Packages the release archive
+# (tokigami-bin); a from-source `tokigami` package can follow once the build is known to work on a
+# clean Arch chroot.
+#
+# This file is the template. Do not build it as it is: the checksums are placeholders. Render the
+# real one from a published release's SHA256SUMS:
+#     packaging/tokigami/aur/render-pkgbuild.sh 0.1.0 SHA256SUMS > PKGBUILD
+# Before submitting the rendered file: `makepkg --printsrcinfo > .SRCINFO`,
+# `namcap PKGBUILD *.pkg.tar.zst`, and build it in a clean chroot for each architecture
+# (`extra-x86_64-build`; aarch64 on an Arch Linux ARM machine).
 
 pkgname=tokigami-bin
 pkgver=0.1.0
+_ver=${pkgver//_/-}  # the release's own version: a pre-release's "-" is "_" in pkgver
 pkgrel=1
 pkgdesc='A video editor for Omarchy, made by Jesper Makes (a fork of FilmCraft)'
-arch=('x86_64')
+arch=('x86_64' 'aarch64')
 url='https://github.com/jespermakes/tokigami'
 license=('MIT OR Apache-2.0')
-# Linked: alsa-lib, libxcb, gcc-libs, glibc (readelf -d). Loaded at run time by the window and GPU
-# code: wayland, libxkbcommon, vulkan-icd-loader (and a Vulkan driver, which Omarchy has).
-depends=('alsa-lib' 'libxcb' 'gcc-libs' 'glibc' 'wayland' 'libxkbcommon' 'vulkan-icd-loader' 'hicolor-icon-theme')
+# Linked: alsa-lib, libxcb, gcc-libs, glibc (readelf -d). Loaded at run time by the window, sound
+# and GPU code: wayland, libxkbcommon, libpulse, vulkan-icd-loader (and a Vulkan driver, which
+# Omarchy has).
+depends=('alsa-lib' 'libxcb' 'gcc-libs' 'glibc' 'wayland' 'libxkbcommon' 'libpulse' 'vulkan-icd-loader'
+         'hicolor-icon-theme')
 optdepends=(
   'claude-code: the agent panel and the rough cut'
   'pipewire-alsa: sound through PipeWire (Omarchy has it)'
@@ -23,22 +31,31 @@ optdepends=(
 provides=('tokigami')
 conflicts=('tokigami')
 options=('!strip' '!debug')
-source=("$url/releases/download/v$pkgver/tokigami-$pkgver-linux-x86_64.tar.gz")
-sha256sums=('SKIP')  # fill from SHA256SUMS before submitting; never ship SKIP
+source_x86_64=("$url/releases/download/v$_ver/tokigami-$_ver-linux-x86_64.tar.gz")
+source_aarch64=("$url/releases/download/v$_ver/tokigami-$_ver-linux-aarch64.tar.gz")
+sha256sums_x86_64=('@SHA256_X86_64@')
+sha256sums_aarch64=('@SHA256_AARCH64@')
 
 package() {
-  cd "tokigami-$pkgver-linux-x86_64"
-  # The editor finds filmcraft-cli beside itself, so both live in one folder.
-  install -Dm755 bin/filmcraft "$pkgdir/usr/lib/tokigami/filmcraft"
-  install -Dm755 bin/filmcraft-cli "$pkgdir/usr/lib/tokigami/filmcraft-cli"
+  cd "tokigami-$_ver-linux-$CARCH"
+  # The editor finds its command line tool as filmcraft-cli beside itself, so bin/ goes in as
+  # packed: tokigami, tokigami-cli and the filmcraft, filmcraft-cli links to them, in one folder.
+  install -Dm755 bin/tokigami bin/tokigami-cli -t "$pkgdir/usr/lib/tokigami/bin/"
+  cp -P bin/filmcraft bin/filmcraft-cli "$pkgdir/usr/lib/tokigami/bin/"
   install -dm755 "$pkgdir/usr/bin"
-  ln -s /usr/lib/tokigami/filmcraft "$pkgdir/usr/bin/tokigami"
-  ln -s /usr/lib/tokigami/filmcraft-cli "$pkgdir/usr/bin/tokigami-cli"
+  ln -s /usr/lib/tokigami/bin/tokigami "$pkgdir/usr/bin/tokigami"
+  ln -s /usr/lib/tokigami/bin/tokigami-cli "$pkgdir/usr/bin/tokigami-cli"
 
   install -Dm644 share/applications/com.jespermakes.tokigami.desktop \
     "$pkgdir/usr/share/applications/com.jespermakes.tokigami.desktop"
+  # .tokigami films open in Tokigami (pacman's hooks refresh the MIME and desktop databases)
+  install -Dm644 share/mime/packages/com.jespermakes.tokigami.xml \
+    "$pkgdir/usr/share/mime/packages/com.jespermakes.tokigami.xml"
   cp -r share/icons "$pkgdir/usr/share/"
 
-  install -Dm644 LICENSE-MIT LICENSE-APACHE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname/"
+  install -Dm644 LICENSE-* NOTICE -t "$pkgdir/usr/share/licenses/$pkgname/"
+  if [ -f THIRD_PARTY_NOTICES.md ]; then
+    install -Dm644 THIRD_PARTY_NOTICES.md -t "$pkgdir/usr/share/licenses/$pkgname/"
+  fi
   install -Dm644 README.md CHANGELOG.md -t "$pkgdir/usr/share/doc/$pkgname/"
 }
