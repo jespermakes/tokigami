@@ -122,11 +122,18 @@ def build(root: str, previous: dict, head: str = "HEAD") -> dict:
             sys.exit(f"contributors: upstream head {since} is not in this clone; fetch the full history")
     commits = read_commits(root, since, head)
 
+    # GitHub usernames ignore case: one person, one row, in the spelling the credits had first.
+    spelling: dict[str, str] = {r["login"].lower(): r["login"] for r in up["contributors"]}
+    for c in commits:
+        lg = login_of(c["email"])
+        if lg:
+            spelling.setdefault(lg.lower(), lg)
+
     by_name: dict[str, str] = {}
     for c in commits:
         lg = login_of(c["email"])
         if lg:
-            by_name.setdefault(c["name"].strip().lower(), lg)
+            by_name.setdefault(c["name"].strip().lower(), spelling[lg.lower()])
 
     rows = {r["login"]: dict(r) for r in up["contributors"]}
     prs: dict[str, set[str]] = {}
@@ -138,6 +145,7 @@ def build(root: str, previous: dict, head: str = "HEAD") -> dict:
         if not lg:
             unattributed += 1
             continue
+        lg = spelling[lg.lower()]
         r = rows.setdefault(lg, {"login": lg, "people_entry": False, "github_name": None, "prs": 0,
                                  "commits": 0, "lines_added": 0, "lines_deleted": 0, "binary_added": 0,
                                  "binary_deleted": 0, "first_commit": c["date"], "last_commit": c["date"]})
@@ -191,7 +199,7 @@ def build(root: str, previous: dict, head: str = "HEAD") -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", default=".", help="the clone (default: here)")
-    ap.add_argument("--check", action="store_true", help="exit 1 if the file does not cover HEAD")
+    ap.add_argument("--check", action="store_true", help="say how many commits the file is behind HEAD; exit 1 only if it still counts FilmCraft's repository")
     args = ap.parse_args()
     path = os.path.join(args.root, FILE)
     previous = json.load(open(path, encoding="utf-8"))

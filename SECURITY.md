@@ -21,7 +21,9 @@ miss one, we say so in the report.
 | The advisory is published | when the fixed release is out, or at 90 days if it is not fixed by then, unless you agree to wait longer |
 
 Who answers: Jesper (`@jespermakes`) first, Cameron (`@cameronlockey`) when Jesper is away or the
-report is about something Jesper set up (`MAINTAINERS.md`). GitHub notifies both of a new report.
+report is about something Jesper set up (`MAINTAINERS.md`). GitHub tells Jesper about a new report,
+and Jesper adds Cameron to it. If you have heard nothing after 3 days, write to Cameron at the address
+on [the `@cameronlockey` profile](https://github.com/cameronlockey).
 
 ## How we fix it in private (for maintainers)
 

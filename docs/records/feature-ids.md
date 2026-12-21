@@ -2,7 +2,7 @@
 
 Until 20 December 2026 some work was tracked with feature ids like `REL-22` from a roadmap that
 was never published. New work uses GitHub issue numbers (`#18:`): every job gets an issue before
-anyone starts it, so there is always one. No new `REL-` ids are handed out.
+anyone starts it, so there is always one. RFC #14 proposes to retire `REL-` ids for good.
 
 This table maps every `REL-` id that reached this repository to its pull request, so the history
 stays readable.

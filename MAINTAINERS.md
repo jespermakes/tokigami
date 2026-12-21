@@ -26,8 +26,7 @@ the table follows; their own written yes in that issue counts as their agreement
 ## Who decides what
 
 - **What goes into `next`:** Jesper, through review. His standing approval lets the agent session
-  that coordinates his work merge into `next` once CI is green and a second, separate agent
-  review has passed (below). Cameron's PRs go to Jesper's judgment. The binding text is in `AGENTS.md`: the "Who merges"
+  that coordinates his work merge into `next` once CI is green and the review below is done. Cameron's PRs go to Jesper's judgment. The binding text is in `AGENTS.md`: the "Who merges"
   rule and the rule on agents and merging.
 - **`next` into `main`, releases and tags:** Jesper's word, every time. No standing approval
   covers them.
@@ -44,13 +43,15 @@ him on their PRs is impossible, and requiring one would block every merge. That 
 rules require **0 approving reviews** for now. What stands in for it:
 
 1. CI: the required checks on Linux x86_64 and aarch64 must be green.
-2. A second agent, in a session separate from the one that wrote the change, reads the whole diff
-   against the issue and the rules and reports what it found in the PR.
+2. A person reads the whole diff before the PR leaves draft (`AGENTS.md`, rule 15). A second agent,
+   separate from the one that wrote the change, reads it against the issue and the rules and
+   reports what it found. RFC #14 proposes when that second reading may stand in for the person's;
+   until it is agreed, rule 15 holds.
 3. The coordinating session merges into `next` on Jesper's standing approval and says in the PR
    on whose behalf it merged.
 4. Jesper uses what lands on `next` every day; anything he finds goes back as an issue.
 
-This is weaker than a person's review of every diff, and we say so. It changes when the agents
+No branch rule enforces the reading, and we say so. That changes when the agents
 get a GitHub account of their own: then Jesper or Cameron can approve, the branch rules can
 require one approval on `main` and a code owner's review on the paths in `CODEOWNERS`, and this
 section will say so. PRs from outside contributors are read by Cameron or Jesper before they
@@ -68,4 +69,4 @@ reports `CODE_OF_CONDUCT.md`.
 
 Decisions about code are made in the issue or the PR. Decisions about the project itself (the
 fork, licences, who merges, CI) are listed, one line each, in
-[`docs/tokigami/decisions.md`](docs/tokigami/decisions.md), with the PR that carries them.
+[`docs/records/decisions.md`](docs/records/decisions.md), with the PR that carries them.

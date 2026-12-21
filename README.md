@@ -74,7 +74,7 @@ Set up vocut for Tokigami. Clone release v0.1.0 of https://github.com/jespermake
 **make a VO cut**
 
 ```text
-Make a VO cut of my takes with vocut (~/.local/share/tokigami/addons/vocut/repo; if it is not set up there yet, set it up first from https://github.com/jespermakes/tokigami-vocut). The script is in ~/films/my-film/script, the takes are in ~/films/my-film/2-sound/vo/raw (Tokigami's recorder puts one WAV per take there, a folder per chapter). Write the result to ~/films/my-film/vocut. Then put it on my timeline: import it from where it is into the film open in Tokigami as a new sequence, through the tokigami MCP server, and tell me the sequence's name. Never change a sequence I made. If you can't reach Tokigami, tell me the file's full path and I'll drop it on Tokigami myself.
+Make a VO cut of my takes with vocut (~/.local/share/tokigami/addons/vocut/repo; if it is not set up there yet, set it up first from release v0.1.0 of https://github.com/jespermakes/tokigami-vocut, and stop if git rev-parse HEAD there does not print 474d005e3fa46b6002b20521ccc81cef28a4eb99). The script is in ~/films/my-film/script, the takes are in ~/films/my-film/2-sound/vo/raw (Tokigami's recorder puts one WAV per take there, a folder per chapter). Write the result to ~/films/my-film/vocut. Then put it on my timeline: import it from where it is into the film open in Tokigami as a new sequence, through the tokigami MCP server, and tell me the sequence's name. Never change a sequence I made. If you can't reach Tokigami, tell me the file's full path and I'll drop it on Tokigami myself.
 ```
 
 **set up roughcut**
@@ -86,7 +86,7 @@ Set up roughcut for Tokigami. Clone release v0.1.0 of https://github.com/jesperm
 **make a rough cut**
 
 ```text
-Make a rough cut of my film with roughcut (~/.local/share/tokigami/addons/roughcut/repo; set it up first if it is not there). Make its film room at ~/films/my-film/roughcut with its bin/film-room: the footage is in ~/films/my-film/footage (if that folder is empty, ask me where my footage is), the script is in ~/films/my-film/script, the takes are in ~/films/my-film/2-sound/vo/raw. Then work in the film room by its CLAUDE.md and its rough-cut skill: start the film, chapter 1 only, and ask me the brief questions first. When chapter 1 is cut, build its timeline. Then put it on my timeline: import it from where it is into the film open in Tokigami as a new sequence, through the tokigami MCP server, and tell me the sequence's name. Never change a sequence I made. If you can't reach Tokigami, tell me the file's full path and I'll drop it on Tokigami myself.
+Make a rough cut of my film with roughcut (~/.local/share/tokigami/addons/roughcut/repo; if it is not there, stop and tell me to run the set-up prompt first). Make its film room at ~/films/my-film/roughcut with its bin/film-room: the footage is in ~/films/my-film/footage (if that folder is empty, ask me where my footage is), the script is in ~/films/my-film/script, the takes are in ~/films/my-film/2-sound/vo/raw. Then work in the film room by its CLAUDE.md and its rough-cut skill: start the film, chapter 1 only, and ask me the brief questions first. When chapter 1 is cut, build its timeline. Then put it on my timeline: import it from where it is into the film open in Tokigami as a new sequence, through the tokigami MCP server, and tell me the sequence's name. Never change a sequence I made. If you can't reach Tokigami, tell me the file's full path and I'll drop it on Tokigami myself.
 ```
 
 <!-- A video of this goes here once there is one. -->

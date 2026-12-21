@@ -1,6 +1,6 @@
 <!-- The title starts with the issue id, then is a line in the release notes. Write it for a user:
      "#31: Quick import: sync a folder into the film", not "update import.rs".
-     New work always has an issue: "#12:". Old REL- ids are listed in docs/tokigami/feature-ids.md.
+     New work always has an issue: "#12:". Old REL- ids are listed in docs/records/feature-ids.md.
      Commit subjects start with the same id. Label the PR feature, fix, docs, maintenance or
      upstream. -->
 

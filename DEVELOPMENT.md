@@ -144,7 +144,7 @@ Stuck at any step? Ask in the PR or the issue. A half-done draft PR with a quest
   list of changes. The commit subject is the PR title with its number:
   `gh pr merge N --squash --subject "<PR title> (#N)"`. Always pass `--subject`: for a PR with one
   commit GitHub otherwise takes that commit's subject, which has put wrong ids on `next` before
-  (`docs/tokigami/feature-ids.md`).
+  (`docs/records/feature-ids.md`).
 - **Merge commits, never squash or rebase,** for: `next` into `main`, `main` into `next`, upstream
   syncs, and RFCs. These keep history that other branches depend on.
 
@@ -153,16 +153,16 @@ Stuck at any step? Ask in the PR or the issue. A half-done draft PR with a quest
 Every commit subject and every PR title starts with an id and a colon:
 
 - `#12:` for an issue in this repository. `#` always means an issue number.
-- `REL-18:` was a feature id from a roadmap that was never published. No new ones are handed out:
-  every job gets an issue before anyone starts it, so there is always an issue number to use. The
-  old ids and their PRs: [`docs/tokigami/feature-ids.md`](docs/tokigami/feature-ids.md).
+- `REL-18:` is a feature id from a roadmap that was never published. `AGENTS.md` still allows it;
+  RFC #14 proposes to retire it. Open an issue and use its number, which is always possible. The
+  ids so far and their PRs: [`docs/records/feature-ids.md`](docs/records/feature-ids.md).
 
 Never write one form where the other belongs. Branch names
 are free; they matter much less than PR titles.
 
 ## PR titles
 
-The release notes are the list of PR titles. After the id, write what a user would understand:
+GitHub lists the PR titles in the release notes, under the changelog section. After the id, write what a user would understand:
 
 - Good: `#31: Quick import: sync a folder into the film`
 - Good: `#12: Fix: Premiere titles keep their position and size`
@@ -285,7 +285,8 @@ While we are 0.x:
 Jesper tags `vX.Y.Z` on `main` after the release PR is merged. The release workflow builds
 the Linux x86_64 and aarch64 archives and `SHA256SUMS` into a draft release; a maintainer checks it
 and publishes. The release notes are the "Unreleased" section of `CHANGELOG.md`, which each PR
-fills in as it lands; the release PR gives the section its version and date. Tags are never moved
+fills in as it lands, with GitHub's list of PR titles under it; the maintainer puts them together in
+the draft. The release PR gives the section its version and date. Tags are never moved
 or deleted.
 
 ## Licence
@@ -328,7 +329,7 @@ issue. `SECURITY.md` has the response times and how maintainers fix a report in 
 A rule changes only through a Tokigami RFC: a PR that changes `AGENTS.md` or `docs/tokigami/`,
 titled `RFC: ...`, that Jesper and every other maintainer agree to in writing in the PR. The
 maintainers who vote are listed in `MAINTAINERS.md`. The steps are at the end of `AGENTS.md`.
-Better wording here is a normal PR. `docs/tokigami/decisions.md` lists the project's decisions so
+Better wording here is a normal PR. `docs/records/decisions.md` lists the project's decisions so
 far, one line each.
 
 ## Where we talk

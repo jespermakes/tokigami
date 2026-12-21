@@ -65,6 +65,14 @@ class Credits(unittest.TestCase):
         self.assertNotIn("someone", {r["login"] for r in data["contributors"]})
         self.assertGreater(data["unattributed_commits"], 0)
 
+    def test_one_person_in_two_spellings_is_one_row(self):
+        commit(self.root, "Old Hand", "1+OldHand@users.noreply.github.com", "b.txt", "b\n", "x")
+        commit(self.root, "New Person", "42+NewPerson@users.noreply.github.com", "b.txt", "b\n", "y")
+        commit(self.root, "New Person", "42+newperson@users.noreply.github.com", "b.txt", "b\n", "z")
+        logins = [r["login"] for r in contributors.build(self.root, self.previous)["contributors"]]
+        self.assertIn("oldhand", logins)
+        self.assertEqual(len(logins), len({lg.lower() for lg in logins}), logins)
+
     def test_running_twice_counts_nothing_twice(self):
         commit(self.root, "New Person", "42+newperson@users.noreply.github.com", "b.txt", "b\n", "x")
         once = contributors.build(self.root, self.previous)

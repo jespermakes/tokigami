@@ -3,7 +3,7 @@
 Tokigami's own version numbers. Each release names the FilmCraft version it is built on.
 
 Every PR that changes something a user will notice adds its own line under "Unreleased", in the
-same PR. The release PR turns that section into the release's notes.
+same PR. The release PR gives that section its version; it opens the release's notes.
 
 ## Unreleased
 

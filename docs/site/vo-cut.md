@@ -72,15 +72,13 @@ One at a time, and answer what it asks. Put your own folders in place of `~/film
 **Set up vocut** (once per machine):
 
 > Set up vocut for Tokigami. Clone release v0.1.0 of https://github.com/jespermakes/tokigami-vocut into ~/.local/share/tokigami/addons/vocut/repo (git clone --depth 1 --branch v0.1.0), then check that git -C ~/.local/share/tokigami/addons/vocut/repo rev-parse HEAD prints 474d005e3fa46b6002b20521ccc81cef28a4eb99. If it prints anything else, stop and tell me, and run nothing from that folder. If it matches, run its bin/setup, as its README says. On Omarchy or Arch the packages it needs are uv and ffmpeg from pacman: ask me before anything needs sudo. Then run it once on its own example (examples/synthetic) to check it works. Keep vocut itself in that folder; its models and caches can go where its setup puts them. v0.1.0 is the release this Tokigami was checked with: take a newer one only when I name it.
-> and run its bin/setup, as its README says. On Omarchy or Arch the packages it needs are uv and
-> ffmpeg from pacman: ask me before anything needs sudo. Then run it once on its own example
-> (examples/synthetic) to check it works. Keep vocut itself in that folder; its models and caches
-> can go where its setup puts them.
 
 **Make a VO cut** (every film):
 
 > Make a VO cut of my takes with vocut (~/.local/share/tokigami/addons/vocut/repo; if it is not set
-> up there yet, set it up first from https://github.com/jespermakes/tokigami-vocut). The script is in ~/films/my-film/script,
+> up there yet, set it up first from release v0.1.0 of
+> https://github.com/jespermakes/tokigami-vocut, and stop if git rev-parse HEAD there does not print
+> 474d005e3fa46b6002b20521ccc81cef28a4eb99). The script is in ~/films/my-film/script,
 > the takes are in ~/films/my-film/sound/vo/raw (one WAV per take, a folder per chapter). Write
 > the result to ~/films/my-film/sound/vo/cut. Then put it on my timeline: import it from where it is into
 > the film open in Tokigami as a new sequence, through the tokigami MCP server, and tell me the
