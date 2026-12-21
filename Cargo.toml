@@ -2,8 +2,8 @@
 resolver = "3"
 members = ["crates/*", "apps/*", "xtask"]
 default-members = ["crates/*", "apps/*", "xtask"]
-# craft-libs is vendored: its own workspace in vendor/craft-libs, built by path, never a member of ours.
-exclude = ["vendor/craft-libs"]
+# Vendored code (vendor/craft-libs, vendor/forks) is built by path and is never a member of ours.
+exclude = ["vendor"]
 
 [workspace.package]
 version = "0.21.1"
@@ -166,9 +166,11 @@ opt-level = 3
 lto = "thin"
 codegen-units = 1
 
-# Keep the complete egui family and native event bridge on reviewed fork commits.
+# The egui family, winit and cpal come from storytold's forks at the commits FilmCraft last used,
+# vendored in vendor/forks (vendor/forks/README.md). Every crate is patched to its folder.
 [patch.crates-io]
-# BEGIN port-kit framework overrides
+# craft-libs' patched copies of these crates (vendor/craft-libs/vendor): craft-pdf's optional
+# dependencies name versions that only these copies have, so the resolver needs them.
 krilla = { path = "vendor/craft-libs/vendor/krilla" }
 hayro = { path = "vendor/craft-libs/vendor/hayro" }
 hayro-interpret = { path = "vendor/craft-libs/vendor/hayro-interpret" }
@@ -179,37 +181,18 @@ hayro-postscript = { path = "vendor/craft-libs/vendor/hayro-postscript" }
 linesweeper = { path = "vendor/craft-libs/vendor/linesweeper" }
 vello_common = { path = "vendor/craft-libs/vendor/vello_common" }
 vello_cpu = { path = "vendor/craft-libs/vendor/vello_cpu" }
-ecolor = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-emath = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-epaint = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-egui = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-egui-winit = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-egui_glow = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-egui_extras = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-egui_system_font_provider = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-eframe = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-winit = { git = "https://github.com/storytold/winit.git", rev = "3fd7ae64762f82a73b78bd24f453f82c4291067d" }
-# END port-kit framework overrides
-# port-kit overridden: ecolor = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-# port-kit overridden: emath = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-# port-kit overridden: epaint = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-# port-kit overridden: epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-# port-kit overridden: egui = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-# port-kit overridden: egui-winit = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-# port-kit overridden: egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-# port-kit overridden: egui_glow = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-# port-kit overridden: egui_extras = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-# port-kit overridden: egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-# port-kit overridden: egui_system_font_provider = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-# port-kit overridden: eframe = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-# port-kit overridden: egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-# port-kit overridden: egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
-# port-kit overridden: winit = { git = "https://github.com/storytold/winit.git", rev = "3fd7ae64762f82a73b78bd24f453f82c4291067d" }
+# The egui family and winit, vendored in vendor/forks.
+ecolor = { path = "vendor/forks/egui/ecolor" }
+emath = { path = "vendor/forks/egui/emath" }
+epaint = { path = "vendor/forks/egui/epaint" }
+epaint_default_fonts = { path = "vendor/forks/egui/epaint_default_fonts" }
+egui = { path = "vendor/forks/egui/egui" }
+egui-winit = { path = "vendor/forks/egui/egui-winit" }
+egui-wgpu = { path = "vendor/forks/egui/egui-wgpu" }
+egui_glow = { path = "vendor/forks/egui/egui_glow" }
+egui_kittest = { path = "vendor/forks/egui/egui_kittest" }
+eframe = { path = "vendor/forks/egui/eframe" }
+winit = { path = "vendor/forks/winit/winit" }
 
 # cl's app mode (craft-libs docs/development.md, "App workspaces"): every command selects these packages,
 # so egui, eframe and the craft crates resolve to one feature set and build once per target dir.

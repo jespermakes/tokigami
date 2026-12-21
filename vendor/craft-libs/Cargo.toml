@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+members = ["crates/aaf", "crates/audio", "crates/captions", "crates/cfb", "crates/cms", "crates/color", "crates/color-transform", "crates/dpx", "crates/exr", "crates/fcproj-format", "crates/gpu", "crates/hdr", "crates/image-codecs", "crates/jpeg", "crates/media", "crates/media-source", "crates/platform", "crates/png", "crates/prproj", "crates/psd", "crates/raw", "crates/sniff", "crates/stream-codecs", "crates/tga", "crates/tiff", "crates/time", "crates/timeline", "crates/video", "crates/xml", "crates/y4m", "crates/zip", "crates/control", "crates/control-protocol"]
 exclude = ["vendor/bzip2-rs", "vendor/krilla", "vendor/hayro", "vendor/hayro-interpret", "vendor/hayro-syntax", "vendor/hayro-jbig2", "vendor/hayro-cmap", "vendor/hayro-postscript", "vendor/linesweeper", "vendor/vello_common", "vendor/vello_cpu", "vendor/kurbo", "vendor/skrifa"]
 
 [workspace.package]
@@ -76,7 +76,7 @@ craft-prproj = { path = "crates/prproj" }
 craft-behavior = { path = "crates/behavior" }
 craft-atomic = { path = "crates/atomic" }
 # The ArtCraft Launcher's app list for AI agents (storytold/craft-ai-integrations, crates/app/ai-agents).
-craft-ai-agents = { git = "https://github.com/storytold/craft-ai-integrations", rev = "d94a3593adcff504eaaad9e5aee4c84fd2f07a72" }
+craft-ai-agents = { path = "../forks/craft-ai-integrations/craft-ai-agents" } # Tokigami: vendored, was git storytold/craft-ai-integrations d94a3593ad
 craft-dex = { path = "crates/dex" }
 craft-captions = { path = "crates/captions" }
 craft-cfb = { path = "crates/cfb" }
@@ -339,19 +339,19 @@ vello_common = { path = "vendor/vello_common" }
 vello_cpu = { path = "vendor/vello_cpu" }
 skrifa = { path = "vendor/skrifa" }
 kurbo = { path = "vendor/kurbo" }
-ecolor = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
-emath = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
-epaint = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
-epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
-egui = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
-egui-winit = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
-egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
-egui_glow = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
-egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
-eframe = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
+ecolor = { path = "../forks/egui/ecolor" } # Tokigami: our vendored fork (egui c4550042e), was git 2bb73d8a20
+emath = { path = "../forks/egui/emath" } # Tokigami: our vendored fork (egui c4550042e), was git 2bb73d8a20
+epaint = { path = "../forks/egui/epaint" } # Tokigami: our vendored fork (egui c4550042e), was git 2bb73d8a20
+epaint_default_fonts = { path = "../forks/egui/epaint_default_fonts" } # Tokigami: our vendored fork (egui c4550042e), was git 2bb73d8a20
+egui = { path = "../forks/egui/egui" } # Tokigami: our vendored fork (egui c4550042e), was git 2bb73d8a20
+egui-winit = { path = "../forks/egui/egui-winit" } # Tokigami: our vendored fork (egui c4550042e), was git 2bb73d8a20
+egui-wgpu = { path = "../forks/egui/egui-wgpu" } # Tokigami: our vendored fork (egui c4550042e), was git 2bb73d8a20
+egui_glow = { path = "../forks/egui/egui_glow" } # Tokigami: our vendored fork (egui c4550042e), was git 2bb73d8a20
+egui_kittest = { path = "../forks/egui/egui_kittest" } # Tokigami: our vendored fork (egui c4550042e), was git 2bb73d8a20
+eframe = { path = "../forks/egui/eframe" } # Tokigami: our vendored fork (egui c4550042e), was git 2bb73d8a20
 # egui-winit at the egui rev above calls `with_tool_window` and the X11 `with_skip_taskbar`, which
 # this winit rev adds. Move the two pins together; craft::egui_fork::{WINIT_GIT, WINIT_REV} must equal this entry.
-winit ={ git = "https://github.com/storytold/winit.git", rev = "60d49bec0ab21a0f085dd0f89587771d42fdeda4" }
+winit = { path = "../forks/winit/winit" } # Tokigami: our vendored fork (winit 3fd7ae647), was git 60d49bec0a
 
 # symphonia's FLAC decoder restores LPC samples as `residual + (prediction as i32)`. In a valid
 # 32-bit stream the prediction can leave the i32 range while the sum does not, so a debug build
