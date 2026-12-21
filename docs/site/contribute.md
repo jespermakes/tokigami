@@ -46,36 +46,15 @@ run it from the source folder:
 cargo run -p filmcraft
 ```
 
-The rules that matter most:
+The rules live in one place, [`AGENTS.md`](https://github.com/jespermakes/tokigami/blob/next/AGENTS.md)
+in the repository, and they bind people and agents alike. This page does not repeat them, so it can
+never say something different. Read them before your first pull request; the ones people trip over
+first are about GPL code, keeping our code in our own files, and never touching a drive from the
+interface thread.
 
-1. **Our code in our own files.** Tokigami sits on an engine that moves fast, by about a hundred
-   commits a day. To keep up with it, Tokigami's own code lives in its own files (`hyprcut*.rs`,
-   from its working name) behind `crate::hyprcut::enabled()`, and reaches into the engine's files
-   with one-line hooks. A change that rewrites a big piece of an engine file will not survive the
-   next merge.
-2. **No GPL code.** Nothing from Kdenlive, MLT, Shotcut or any other GPL, LGPL or AGPL project.
-   Don't read their source while you work on Tokigami. Their project files may be read from the
-   published file format only.
-3. **Clean room.** Learn from every editor, copy none. No code, assets or wording from another
-   product, and no other company's product or feature names on a feature. Describe it in your own
-   words.
-4. **Every action is a command.** A panel changes the film only through a registered command, so
-   the keyboard, scripts and agents can do everything the mouse can.
-5. **Never pretend.** Unsupported or half-done behaviour says so, in the interface and in command
-   results. No "done" when part of it failed.
-6. **Keyboard first.** A new control works from the keyboard, with no trap, and tells screen
-   readers what it is. Colours, sizes and fonts come from the theme, so every Omarchy theme
-   applies.
-7. **A test that earns its place.** A bug fix comes with a test that fails without it, unless the
-   fix is a few lines anyone can check by reading. Never delete or weaken a test to make a check
-   pass.
-8. **New dependencies** need a licence that fits MIT and Apache-2.0. Ask in an issue first if you
-   are not sure.
-9. **The UI thread never touches a drive.** Anything that reads footage runs on a worker. A film on
-   a slow drive must never freeze the window.
-
-`AGENTS.md` in the repository holds the full code rules, and they bind human and agent contributors
-alike. Before a pull request, run the checks for the crates you changed:
+[`DEVELOPMENT.md`](https://github.com/jespermakes/tokigami/blob/next/DEVELOPMENT.md) walks you
+through your first pull request, from a fork, step by step. Before a pull request, run the checks
+for the crates you changed:
 
 ```bash
 cargo fmt --check
@@ -94,8 +73,9 @@ change.
 ## Translations
 
 Tokigami's own words are in English for now. Every piece of text goes through the translation
-system, with the English as the key, so it can be translated. How translations come in is not
-settled yet. If you want Tokigami in your language, open an issue and say which one.
+system, with the English as the key, so it can be translated. Translations are plain text files in
+the repository (`crates/ui-egui/src/i18n/`) and come in through an ordinary pull request. If you
+want Tokigami in your language, open an issue and say which one.
 
 ## Write manual pages
 
@@ -108,7 +88,12 @@ no "powerful", no exclamation marks.
 
 Found a security problem? Don't open a public issue. Use GitHub's
 [private vulnerability report](https://github.com/jespermakes/tokigami/security/advisories/new) on
-the repository, or write to hello@jespermakes.com.
+the repository, or write to hello@jespermakes.com. `SECURITY.md` says how fast we answer.
+
+## How we treat each other
+
+The [code of conduct](https://github.com/jespermakes/tokigami/blob/next/CODE_OF_CONDUCT.md) applies
+everywhere in the project. Expect a first answer to an issue or pull request within a week.
 
 ## Licence
 

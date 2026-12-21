@@ -108,8 +108,10 @@ those files.
   puts back values that control input (`ui.click`, `ui.type`, `ui.key`) changed, so an agent can't
   turn itself on or widen its own folders.
 
-**Developing FilmCraft.** The repository's `.mcp.json` registers both servers (`filmcraft` = bridge,
-`filmcraft-headless` = demo). Both point at `target/release/filmcraft-cli`, so build it first:
+**Developing FilmCraft.** The repository's `.mcp.json` registers both servers (`filmcraft` = the open
+window through the shared agent link, answering an error while it is closed; `filmcraft-headless`
+= demo). Both point at `${TOKIGAMI_CODE:-.}/target/release/filmcraft-cli`: set `TOKIGAMI_CODE` to
+your clone if your agent does not start in it. Build it first:
 
 ```sh
 cargo build --release -p filmcraft-cli -p filmcraft
