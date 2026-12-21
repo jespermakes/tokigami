@@ -78,11 +78,13 @@ you depart from a SHOULD, say so and why in the PR.
 19. Format, codec and widget code we write stays in this repository. Offering it upstream is
     welcome, never required.
 20. **Dependencies and upstream fixes.** The `craft-libs` crates we use are vendored in
-    `vendor/craft-libs` (from craft-libs `a754ce614e`) and are our code: change them there like any
-    crate here. The egui, winit and cpal forks stay git dependencies at the commits upstream last
-    used; a pin move is its own PR. A new git dependency is weighed in its issue first. To take a
-    fix from FilmCraft or craft-libs (both MIT OR Apache-2.0), copy it and adapt it, and name the
-    upstream commit in the commit message; `scripts/upstream-watch.sh` lists what changed upstream.
+    `vendor/craft-libs` (from craft-libs `a754ce614e`), and storytold's egui, winit and cpal forks
+    in `vendor/forks`. They are our code: change them there like any crate here, and name each
+    changed file in `vendor/SOURCES.toml` (`scripts/vendor-verify.py` checks it). A new git
+    dependency is weighed in its issue first. To take a fix from FilmCraft or a vendored source
+    (all MIT OR Apache-2.0 or more permissive), apply or copy it and name the upstream commit in the
+    commit message. Who looks upstream, how often, and how security reports go first:
+    `docs/tokigami/hard-fork.md`.
 21. Rust only: no handwritten JavaScript or TypeScript, Tauri, Electron or webview. Calendar dates
     use `chrono`; do not hand-roll calendar or UTC math.
 22. Fix the code a lint reports; do not silence it with an `allow` or a lint-config edit. Non-test

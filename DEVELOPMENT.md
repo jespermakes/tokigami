@@ -13,7 +13,7 @@ Two files:
 Tokigami is a video editor for Omarchy and Linux. It is a fork of FilmCraft
 (`storytold/filmcraft`, MIT OR Apache-2.0). We stopped merging upstream after FilmCraft
 `27a505393`: most of its daily changes rebuild code shared by its sister apps, which we don't need.
-We read it now and then and take the fixes we want by hand ("Taking fixes from upstream" below).
+We read it every two weeks and take the fixes we want by hand ("Taking fixes from upstream" below).
 
 Inside, the program is still called `filmcraft` and much of our code `hyprcut` (its working name).
 Leave those names alone.
@@ -218,24 +218,24 @@ Agents are welcome. Same rules, same review, plus:
 
 ## Taking fixes from upstream
 
-We don't merge FilmCraft or craft-libs. Now and then someone runs:
+We don't merge FilmCraft or craft-libs. The maintainer on upstream duty looks every two weeks; the
+owner, the rhythm and the security route are in `docs/tokigami/hard-fork.md`. The tools:
 
 ```
-scripts/upstream-watch.sh          # engine-side commits since our last look, noise left out
-scripts/upstream-watch.sh --all    # the same with debug prints, fmt, CI and pin bumps
+scripts/upstream-watch.sh                     what changed upstream in everything we took
+scripts/upstream-watch.sh --all               the same with debug prints, fmt, CI and pin bumps
+scripts/upstream-watch.sh --take SOURCE HASH  apply that upstream commit to our copies
+scripts/upstream-watch.sh --mark              record the heads you just read (commit the file)
+scripts/upstream-watch.sh --due               is a look due?
 ```
 
-It fetches FilmCraft into the `upstream` remote and craft-libs into a bare mirror in your cache
-folder, and lists only commits in the crates we kept as a base: FilmCraft's engine, codecs, export,
-render, audio, project and platform crates, and the media crates we vendored from craft-libs. Their
-shared UI framework, documents, PDF and suite work are left out on purpose.
-
-To take a fix: read it (`git show HASH`), copy the change into our crate or into
-`vendor/craft-libs/crates/<name>`, adapt it, and open a normal PR. Name the upstream commit in the
-commit message, for example `Taken from FilmCraft c4e987c11`; the code is MIT OR Apache-2.0. When
-you have looked through the list, `scripts/upstream-watch.sh --mark` moves the marker in
-`scripts/upstream-last-look.txt` to upstream's heads: commit that file in the same PR, or in a
-small one of its own.
+It reads FilmCraft and every source in `vendor/SOURCES.toml` from mirrors in your cache folder;
+your clone needs no `upstream` remote (`scripts/upstream-clean-clone.sh` removes an old one and
+FilmCraft's tags). To take a fix: read it (`git -C ~/.cache/tokigami/upstream/<source>.git show
+HASH`), apply it with `--take` or port it by hand, and open a normal PR. Name the upstream commit in
+the commit message, for example `Taken from FilmCraft c4e987c11`. A change under `vendor/` also
+lists the file under `patched` in `vendor/SOURCES.toml` and runs `scripts/vendor-verify.py` and
+`scripts/vendor-test.sh --changed`.
 
 ## Merging a fix from `main` into `next`
 
@@ -284,8 +284,8 @@ process is not ours: its standards, RFCs, claims, shared CI, translation and fon
 corpus, release and nightly flows, and its `docs/gaps.md` and `docs/roadmap.md`. `AGENTS.md` has
 our rule for each (rule 4 for the docs). In short: translations go in `crates/ui-egui/src/i18n/*.tsv`, fonts and format
 code stay in this repository, the backlog is our GitHub issues, releases are `packaging/tokigami/`.
-craft-libs lives in `vendor/craft-libs` as our own code; the egui, winit and cpal forks stay
-git pins at the commit upstream last used (`AGENTS.md` rule 20).
+craft-libs lives in `vendor/craft-libs`, and the egui, winit and cpal forks in `vendor/forks`,
+as our own code (`AGENTS.md` rule 20).
 
 ## Credits
 
