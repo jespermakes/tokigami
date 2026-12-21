@@ -190,10 +190,15 @@ The budget job is the repository's own brake for every way a run starts. On top 
 
 ### When CI cannot run
 
-If Actions is off (an account block or an outage), no PR can merge: both branches require the
-seven checks. Run `scripts/ci_local.sh` on an x86_64 and on an aarch64 machine and paste both
-records into the PR. Only the repository owner decides whether to merge on them, by relaxing the
-required checks for that one PR and putting them back right after, and says so in the PR.
+If Actions is off (an account block or an outage), `next` keeps moving on local checks and `main`
+waits:
+
+- **`next`:** the repository owner takes the required checks off `next`; pull requests only, no
+  force push and admins included all stay. Run `scripts/ci_local.sh` on the branch and paste its
+  record into the PR, with what did not run and which architecture it covers. A PR merges on that.
+- **`main`:** keeps all seven checks, so nothing is released while Actions is off.
+- **When Actions is back:** the seven checks go back on `next`, and a full run on `next` must be
+  green before it goes into `main`.
 
 ## What never goes into the repo
 

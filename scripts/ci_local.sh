@@ -11,8 +11,8 @@
 # the keyboard tests with the accessibility tree on demand), leak guard, workflows (the policy
 # script, a shell lint, and actionlint when it is installed; the record says when it was not).
 # The record goes to target/ci-local/<commit>-<arch>.txt: commit, tree, machine, each check and
-# its result. Paste it into the PR. It is evidence for the maintainers, not a green check: only
-# Jesper can decide to merge on it while Actions is off (DEVELOPMENT.md, "When CI cannot run").
+# its result. Paste it into the PR. It covers this architecture only, and it counts for merging
+# into next only while Actions is off (DEVELOPMENT.md, "When CI cannot run").
 # Exit 0 when every check passed, 1 otherwise.
 set -uo pipefail
 base=""
