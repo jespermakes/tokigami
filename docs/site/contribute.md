@@ -48,11 +48,12 @@ cargo run -p filmcraft
 
 The rules that matter most:
 
-1. **Our code in our own files.** Tokigami sits on an engine that moves fast, by about a hundred
-   commits a day. To keep up with it, Tokigami's own code lives in its own files (`hyprcut*.rs`,
+1. **Our code in our own files.** Tokigami began as a fork of the FilmCraft engine and no longer
+   merges it, but we still take fixes from it by hand. Those apply cleanly only while the engine's
+   files stay close to the original, so Tokigami's own code lives in its own files (`hyprcut*.rs`,
    from its working name) behind `crate::hyprcut::enabled()`, and reaches into the engine's files
-   with one-line hooks. A change that rewrites a big piece of an engine file will not survive the
-   next merge.
+   with one-line hooks. Rewrite an engine file only when the change is worth losing upstream's
+   fixes to it.
 2. **No GPL code.** Nothing from Kdenlive, MLT, Shotcut or any other GPL, LGPL or AGPL project.
    Don't read their source while you work on Tokigami. Their project files may be read from the
    published file format only.

@@ -1,8 +1,12 @@
 # Changelog
 
-Tokigami's own version numbers. Each release names the FilmCraft version it is built on.
+Tokigami's own version numbers. Tokigami began as a fork of FilmCraft and stopped following it at
+FilmCraft `27a505393`, just after 0.21.1. A release that takes a fix from FilmCraft says which.
 
 ## Unreleased
+
+- Tokigami is a hard fork: it no longer merges FilmCraft. The code it builds on is copied into
+  `vendor/`, and fixes from upstream are taken one by one (`docs/tokigami/hard-fork.md`).
 
 - The public repository is now the project itself: development happens here in the open, on
   `next`, through pull requests. `DEVELOPMENT.md` explains how to take part.
