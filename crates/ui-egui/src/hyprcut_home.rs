@@ -371,11 +371,15 @@ fn page(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect, view: f32) -> f32
     let mut y = rect.min.y + if tall { 64.0 } else { 36.0 };
     // behind the seal, folded space: the paper turned in on itself toward the mark
     let hero = pos2(cx, y + seal / 2.0);
-    crate::hyprcut_look::folded_space(&p, hero, view.min(rect.width()) * 0.40, seal * 0.72);
-    // one long crease across the page, as a sheet folded once and opened again
-    let crease = [pos2(rect.min.x, rect.min.y + view * 0.82), pos2(rect.max.x, rect.min.y + view * 0.05)];
-    p.line_segment(crease, Stroke::new(1.0, pal.accent.gamma_multiply(0.22)));
-    p.line_segment([crease[0] + vec2(0.0, 2.0), crease[1] + vec2(0.0, 2.0)], Stroke::new(1.0, pal.text.gamma_multiply(0.05)));
+    let fold = crate::hyprcut_fold_look::variant();
+    let room = Rect::from_min_max(rect.min, pos2(rect.max.x, rect.min.y + view));
+    crate::hyprcut_fold_look::backdrop(&p, room, hero, view.min(rect.width()) * 0.40, seal * 0.72);
+    if matches!(fold, crate::hyprcut_fold_look::Variant::Today | crate::hyprcut_fold_look::Variant::Seal) {
+        // one long crease across the page, as a sheet folded once and opened again
+        let crease = [pos2(rect.min.x, rect.min.y + view * 0.82), pos2(rect.max.x, rect.min.y + view * 0.05)];
+        p.line_segment(crease, Stroke::new(1.0, pal.accent.gamma_multiply(0.22)));
+        p.line_segment([crease[0] + vec2(0.0, 2.0), crease[1] + vec2(0.0, 2.0)], Stroke::new(1.0, pal.text.gamma_multiply(0.05)));
+    }
     crate::hyprcut_brand::paint_mark(&p, pos2(cx - seal / 2.0, y), seal);
     y += seal + if tall { 44.0 } else { 30.0 };
     let word = egui::FontId::new(if tall { 44.0 } else { 34.0 }, egui::FontFamily::Name("semibold".into()));
@@ -384,12 +388,7 @@ fn page(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect, view: f32) -> f32
 
     crate::hyprcut_look::spaced(&p, pos2(cx - ww / 2.0, y), "TOKIGAMI", word, pal.text, gap);
     y += if tall { 50.0 } else { 40.0 };
-    let tag_font = egui::FontId::monospace(15.0);
-    let jh = 22.0;
-    let tw = crate::hyprcut_look::spaced_width(&ctx, crate::hyprcut_look::TAG, &tag_font, 5.0);
-    let line = crate::hyprcut_look::tag_jp_width(jh) + 16.0 + tw;
-    let jw = crate::hyprcut_look::paint_tag_jp(&p, pos2(cx - line / 2.0, y), jh, pal.accent);
-    crate::hyprcut_look::spaced(&p, pos2(cx - line / 2.0 + jw + 16.0, y), crate::hyprcut_look::TAG, tag_font, pal.accent, 5.0);
+    crate::hyprcut_fold_look::tag_line(&p, cx, y, 15.0, 22.0);
     y += 34.0;
     let by = format!("{}  ·  {}", crate::hyprcut_look::OMARCHY_LINE, crate::hyprcut_look::MADE_BY);
     p.text(pos2(cx, y), Align2::CENTER_CENTER, by, Tokens::ui(13.5), pal.dim);

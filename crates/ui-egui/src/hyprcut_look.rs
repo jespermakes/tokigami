@@ -191,6 +191,9 @@ pub fn topbar_start(ui: &mut egui::Ui) -> bool {
     if !tokigami() {
         return false;
     }
+    if crate::hyprcut_fold_look::topbar_start(ui) {
+        return true;
+    }
     let p = crate::hyprcut::palette();
     let ctx = ui.ctx().clone();
     let (seal, word_size, gap) = (22.0, 15.0, 5.0);
@@ -433,8 +436,12 @@ pub fn empty_viewer(ui: &mut egui::Ui, rect: Rect) -> bool {
     let painter = ui.painter_at(rect);
     let c = rect.center();
     let h = (rect.height() * 0.09).clamp(14.0, 26.0);
-    let w = tag_jp_width(h);
-    paint_tag_jp(&painter, pos2(c.x - w / 2.0, c.y - h * 0.6), h, p.accent.gamma_multiply(0.75));
+    if crate::hyprcut_fold_look::kanji_tag() {
+        let w = tag_jp_width(h);
+        paint_tag_jp(&painter, pos2(c.x - w / 2.0, c.y - h * 0.6), h, p.accent.gamma_multiply(0.75));
+    } else {
+        crate::hyprcut_fold_look::empty_art(&painter, pos2(c.x, c.y - h * 0.9), (rect.width() * 0.3).clamp(120.0, 260.0));
+    }
     painter.text(pos2(c.x, c.y + h * 0.7), egui::Align2::CENTER_CENTER, tl!("nothing to fold yet. put a clip here."), mono(12.0), p.dim);
     true
 }
@@ -463,7 +470,11 @@ pub fn about_card(app: &mut FilmcraftApp, ui: &mut egui::Ui) -> Option<bool> {
     let mut open = !crate::hyprcut_widgets::escape_closes(&ctx);
     let card = Rect::from_center_size(
         screen.center(),
-        vec2(560.0_f32.min(screen.width() - 40.0), (430.0 + crate::hyprcut_people::about_extra(PEOPLE_STEP)).min(screen.height() - 40.0)),
+        vec2(
+            560.0_f32.min(screen.width() - 40.0),
+            (430.0 + crate::hyprcut_people::about_extra(PEOPLE_STEP) + if crate::hyprcut_fold_look::kanji_tag() { 0.0 } else { 24.0 })
+                .min(screen.height() - 40.0),
+        ),
     );
     egui::Area::new(egui::Id::unique("tokigami-about")).order(egui::Order::Foreground).fixed_pos(screen.min).show(&ctx, |ui| {
         let veil = ui.allocate_rect(screen, egui::Sense::click());
@@ -482,11 +493,12 @@ pub fn about_card(app: &mut FilmcraftApp, ui: &mut egui::Ui) -> Option<bool> {
         let w = spaced_width(&ctx, "TOKIGAMI", &word, gap);
         spaced(painter, pos2(cx - w / 2.0, y), "TOKIGAMI", word, p.text, gap);
         y += 38.0;
-        let tag_w = spaced_width(&ctx, TAG, &mono(14.0), 4.0);
-        let line = tag_jp_width(19.0) + 12.0 + tag_w;
-        paint_tag_jp(painter, pos2(cx - line / 2.0, y), 19.0, p.accent);
-        spaced(painter, pos2(cx - line / 2.0 + line - tag_w, y), TAG, mono(14.0), p.accent, 4.0);
+        crate::hyprcut_fold_look::tag_line(painter, cx, y, 14.0, 19.0);
         y += 28.0;
+        if !crate::hyprcut_fold_look::kanji_tag() {
+            painter.text(pos2(cx, y), egui::Align2::CENTER_CENTER, crate::hyprcut_fold_look::MEANING, mono(12.0), p.dim);
+            y += 24.0;
+        }
         painter.text(pos2(cx, y), egui::Align2::CENTER_CENTER, OMARCHY_LINE, mono(13.5), p.dim);
         y += 30.0;
         painter.line_segment([pos2(card.min.x + 50.0, y), pos2(card.max.x - 50.0, y)], Stroke::new(1.0, p.sel));

@@ -470,6 +470,9 @@ fn shade(b: Busy, red: bool, x: usize, y: usize, t: f64) -> Option<Color32> {
 /// Draw the seal at work: animation `b`, `t` seconds in, `side` points square with its top left
 /// at `min`. One mesh; cells of one colour side by side are one rect, so no seams.
 pub fn paint(painter: &egui::Painter, min: Pos2, side: f32, b: Busy, t: f64) {
+    if crate::hyprcut_fold_look::paint_mark(painter, min, side, Some(t)) {
+        return; // the fold-time look trial moves its own mark
+    }
     let u = side / N as f32;
     let red = crate::hyprcut_brand::seal_cells();
     let mut mesh = egui::Mesh::default();
