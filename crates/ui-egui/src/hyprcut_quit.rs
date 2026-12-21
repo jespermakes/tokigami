@@ -11,7 +11,7 @@
 //! narration takes the Record page has queued or could not write (RE-03).
 //!
 //! [`ends_now`] (one hook, the last lines of `main`) is the quit that did not quit (10 of 43 lab
-//! runs, `docs/hyprcut/save-and-quit-2026-12-18.md`). After the window closed, `main` returned and
+//! runs, our design notes on save and quit, 18 Dec 2026). After the window closed, `main` returned and
 //! the C library ran every exit handler, the GPU driver's among them, while frame workers were
 //! still decoding: the driver tore itself down under them (`cuCtxPopCurrent failed (4)` in the
 //! logs of 11 of the 13 runs that stayed) and the exit never finished. Making the frame workers end

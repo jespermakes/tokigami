@@ -1,5 +1,5 @@
 //! Essential Sound's "Generate Keyframes" on the fix card (Jesper Makes fork, 17 Dec 2026;
-//! item 1 of `docs/hyprcut/communication-2026-12-17.md`).
+//! item 1 of our design notes on communication, 17 Dec 2026).
 //!
 //! Upstream the button decodes every speech clip under the music on the window's thread: on a long
 //! film the window freezes for half a minute or more, says nothing, and the volume keyframes he set

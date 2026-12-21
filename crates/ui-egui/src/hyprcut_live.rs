@@ -1,5 +1,5 @@
-//! The rough cut, live in the window (18 Dec 2026; `docs/hyprcut/agent-visible-2026-12-18.md`,
-//! the land contract `docs/hyprcut/agent-land-contract-2026-12-18.md`).
+//! The rough cut, live in the window (18 Dec 2026; our design notes on the agent working visibly,
+//! the land contract (our design notes, 18 Dec 2026)).
 //!
 //! `hyprcut.live.watch {room?}` starts a worker that follows the film room's `status.jsonl`
 //! (default: the film's `roughcut` folder) and reads each land file a line names; the window feeds
@@ -34,7 +34,7 @@ use crate::FilmcraftApp;
 /// parsed (RE-01), the import's last step on the UI thread costs about the same per import, not
 /// per file: 1.4 to 1.8 ms on the 756-item lamp film for 4 or 64 files. 32 a time took 128 new
 /// files in 6 ms of UI work instead of 41 ms, and half the worker time
-/// (`docs/hyprcut/sp02-open-2026-12-19.md`).
+/// (our design notes on opening speed (SP-02), 19 Dec 2026).
 const IMPORT_CHUNK: usize = 32;
 
 const HEIGHT: f32 = 104.0;

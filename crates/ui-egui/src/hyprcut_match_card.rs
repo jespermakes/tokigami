@@ -1,5 +1,5 @@
 //! Essential Sound's Auto-Match on the fix card (Jesper Makes fork, 18 Dec 2026; item 2 of
-//! `docs/hyprcut/communication-2026-12-17.md`).
+//! our design notes on communication, 17 Dec 2026).
 //!
 //! Upstream the button measures every clip's loudness on the window's thread: 20 s to a minute and
 //! a half frozen on a long film, then not a word. In Tokigami:

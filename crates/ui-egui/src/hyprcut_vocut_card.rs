@@ -1,4 +1,4 @@
-//! The VO cut's card (18 Dec 2026; `docs/hyprcut/agent-visible-2026-12-18.md`).
+//! The VO cut's card (18 Dec 2026; our design notes on the agent working visibly).
 //!
 //! vocut writes `run.json` (the takes it will hear) first, then one transcript per take into
 //! `cache/` as it hears them, and `summary.json` when it is done. `hyprcut.vocut.watch {out?}`

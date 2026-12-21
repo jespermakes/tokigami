@@ -7,7 +7,7 @@
 //!
 //! The one rule every row keeps: the agent may run editor commands and read files, nothing else.
 //! No shell, no writing, no web. An agent whose own docs do not show a way to shut those off is not
-//! in the table. What was checked, with sources: `docs/hyprcut/agent-choice-2026-12-17.md`.
+//! in the table. What was checked, with sources: our design notes on choosing the agents, 17 Dec 2026.
 
 use std::path::Path;
 

@@ -5,7 +5,7 @@
    No desktop bar, no workspaces, no tiles that light up (the earlier Omarchy look, dropped).
    Colours are the app's Granite palette (crates/ui-egui/src/hyprcut.rs). No web fonts: JetBrains
    Mono and Inter when they are there (Omarchy ships both), else the system's own. Dark only.
-   Why each part: docs/hyprcut/site-design-2026-12-17.md. */
+   Why each part: our design notes on the site design, 17 Dec 2026. */
 
 :root,
 :root[data-theme='light'],

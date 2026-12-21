@@ -1,7 +1,7 @@
 //! Hyprcut: where Fit music cuts a track. Our planner on top of the stock remix analysis
 //! ([`crate::remix`]); the plan format, the render and the crossfade stay the stock ones.
 //!
-//! The listening test of 16 Dec 2026 (`docs/hyprcut/music-fit-listening-2026-12-16.md`) measured
+//! The listening test of 16 Dec 2026 measured
 //! the stock planner on the 16 tracks of the music kit: only 38 % of the joints jumped a whole
 //! number of bars, a few skipped or repeated a single beat, a short track stretched far played its
 //! intro three times, and the level could lurch by up to 19 dB at a joint. This planner keeps the

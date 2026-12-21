@@ -102,8 +102,7 @@ Delete note button deletes it. It works with any panel focused, in every built-i
 Why Shift+N: N reads as "note", and Shift+N is free in FilmCraft Default, the Premiere Pro
 Compatible set and Edit (A B T, F9 F10) (plain N is the Rolling Edit tool or snapping there).
 M, Shift+M and Ctrl+M stay with markers; a note is a marker underneath (named `note`), so Shift+M
-and Cmd+Shift+M jump between notes too. The commands, the file format and the cut sheet lines are
-in `docs/hyprcut/playhead-notes-2026-12-18.md`. Tokigami only (off with `HYPRCUT_SKIN=off`).
+and Cmd+Shift+M jump between notes too. Tokigami only (off with `HYPRCUT_SKIN=off`).
 
 ## The quick import window (Tokigami)
 
@@ -115,8 +114,7 @@ Ctrl+Enter syncs the whole folder (`hyprcut.import.folder`), Tab marks a file or
 stills (`hyprcut.import.kind`), Ctrl+B opens the system dialog and Esc closes. The commands have no
 global binding: Ctrl+A stays Select All everywhere else. Why these keys: Enter variants for the
 three ways in, Tab marks as in a terminal picker, Ctrl+A for all as everywhere, D for "deselect",
-digits for the kinds in the order the window shows them. Details:
-`docs/hyprcut/import-window-2026-12-19.md`; tests in `crates/ui-egui/src/hyprcut_import.rs`.
+digits for the kinds in the order the window shows them. Tests in `crates/ui-egui/src/hyprcut_import.rs`.
 
 ## Skipped Premiere default shortcuts
 

@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Jesper Makes
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Tokigami: Save a FilmCraft Copy (Jesper Makes fork, AF-9, `docs/hyprcut/af9-lean-2026-12-18.md`).
+//! Tokigami: Save a FilmCraft Copy (Jesper Makes fork, AF-9, 18 Dec 2026).
 //!
 //! A lean `.tokigami` carries our own header, which FilmCraft's reader refuses. This command writes
 //! the open film as a stock `.fcproj` beside it (or where `path` says): the stock encoder's compact

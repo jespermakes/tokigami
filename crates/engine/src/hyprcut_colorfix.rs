@@ -1,4 +1,4 @@
-//! Hyprcut: Fix the Colours (Jesper Makes fork, 15 Dec 2026, `docs/hyprcut/fix-colors-2026-12-15.md`).
+//! Hyprcut: Fix the Colours (Jesper Makes fork, 15 Dec 2026).
 //!
 //! Grading clip by clip is the job he hates. This does it for the whole film in two layers:
 //!

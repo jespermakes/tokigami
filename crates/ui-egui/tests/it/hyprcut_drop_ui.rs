@@ -1,4 +1,4 @@
-//! Hyprcut fork, improvement spec RE-01 (`docs/hyprcut/lost-work-2026-12-18.md`): with the skin on,
+//! Hyprcut fork, improvement spec RE-01 (our design notes on lost work, 18 Dec 2026): with the skin on,
 //! an import waits for a worker to read the drive. A drop on the timeline still lands where it was
 //! dropped once the files are in, and an import asked in one film never lands in another.
 

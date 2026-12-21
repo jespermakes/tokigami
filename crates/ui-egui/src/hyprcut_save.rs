@@ -12,7 +12,7 @@
 //!
 //! A control call's save (`engine.execute` of a save, [`from_control`]) holds its reply, not the
 //! frame: the worker writes, the window draws on, and the reply goes out once the file is written
-//! (the frame held 222 ms on the door film before, `docs/hyprcut/sp02-open-2026-12-19.md`).
+//! (the frame held 222 ms on the door film before, our design notes on opening speed (SP-02), 19 Dec 2026).
 //!
 //! Hooks: `menus.rs` routes the saves through [`command`]; `app/files.rs` hands the Save As and
 //! Save a Copy dialog's answer to [`dialog_save`]; `app/control.rs` marks a control request with

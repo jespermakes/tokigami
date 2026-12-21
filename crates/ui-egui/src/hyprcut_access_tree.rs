@@ -5,7 +5,7 @@
 //! craft's `ControlChannel::poll_input` at the end of every pass). Our launcher always opens one
 //! (`--control 9886`, for the agent), so every frame of the editor built an access node for every
 //! clip: on the 2084-clip lamp film about a quarter of each UI pass
-//! (`docs/hyprcut/load-meter-2026-12-19.md`).
+//! (our design notes on the load meter, 19 Dec 2026).
 //!
 //! Here the tree is built when one of these reads it:
 //!

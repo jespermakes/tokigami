@@ -1,5 +1,5 @@
 //! Fit music, what Jesper sees (Jesper Makes fork, 16 Dec 2026). The plan and the record:
-//! `docs/hyprcut/music-fit-2026-12-16.md`.
+//! our design notes on music fit, 16 Dec 2026.
 //!
 //! FilmCraft can already fit a music clip to a new length: cut at beats that match, intro and
 //! outro kept, a crossfade at each joint (`crates/engine/src/remix.rs`). Here it becomes findable:

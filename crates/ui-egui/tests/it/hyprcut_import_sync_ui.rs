@@ -1,4 +1,4 @@
-//! Tokigami (`docs/hyprcut/import-window-2026-12-19.md`): a folder sync asked over the control
+//! Tokigami (our design notes on the import window, 19 Dec 2026): a folder sync asked over the control
 //! channel answers at once with a job, and its result comes from `hyprcut.job.result`. A sync of
 //! a big film folder walks thousands of files: the call used to wait for all of it and ran out
 //! of the control channel's 60 s.

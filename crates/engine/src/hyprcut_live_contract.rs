@@ -1,4 +1,4 @@
-//! The land contract, version 1 (`docs/hyprcut/agent-land-contract-2026-12-18.md`): what a rough
+//! The land contract, version 1 (our design notes, 18 Dec 2026): what a rough
 //! cut run writes (`status.jsonl` lines and `land/<chapter>[.draft].json` files), read into a
 //! [`Board`] that says where each chapter sits on the run's sequence and how far the run is.
 //! Pure: no drive, no session; the watcher reads the files, [`crate::hyprcut_live`] lands them.

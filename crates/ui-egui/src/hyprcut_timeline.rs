@@ -1,6 +1,6 @@
 //! Hyprcut timeline look (Jesper Makes fork): direction D, step one. Clips, lanes and ruler.
 //!
-//! The design and its reasons: `docs/hyprcut/timeline-design-2026-12-13.md`. In short: lanes are
+//! The design and its reasons: our design notes on the timeline design, 13 Dec 2026. In short: lanes are
 //! sunk, a clip has a little thickness, sound has one colour per kind of track (camera sound,
 //! voice, music) while picture stays neutral because it has frames, a cut is a visible seam, the
 //! waveform fills the clip, the playhead carries its time, the marked range its length, and
@@ -406,7 +406,7 @@ pub fn before(app: &mut crate::FilmcraftApp, ui: &egui::Ui, rect: Rect, seq: &Se
     crate::hyprcut_tl_zoom::apply(app, ui.ctx(), ui.layer_id(), seq, layout.as_ref());
 }
 
-// --- fitted music (docs/hyprcut/music-fit-2026-12-16.md) -----------------------------------------
+// --- fitted music (our design notes on music fit, 16 Dec 2026) -----------------------------------------
 
 /// The pieces a fitted clip plays, each from the clip's start: (where it starts on the clip, the
 /// piece). `None` when the clip is not fitted. While its edge is dragged, the live fit's pieces.

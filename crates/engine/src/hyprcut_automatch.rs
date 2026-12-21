@@ -1,5 +1,5 @@
 //! Tokigami: Essential Sound's Auto-Match off the window's thread (Jesper Makes fork, 18 Dec 2026,
-//! item 2 of `docs/hyprcut/communication-2026-12-17.md`).
+//! item 2 of our design notes on communication, 17 Dec 2026).
 //!
 //! Upstream `essentialSound.autoMatch` measures every clip's BS.1770 loudness on the thread it is
 //! called on, the window's when the panel's button or an agent in the open window runs it: 20 s

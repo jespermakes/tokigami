@@ -1,7 +1,7 @@
 asset:        fix-sound-done.png
 title:        Manual: the line Fix the sound leaves when it is done
 author:       Jesper Makes (screenshot of Tokigami)
-source:       original work: cropped from a screenshot of Tokigami captured with its ui.screenshot control command in a hidden lab (Xvfb, sound blocked), 17 Dec 2026 (docs/hyprcut/fix-cards-2026-12-17/)
+source:       original work: cropped from a screenshot of Tokigami captured with its ui.screenshot control command in a hidden lab (Xvfb, sound blocked), 17 Dec 2026 (originals kept in our private design notes)
 license:      MIT OR Apache-2.0
 license-file:
 added:        2026-12-18 by Claude (agent) for Jesper Makes

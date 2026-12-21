@@ -44,7 +44,7 @@ const WIRED_ANYWAY: &[&str] = &[
 ];
 
 /// Whether the Settings window draws `field`: with the skin on, only rows that do something
-/// (`docs/hyprcut/polish-2026-12-19.md` lists the hidden ones). Hidden rows keep their stored
+/// (our design notes on polish, 19 Dec 2026, list the hidden ones). Hidden rows keep their stored
 /// values and their `prefs.set` keys. One hook, in `panels/settings.rs`.
 pub fn setting_shown(field: &filmcraft_engine::settings::Field) -> bool {
     shows_setting(field, enabled())

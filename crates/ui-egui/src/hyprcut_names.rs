@@ -100,7 +100,7 @@ const FIT_WORDS: [(&str, &str); 12] = [
 ];
 
 /// Three features FilmCraft names after another company's product features (AGENTS rule 22). Ours
-/// say what the feature does (`docs/hyprcut/names-2026-12-18.md`). One table, so Jesper swaps a
+/// say what the feature does (our design notes on feature names, 18 Dec 2026). One table, so Jesper swaps a
 /// name in one edit. Shown text only: command ids (`essentialSound.set`), automation keys and saved
 /// layouts keep the old words. Each row also covers its plural and its lowercase form.
 pub const NAMES: [(&str, &str); 3] =

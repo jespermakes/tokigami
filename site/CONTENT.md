@@ -81,7 +81,7 @@ line in the `sidebar` of `site/astro.config.mjs`.
 
 ## How to write
 
-Read `docs/hyprcut/philosophy-2026-12-17.md` first. Plain English, short sentences, dry rather
+Plain English, short sentences, dry rather
 than cute. Flavour lines lowercase; controls, menus and keys as the app names them. Never claim
 a feature, a download or a video that does not exist. Keys as `<kbd>Ctrl</kbd>+<kbd>K</kbd>`.
 
@@ -98,7 +98,7 @@ cd site && npm run dev                  # live preview on localhost:4321
 
 The look lives in `site/designs/tokigami/`: `design.mjs` (its CSS and Starlight component
 overrides), `Home.astro` (the home page), `Hero.astro`, `Header.astro` and `theme.css`. It is the
-only design; why it looks the way it does is in `docs/hyprcut/site-design-2026-12-17.md`. The
+only design; why it looks the way it does is in our design notes on the site design, 17 Dec 2026. The
 folder mechanism stays (`TG_DESIGN=<name>` picks a folder at build time, the default is in
 `site/astro.config.mjs`), so a new draft can be built beside it, and `site/preview.sh <name>` puts a
 draft on a Vercel preview address, never on tokigami.org. Home page words go through the voice

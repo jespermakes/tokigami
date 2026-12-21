@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jesper Makes
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The lean writer as it was before it was made fast (AF-9 as shipped in `95180952c`), kept for
-//! tests only: the fast writer must give the same bytes (`docs/hyprcut/lean-on-2026-12-18.md`).
+//! tests only: the fast writer must give the same bytes (our design notes on the lean writer, 18 Dec 2026).
 //! Only [`learn`] (shared, it holds the defaults learnt in this process) now hands back the typed
 //! film, which this copy turns into JSON as before.
 
