@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tokigami: installs or updates one add-on (vocut, roughcut) at the release this editor was
-# reviewed with. docs/hyprcut/workflow-install-2026-12-17.md §2.4 and §4. Compiled into the editor
+# reviewed with. Compiled into the editor
 # (crates/engine/src/hyprcut_addons.rs), which writes it to <addons>/install-addon.sh and runs it in
 # a terminal the user sees, after they press Enter:
 #

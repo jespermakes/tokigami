@@ -1,0 +1,42 @@
+name: Maintenance
+description: CI, packaging, the installer, docs or repository work. Not a bug in the editor.
+labels: [maintenance]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - CI and workflows
+        - Packaging and the installer
+        - Docs
+        - Repository (labels, templates, rules, settings)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What happens now
+      description: The current behaviour, with links to runs, files or lines.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Why it matters
+      description: Who it slows down or what it risks.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What done looks like
+      description: The result you want, not the code.
+    validations:
+      required: true
+  - type: textarea
+    id: verify
+    attributes:
+      label: How we will know it works
+      description: The command, run or page that shows it.

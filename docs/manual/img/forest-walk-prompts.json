@@ -1,0 +1,114 @@
+[
+ {
+  "file": "01-dawn-forest.png",
+  "prompt": "wide shot of a misty pine forest at dawn, low sun rays through the trees, cinematic film still, shot on 35mm, natural light, shallow depth of field, realistic photograph, Scandinavia",
+  "seed": 1000,
+  "model": "Z-Image Turbo",
+  "size": "1536x864",
+  "steps": 12
+ },
+ {
+  "file": "02-boots.png",
+  "prompt": "a woman in her thirties lacing hiking boots on the wooden steps of a red farmhouse, morning, cinematic film still, shot on 35mm, natural light, shallow depth of field, realistic photograph, Scandinavia",
+  "seed": 1001,
+  "model": "Z-Image Turbo",
+  "size": "1536x864",
+  "steps": 12
+ },
+ {
+  "file": "03-old-dog.png",
+  "prompt": "an old golden retriever with a grey muzzle waiting by a farmhouse door, looking up, cinematic film still, shot on 35mm, natural light, shallow depth of field, realistic photograph, Scandinavia",
+  "seed": 1002,
+  "model": "Z-Image Turbo",
+  "size": "1536x864",
+  "steps": 12
+ },
+ {
+  "file": "04-the-path.png",
+  "prompt": "a woman and a golden retriever walking away along a forest path between tall pines, seen from behind, cinematic film still, shot on 35mm, natural light, shallow depth of field, realistic photograph, Scandinavia",
+  "seed": 1003,
+  "model": "Z-Image Turbo",
+  "size": "1536x864",
+  "steps": 12
+ },
+ {
+  "file": "05-deer.png",
+  "prompt": "a red deer stag standing in a foggy forest clearing, looking at the camera, cinematic film still, shot on 35mm, natural light, shallow depth of field, realistic photograph, Scandinavia",
+  "seed": 1004,
+  "model": "Z-Image Turbo",
+  "size": "1536x864",
+  "steps": 12
+ },
+ {
+  "file": "06-coffee.png",
+  "prompt": "close-up of a woman's hands holding a steaming enamel mug of coffee in a forest, morning light, cinematic film still, shot on 35mm, natural light, shallow depth of field, realistic photograph, Scandinavia",
+  "seed": 1005,
+  "model": "Z-Image Turbo",
+  "size": "1536x864",
+  "steps": 12
+ },
+ {
+  "file": "07-fox.png",
+  "prompt": "a red fox among green ferns on the forest floor, alert, cinematic film still, shot on 35mm, natural light, shallow depth of field, realistic photograph, Scandinavia",
+  "seed": 1006,
+  "model": "Z-Image Turbo",
+  "size": "1536x864",
+  "steps": 12
+ },
+ {
+  "file": "08-lake.png",
+  "prompt": "a woman sitting on a large rock at the shore of a calm forest lake, one single golden retriever lying beside her, cinematic film still, shot on 35mm, natural light, shallow depth of field, realistic photograph, Scandinavia",
+  "seed": 2208,
+  "model": "Z-Image Turbo",
+  "size": "1536x864",
+  "steps": 12
+ },
+ {
+  "file": "09-swim.png",
+  "prompt": "a golden retriever swimming in a calm lake, water splashing, golden light, cinematic film still, shot on 35mm, natural light, shallow depth of field, realistic photograph, Scandinavia",
+  "seed": 1008,
+  "model": "Z-Image Turbo",
+  "size": "1536x864",
+  "steps": 12
+ },
+ {
+  "file": "10-rowboat.png",
+  "prompt": "an old man fishing alone from a wooden rowboat on a misty lake, early morning, cinematic film still, shot on 35mm, natural light, shallow depth of field, realistic photograph, Scandinavia",
+  "seed": 1009,
+  "model": "Z-Image Turbo",
+  "size": "1536x864",
+  "steps": 12
+ },
+ {
+  "file": "11-heron.png",
+  "prompt": "a grey heron standing in shallow water by reeds at a lake, cinematic film still, shot on 35mm, natural light, shallow depth of field, realistic photograph, Scandinavia",
+  "seed": 1010,
+  "model": "Z-Image Turbo",
+  "size": "1536x864",
+  "steps": 12
+ },
+ {
+  "file": "12-walk-home.png",
+  "prompt": "a woman and her golden retriever walking home along a gravel road through fields at golden hour, cinematic film still, shot on 35mm, natural light, shallow depth of field, realistic photograph, Scandinavia",
+  "seed": 1011,
+  "model": "Z-Image Turbo",
+  "size": "1536x864",
+  "steps": 12
+ },
+ {
+  "file": "13-fire.png",
+  "prompt": "a woman sitting by a small campfire at dusk, her old golden retriever resting next to her, warm firelight on her face, cinematic film still, shot on 35mm, natural light, shallow depth of field, realistic photograph, Scandinavia",
+  "seed": 1012,
+  "model": "Z-Image Turbo",
+  "size": "1536x864",
+  "steps": 12
+ },
+ {
+  "file": "14-sleep.png",
+  "prompt": "close-up of an old golden retriever sleeping by a fire, firelight, cosy, cinematic film still, shot on 35mm, natural light, shallow depth of field, realistic photograph, Scandinavia",
+  "seed": 1013,
+  "model": "Z-Image Turbo",
+  "size": "1536x864",
+  "steps": 12
+ }
+]

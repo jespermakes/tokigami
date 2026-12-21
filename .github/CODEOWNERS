@@ -1,0 +1,36 @@
+# Who is asked to review which files. MAINTAINERS.md says who the maintainers are and why branch
+# rules do not yet require a code owner's approval (agents push through a maintainer's account,
+# and GitHub never lets an account approve its own PR). Later lines win over earlier ones.
+
+# CI, workflows, issue and PR templates
+/.github/                       @jespermakes @cameronlockey
+
+# The installer, packaging and add-on installer that runs on users' machines
+/packaging/                     @jespermakes @cameronlockey
+/tools/addons/                  @jespermakes @cameronlockey
+
+# Dependencies and the toolchain
+/Cargo.toml                     @jespermakes @cameronlockey
+/Cargo.lock                     @jespermakes @cameronlockey
+/rust-toolchain.toml            @jespermakes @cameronlockey
+/vendor/                        @jespermakes @cameronlockey
+
+# Licences, credits of third-party work, the name and the seal
+/LICENSE-APACHE                 @jespermakes @cameronlockey
+/LICENSE-MIT                    @jespermakes @cameronlockey
+/NOTICE                         @jespermakes @cameronlockey
+/ATTRIBUTION.md                 @jespermakes @cameronlockey
+/TRADEMARKS.md                  @jespermakes @cameronlockey
+/design/tokigami-logo/          @jespermakes @cameronlockey
+
+# The rulebook and the checks that guard the public repo
+/AGENTS.md                      @jespermakes @cameronlockey
+/CLAUDE.md                      @jespermakes @cameronlockey
+/MAINTAINERS.md                 @jespermakes @cameronlockey
+/docs/tokigami/                 @jespermakes @cameronlockey
+/scripts/leak-guard.sh          @jespermakes @cameronlockey
+/scripts/leak_guard.py          @jespermakes @cameronlockey
+/scripts/leak-guard-allow.txt   @jespermakes @cameronlockey
+/scripts/ci_select.py           @jespermakes @cameronlockey
+/SECURITY.md                    @jespermakes @cameronlockey
+/CODE_OF_CONDUCT.md             @jespermakes @cameronlockey

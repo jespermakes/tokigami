@@ -1,11 +1,11 @@
 {
   "mcpServers": {
     "filmcraft": {
-      "command": "target/release/filmcraft-cli",
-      "args": ["mcp", "--bridge", "127.0.0.1:9886"]
+      "command": "${TOKIGAMI_CODE:-.}/target/release/filmcraft-cli",
+      "args": ["mcp", "--when-closed", "error"]
     },
     "filmcraft-headless": {
-      "command": "target/release/filmcraft-cli",
+      "command": "${TOKIGAMI_CODE:-.}/target/release/filmcraft-cli",
       "args": ["mcp", "--demo"]
     }
   }
