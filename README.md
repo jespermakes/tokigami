@@ -170,6 +170,8 @@ in `AGENTS.md`. Want to help build it? `CONTRIBUTING.md` and
 
 MIT or Apache-2.0, your choice, the same as FilmCraft (`LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE`).
 Fonts and other assets carry their own licences, listed in `ATTRIBUTION.md`.
+The name Tokigami and the red seal are not part of the licence: `TRADEMARKS.md` says what you can
+do with them.
 
 ## Feedback, bugs and ideas
 
@@ -177,6 +179,9 @@ Open an issue at [github.com/jespermakes/tokigami/issues](https://github.com/jes
 Anything helps: a crash, a key that didn't do what you expected, a place where you got stuck and
 didn't know what to do next. Say what you tried and what happened. If it crashed, Help › System
 Info copies the version and your graphics card, paste that in too.
+
+Cameron and I read every issue and discussion, and you should hear back within a week. Who looks
+after what is in `MAINTAINERS.md`; how we treat each other is in `CODE_OF_CONDUCT.md`.
 
 If you found a security problem, please don't open a public issue. Use GitHub's private
 vulnerability report on this repo, or write to hello@jespermakes.com.

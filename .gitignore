@@ -7,7 +7,14 @@ CLAUDE.local.md
 /dist
 /log
 .DS_Store
-.claude/worktrees/
+# agent tools' own files and secrets never go in (AGENTS.md, "Do not commit")
+.claude/
+.cursor/
+.codex/
+.aider*
+.env
+.env.*
+!.env.example
 __pycache__/
 # Checked out inside the workspace by the shared nightly workflows (craft-common-actions).
 /.nightly-tools
