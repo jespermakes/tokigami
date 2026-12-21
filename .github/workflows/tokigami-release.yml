@@ -1,9 +1,21 @@
 name: tokigami-release
 
-# On a v* tag: build the x86_64 and aarch64 release archives with packaging/tokigami/build-release.sh
-# on GitHub's runners (ubuntu-24.04 and ubuntu-24.04-arm, glibc 2.39 on both, the same floor as the
-# hand-built archives), write SHA256SUMS and attach everything to a DRAFT release. It never
-# publishes: a maintainer reads the draft, installs it, and presses publish.
+# On a v* tag: check where the tag came from, build the x86_64 and aarch64 release archives with
+# packaging/tokigami/build-release.sh on GitHub's runners (ubuntu-24.04 and ubuntu-24.04-arm,
+# glibc 2.39 on both, the same floor as the hand-built archives), test the installer against them,
+# write SHA256SUMS, attest where every file was built, and attach it all to a DRAFT release. It
+# never publishes: a maintainer reads the draft, installs it, and presses publish.
+#
+#   preflight        cheap, runs before any build runner: strict semver tag, the version check
+#                    (packaging/tokigami/check-version.sh), the commit is on main, its checks passed
+#   build (ARCH)     credits, the archive, the glibc floor and libraries of both binaries, the
+#                    installer test (packaging/tokigami/tests/test-install.sh)
+#   assemble         SHA256SUMS over the archives and install.sh, checked
+#   draft release    tag pushes only: attestations, then a draft (a prerelease when the tag has a -)
+#
+# Run by hand (Actions > tokigami-release > Run workflow) it is a dry run: it builds and checks
+# everything for the chosen ref and never creates or edits a release. With dry_run left on, "on
+# main" and "checks passed" are warnings; turned off, they fail the run as they would on a tag.
 #
 # Our own steps, not craft-common-actions: the archive layout, the --version check and the icon set
 # are Tokigami's (build-release.sh), and the suite's release workflow builds FilmCraft's packages.
@@ -11,6 +23,16 @@ name: tokigami-release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build
+        type: string
+        default: main
+      dry_run:
+        description: Only warn when the commit is not on main or its checks have not passed (a run by hand never makes a release either way)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -19,9 +41,104 @@ concurrency:
   group: tokigami-release-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  # The oldest glibc the archives promise to run on (ubuntu-24.04 has 2.39).
+  GLIBC_FLOOR: '2.39'
+
 jobs:
+  preflight:
+    name: release preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      tag: ${{ steps.what.outputs.tag }}
+      sha: ${{ steps.what.outputs.sha }}
+      prerelease: ${{ steps.what.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: what
+        name: Tag and commit
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = push ]; then
+            tag="$REF_NAME"
+            sha="$(git rev-parse "refs/tags/$tag^{commit}")"
+          else
+            # A dry run has no tag: use the one this commit would get, from the workspace version
+            # in Cargo.toml (the next step checks that everything else agrees with it).
+            sha="$(git rev-parse HEAD)"
+            tag="v$(bash packaging/tokigami/check-version.sh --cargo)"
+          fi
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::tag '$tag' is not vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-PRERELEASE"; exit 1
+          fi
+          case "$tag" in *-*) pre=true ;; *) pre=false ;; esac
+          { echo "tag=$tag"; echo "sha=$sha"; echo "prerelease=$pre"; } >> "$GITHUB_OUTPUT"
+          { echo "### Release preflight"; echo "- tag: \`$tag\` (prerelease: $pre)"; echo "- commit: \`$sha\`"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Versions agree
+        env:
+          TAG: ${{ steps.what.outputs.tag }}
+        run: |
+          set -euo pipefail
+          [ -f packaging/tokigami/check-version.sh ] || { echo "::error::packaging/tokigami/check-version.sh is missing"; exit 1; }
+          bash packaging/tokigami/check-version.sh "$TAG"
+      - name: On main, checks passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ steps.what.outputs.sha }}
+          RUN_ID: ${{ github.run_id }}
+          STRICT: ${{ github.event_name == 'push' || !inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          problems=0
+          problem() {
+            if [ "$STRICT" = true ]; then echo "::error::$1"; problems=1; else echo "::warning::$1 (dry run: not failing)"; fi
+            echo "- $1" >> "$GITHUB_STEP_SUMMARY"
+          }
+
+          git fetch --no-tags --quiet origin +refs/heads/main:refs/remotes/origin/main
+          if git merge-base --is-ancestor "$SHA" origin/main; then
+            echo "- on main: yes" >> "$GITHUB_STEP_SUMMARY"
+          else
+            problem "commit $SHA is not on main (not an ancestor of origin/main)"
+          fi
+
+          # Every check run on the commit, minus this workflow's own jobs (all named "release ...").
+          gh api --paginate "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+            --jq '.check_runs[] | [.name, .status, (.conclusion // "-"), (.details_url // "")] | @tsv' > runs.tsv
+          ours="/actions/runs/$RUN_ID/"
+          total=0; bad=0
+          { echo "| check | status | conclusion |"; echo "|---|---|---|"; } >> "$GITHUB_STEP_SUMMARY"
+          while IFS=$'\t' read -r name status conclusion url; do
+            case "$name" in "release "*) continue ;; esac
+            case "$url" in *"$ours"*) continue ;; esac
+            total=$((total + 1))
+            echo "| $name | $status | $conclusion |" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$status" != completed ]; then
+              bad=1; echo "not finished: $name ($status)"
+            else
+              case "$conclusion" in success|skipped|neutral) ;; *) bad=1; echo "not passed: $name ($conclusion)" ;; esac
+            fi
+          done < runs.tsv
+          if [ "$total" = 0 ]; then problem "no check runs on $SHA: CI never ran on this commit"
+          elif [ "$bad" = 1 ]; then problem "not every check on $SHA finished successfully (table in the summary)"
+          else echo "all $total checks on $SHA passed"; fi
+          exit "$problems"
+
   build:
-    name: build (${{ matrix.arch }})
+    name: release build (${{ matrix.arch }})
+    needs: preflight
     strategy:
       fail-fast: false
       matrix:
@@ -35,6 +152,8 @@ jobs:
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
         with:
+          ref: ${{ needs.preflight.outputs.sha }}
+          fetch-depth: 0 # scripts/contributors.py counts the whole history
           persist-credentials: false
       - name: Build packages
         run: |
@@ -43,21 +162,62 @@ jobs:
             libpulse-dev libwayland-dev libxkbcommon-dev libfontconfig1-dev libfreetype-dev
       - name: Rust (rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
-      - name: Tag matches CHANGELOG
+      - name: Credits
+        # Rewrites contributors/contributors.json for this commit; crates/ui-egui/build.rs bakes it
+        # into the binary (About > Contributors). The committed copy is not updated, by design
+        # (docs/contributors.md).
         env:
-          TAG: ${{ github.ref_name }}
+          EVENT: ${{ github.event_name }}
         run: |
-          v=$(sed -n 's/^## v\([0-9][0-9.]*\).*/\1/p' CHANGELOG.md | head -n1)
-          [ "v$v" = "$TAG" ] || { echo "::error::tag $TAG but CHANGELOG.md's first heading is v$v"; exit 1; }
+          set -euo pipefail
+          if [ ! -f scripts/contributors.py ]; then
+            if [ "$EVENT" = push ]; then echo "::error::scripts/contributors.py is missing: a release must credit its people"; exit 1; fi
+            echo "::warning::scripts/contributors.py is missing (dry run: building with the committed credits)"; exit 0
+          fi
+          python3 scripts/contributors.py
+          python3 scripts/contributors.py --check
       - name: Build the archive
-        run: nice packaging/tokigami/build-release.sh dist
-      - name: Glibc floor
-        run: |
-          floor=$(objdump -T target/release/filmcraft | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -n1)
-          echo "newest glibc symbol version: $floor"
-          echo "glibc floor ($ARCH): $floor" >> "$GITHUB_STEP_SUMMARY"
+        # build-release.sh copies the licences and notices into the archive; nothing here
+        # removes files from it.
+        env:
+          TAG: ${{ needs.preflight.outputs.tag }}
+        run: nice packaging/tokigami/build-release.sh --tag "$TAG" dist
+      - name: Glibc floor and libraries
         env:
           ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          archives=(dist/tokigami-*-linux-"$ARCH".tar.gz)
+          [ "${#archives[@]}" = 1 ] || { echo "::error::expected one $ARCH archive in dist/, found ${#archives[@]}"; exit 1; }
+          root="$(mktemp -d)"
+          tar -xzf "${archives[0]}" -C "$root"
+          bad=0
+          { echo "### $ARCH: glibc (floor $GLIBC_FLOOR) and libraries"; echo "| binary | newest glibc | missing libraries |"; echo "|---|---|---|"; } >> "$GITHUB_STEP_SUMMARY"
+          # The programs themselves; bin/filmcraft and bin/filmcraft-cli are links to them.
+          for name in tokigami tokigami-cli; do
+            bins=("$root"/*/bin/"$name")
+            [ "${#bins[@]}" = 1 ] || { echo "::error::$name is not in the archive"; bad=1; continue; }
+            b="${bins[0]}"
+            newest="$(objdump -T "$b" | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/^GLIBC_//' | sort -Vu | tail -n1 || true)"
+            if [ -z "$newest" ]; then
+              echo "::error::$name: no glibc symbol versions found"; bad=1; newest="?"
+            elif [ "$(printf '%s\n%s\n' "$GLIBC_FLOOR" "$newest" | sort -V | tail -n1)" != "$GLIBC_FLOOR" ]; then
+              echo "::error::$name needs GLIBC_$newest, newer than the floor GLIBC_$GLIBC_FLOOR"; bad=1
+            fi
+            missing="$( (ldd "$b" 2>&1 || true) | awk '/not found/ {print $1}' | paste -sd ' ' -)"
+            if [ -n "$missing" ]; then echo "::error::$name: libraries not found: $missing"; bad=1; fi
+            echo "$name: newest glibc $newest, missing: ${missing:-none}"
+            echo "| $name | GLIBC_$newest | ${missing:-none} |" >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit "$bad"
+      - name: Installer test
+        # Serves the archive from a local fake GitHub and installs, updates, rolls back and
+        # removes it in a scratch HOME.
+        run: |
+          set -euo pipefail
+          [ -f packaging/tokigami/tests/test-install.sh ] || { echo "::error::packaging/tokigami/tests/test-install.sh is missing"; exit 1; }
+          bash packaging/tokigami/tests/test-install.sh --archive-dir dist
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tokigami-${{ matrix.arch }}
@@ -66,38 +226,88 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  draft:
-    name: draft release
-    needs: build
+  assemble:
+    name: release assemble
+    needs: [preflight, build]
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: write
+    timeout-minutes: 10
     steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          ref: ${{ needs.preflight.outputs.sha }}
+          persist-credentials: false
+          sparse-checkout: packaging/tokigami/install.sh
+          sparse-checkout-cone-mode: false
+          path: src
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: dist
           merge-multiple: true
       - name: SHA256SUMS
-        working-directory: dist
+        # install.sh rides along, so users can fetch the installer of a release
+        # (releases/latest/download/install.sh) instead of main's.
         run: |
+          set -euo pipefail
+          cp src/packaging/tokigami/install.sh dist/install.sh
+          cd dist
           ls -l
-          [ "$(ls ./*.tar.gz | wc -l)" = 2 ] || { echo "::error::expected two archives"; exit 1; }
-          sha256sum ./*.tar.gz | sed 's# \./# #' | sort -k2 > SHA256SUMS
+          archives=(./*.tar.gz)
+          [ "${#archives[@]}" = 2 ] || { echo "::error::expected two archives"; exit 1; }
+          sha256sum ./*.tar.gz ./install.sh | sed 's# \./# #' | sort -k2 > SHA256SUMS
           cat SHA256SUMS
           sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tokigami-release-files
+          path: |
+            dist/*.tar.gz
+            dist/install.sh
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+
+  draft:
+    name: release draft
+    needs: [preflight, assemble]
+    # Only a pushed tag makes or changes a release; a run by hand stops after assemble.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: tokigami-release-files
+          path: dist
+      - name: Check SHA256SUMS
+        working-directory: dist
+        run: sha256sum -c SHA256SUMS
+      - name: Attest build provenance
+        # Verify a download with: gh attestation verify FILE -R jespermakes/tokigami
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.tar.gz
+            dist/install.sh
+            dist/SHA256SUMS
       - name: Attach to a draft release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.preflight.outputs.tag }}
+          PRE: ${{ needs.preflight.outputs.prerelease }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          files=(dist/*.tar.gz dist/install.sh dist/SHA256SUMS)
           if gh release view "$TAG" -R "$REPO" --json isDraft -q .isDraft > draft 2>/dev/null; then
             # A release for this tag exists: add the files only while it is still a draft.
             [ "$(cat draft)" = true ] || { echo "::error::release $TAG is already published; not touching it"; exit 1; }
-            gh release upload "$TAG" -R "$REPO" --clobber dist/*.tar.gz dist/SHA256SUMS
+            gh release upload "$TAG" -R "$REPO" --clobber "${files[@]}"
+            gh release edit "$TAG" -R "$REPO" --prerelease="$PRE"
           else
             gh release create "$TAG" -R "$REPO" --draft --verify-tag --generate-notes \
-              --title "Tokigami $TAG" dist/*.tar.gz dist/SHA256SUMS
+              --prerelease="$PRE" --title "Tokigami $TAG" "${files[@]}"
           fi

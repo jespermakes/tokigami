@@ -44,7 +44,7 @@ const LOCAL = new RegExp(
 );
 // The install line, exactly as the editor's README has it (packaging/tokigami/README.md).
 const readme = readFileSync(join(repo, 'packaging/tokigami/README.md'), 'utf8');
-const installLine = (readme.match(/^curl -fsSLO https:\/\/raw\.githubusercontent\.com\/\S+install\.sh$/m) || [])[0];
+const installLine = (readme.match(/^curl -fsSLO https:\/\/(?:raw\.githubusercontent\.com\/\S+|github\.com\/\S+\/releases\/latest\/download\/)install\.sh$/m) || [])[0];
 if (!installLine) problems.push('packaging/tokigami/README.md has no curl install line to check /install against');
 const NAME = 'Tokigami, the video editor for Omarchy';
 const DEFAULT_DESC = readFileSync(join(site, 'astro.config.mjs'), 'utf8').match(/description: '([^']*)'/)[1];
