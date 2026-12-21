@@ -1,13 +1,11 @@
 # Release notes GitHub generates from merged PR titles, grouped by label. Label every PR with one of
-# feature, fix, docs or upstream; the rest land under "Other".
+# feature, fix or docs; the rest land under "Other". (Tokigami is a hard fork: no upstream group.)
 changelog:
   categories:
     - title: New
       labels: [feature]
     - title: Fixes
       labels: [fix]
-    - title: Upstream FilmCraft
-      labels: [upstream]
     - title: Docs
       labels: [docs]
     - title: Other

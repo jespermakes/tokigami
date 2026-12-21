@@ -2,12 +2,15 @@
 // Starlight's own footer (prev/next pages), plus one line about the site.
 // The one place FilmCraft is named on the site besides the about page: the credit.
 import Default from '@astrojs/starlight/components/Footer.astro';
+// site/deploy.sh passes the commit it builds; a local build has none.
+const commit = process.env.TG_COMMIT;
 ---
 
 <Default><slot /></Default>
 <p class="tg-foot">
   made by <a href="/people">these people</a>. built on FilmCraft, MIT/Apache.
   no cookies, no trackers. mail: <a href="mailto:hello@jespermakes.com">hello@jespermakes.com</a>
+  {commit && <span class="tg-build">build {commit}</span>}
 </p>
 
 <style>

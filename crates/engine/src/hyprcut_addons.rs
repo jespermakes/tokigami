@@ -76,7 +76,7 @@ pub const VOCUT: Addon = Addon {
     cmd_env: "TOKIGAMI_VOCUT_CMD",
     repo_env: "TOKIGAMI_VOCUT_REPO",
     repo: "https://github.com/jespermakes/tokigami-vocut",
-    what: "About 2 GB. Downloads the newest vocut release from github.com/jespermakes/tokigami-vocut and its speech models from Hugging Face. Needs ffmpeg, uv and git; asks for your password only to install those with pacman.",
+    what: "About 2 GB. Downloads the vocut release this Tokigami was checked with, from github.com/jespermakes/tokigami-vocut, and its speech models from Hugging Face. Needs ffmpeg, uv and git; asks for your password only to install those with pacman.",
 };
 
 pub const ROUGHCUT: Addon = Addon {
@@ -85,7 +85,7 @@ pub const ROUGHCUT: Addon = Addon {
     cmd_env: "TOKIGAMI_ROUGHCUT_CMD",
     repo_env: "TOKIGAMI_ROUGHCUT_REPO",
     repo: "https://github.com/jespermakes/tokigami-roughcut",
-    what: "A few hundred MB beside vo cut, which it needs first. Downloads the newest roughcut release from github.com/jespermakes/tokigami-roughcut. The picture choices are made by Claude Code, on your own plan.",
+    what: "A few hundred MB beside vo cut, which it needs first. Downloads the roughcut release this Tokigami was checked with, from github.com/jespermakes/tokigami-roughcut. The picture choices are made by Claude Code, on your own plan.",
 };
 
 pub const ADDONS: [&Addon; 2] = [&VOCUT, &ROUGHCUT];
@@ -941,13 +941,21 @@ mod script_tests {
             assert!(ok.success());
         }
 
+        /// Installs the stub's newest release: its commits are not the pinned ones, so `--newest`.
         fn install(&self) -> LastInstall {
-            let ok = Command::new("bash")
-                .arg(&self.script)
-                .arg("vocut")
-                .arg(&self.repo)
-                .arg(&self.addons)
+            self.run_script(true)
+        }
+
+        fn run_script(&self, newest: bool) -> LastInstall {
+            let mut cmd = Command::new("bash");
+            cmd.arg(&self.script).arg("vocut").arg(&self.repo).arg(&self.addons);
+            if newest {
+                cmd.arg("--newest");
+            }
+            let ok = cmd
                 .env("PATH", &self.path)
+                .env_remove("TOKIGAMI_ADDON_NEWEST")
+                .env_remove("TOKIGAMI_ADDON_TAG")
                 .stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
@@ -999,6 +1007,17 @@ mod script_tests {
         assert_eq!(lab.current(), None);
         drop(job);
         assert!(lab.install().ok);
+    }
+
+    #[test]
+    fn without_newest_only_the_pinned_commit_is_set_up() {
+        let lab = lab();
+        // the stub's v0.1.0 has the pinned tag's name but not its commit
+        lab.release("ready", "v0.1.0");
+        let last = lab.run_script(false);
+        assert!(!last.ok && last.step == "download" && last.error.contains("not the reviewed"), "{last:?}");
+        assert_eq!(lab.current(), None);
+        assert!(!lab.addons.join("vocut/releases/v0.1.0").exists(), "a clone that missed the pin is not kept");
     }
 
     #[test]
