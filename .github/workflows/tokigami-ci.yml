@@ -14,10 +14,17 @@ name: tokigami-ci
 # The Rust jobs always run, so their names always report; on a docs-only change every step after
 # the first is skipped and the job passes. Caches are saved by pushes to main and next only;
 # pull requests restore them.
+# Kept light, so a burst of pushes does not cost hours of runners:
+#   - a draft PR runs only changes, fmt, leak guard and workflows; clippy and test build when it
+#     is marked ready for review (that event starts a fresh run)
+#   - on a PR, clippy and test build on x86_64 only; aarch64 builds on the push to next or main
+#     after the merge (the job still reports, so the required check names stay)
+#   - a newer run on the same branch cancels the older one, next included; main runs to the end
 
 on:
   pull_request:
     branches: [main, next]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main, next]
   workflow_dispatch:
@@ -25,10 +32,10 @@ on:
 permissions:
   contents: read
 
-# A newer push to a PR branch cancels its older run; pushes to main and next run to the end.
+# A newer run on the same branch or PR cancels the older one; main runs to the end.
 concurrency:
-  group: tokigami-ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: tokigami-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   changes:
@@ -158,13 +165,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     env:
-      RUST: ${{ needs.changes.outputs.rust }}
+      # 'skip' on a draft PR, and for aarch64 on any PR (see the top of this file).
+      RUST: ${{ (github.event_name == 'pull_request' && (github.event.pull_request.draft || matrix.arch == 'aarch64')) && 'skip' || needs.changes.outputs.rust }}
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: "0"
       CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
       - if: env.RUST != 'true'
-        run: echo "docs-only change, no build"
+        run: echo "no build here (RUST=$RUST), because it is docs only, a draft PR, or aarch64 on a PR"
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
         if: env.RUST == 'true'
         with:
@@ -200,7 +208,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 150
     env:
-      RUST: ${{ needs.changes.outputs.rust }}
+      # 'skip' on a draft PR, and for aarch64 on any PR (see the top of this file).
+      RUST: ${{ (github.event_name == 'pull_request' && (github.event.pull_request.draft || matrix.arch == 'aarch64')) && 'skip' || needs.changes.outputs.rust }}
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: "0"
       CARGO_PROFILE_DEV_DEBUG: "0"
@@ -213,7 +222,7 @@ jobs:
       HYPRCUT_ACCESS_TREE: always
     steps:
       - if: env.RUST != 'true'
-        run: echo "docs-only change, no build"
+        run: echo "no build here (RUST=$RUST), because it is docs only, a draft PR, or aarch64 on a PR"
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
         if: env.RUST == 'true'
         with:

@@ -149,10 +149,13 @@ Label the PR `feature`, `fix`, `docs` or `upstream`, so it lands in the right gr
 | leak guard | `scripts/leak-guard.sh` (also installs as a pre-push hook: `scripts/leak-guard.sh --install`) |
 | workflows | only `tokigami-*` files under `.github/workflows/` |
 
-CI runs fmt, clippy and the tests on Linux x86_64 and Linux aarch64, for the crates your change
-reaches and what depends on them. Both are required: a red check on either blocks the merge.
-aarch64 counts because people run Tokigami on ARM machines, Apple Silicon Macs with Linux among
-them. A full run takes a while; run the checks for your crates locally before you push.
+CI runs fmt, clippy and the tests for the crates your change reaches and what depends on them.
+On a PR, clippy and the tests build on Linux x86_64; Linux aarch64 builds after the merge, on the
+push to `next`, because people run Tokigami on ARM machines, Apple Silicon Macs with Linux among
+them. A draft PR gets only the cheap checks (fmt, leak guard, workflows); clippy and the tests
+build when you mark it ready for review. A newer push cancels the older run on the same branch.
+CI time is limited, so run the checks for your crates locally before you push, and keep a PR a
+draft until it is ready.
 
 - Say in the PR what ran and what did not. Never report a check that did not run as passed.
 - Never delete, weaken, skip or `#[ignore]` a test to make a check pass.
