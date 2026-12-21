@@ -26,7 +26,7 @@ provenance attestation made by the release workflow on GitHub, so you can check 
 built from this repository by that workflow:
 
 ```bash
-gh attestation verify tokigami-0.2.0-x86_64.tar.gz --repo jespermakes/tokigami
+gh attestation verify tokigami-0.2.0-linux-x86_64.tar.gz --repo jespermakes/tokigami
 gh attestation verify install.sh --repo jespermakes/tokigami
 ```
 
@@ -38,10 +38,11 @@ With `gh` installed, `install.sh` runs that check itself and warns when it fails
 - `install.sh`: the installer users run.
 - `build-release.sh`: packs the two binaries, licences (`LICENSE-*`, `NOTICE`,
   `THIRD_PARTY_NOTICES.md`), the desktop entry, the MIME type and the icons into
-  `tokigami-<version>-<arch>.tar.gz` with `SHA256SUMS`. `--prebuilt DIR` packs binaries that are
+  `tokigami-<version>-linux-<arch>.tar.gz` with `SHA256SUMS`. `--prebuilt DIR` packs binaries that are
   already built.
 - `check-version.sh`: the one version (the workspace `version` in `Cargo.toml`) and every place that
-  must agree with it: `CHANGELOG.md`, the app's version constant, the PKGBUILD and the tag.
+  must agree with it: `CHANGELOG.md`, the app's version constant, the PKGBUILD and the tag. The
+  tag of a release candidate (`v0.2.0-rc.1`) agrees with the version it is a candidate for (`0.2.0`).
 - `tests/test-install.sh`: installs, updates, rolls back and removes against a local stand-in for
   GitHub in a scratch home. With no arguments it uses tiny fake archives (seconds); with
   `--archive-dir DIR` it tests real archives. The release workflow runs it on both.
