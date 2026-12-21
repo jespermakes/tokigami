@@ -1,3 +1,10 @@
 # Last look at upstream (scripts/upstream-watch.sh --mark). Commit this file.
-filmcraft 27a5053933d95fa2d1ca2ce350c752cb34b85292
+# reviewed 2026-12-20 by Jesper Makes
+craft-ai-integrations d94a3593adcff504eaaad9e5aee4c84fd2f07a72
 craft-libs a754ce614e68eaa6f767c8ede383085666f89264
+cpal 46a1628163deed5c3304e042897cf061df6e6ab1
+egui c4550042e06a4bb43b2c453464b21e247e295dff
+filmcraft 27a5053933d95fa2d1ca2ce350c752cb34b85292
+winit 3fd7ae64762f82a73b78bd24f453f82c4291067d
+winprint ec99944368d268c88e65fa9372312e7d89b3db2a
+winprint-gdi 74f630be45b711594abf990c76f9c5fac0d61b00
