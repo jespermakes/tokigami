@@ -76,6 +76,13 @@ class Guard(unittest.TestCase):
                 self.git("reset", "-q", "--hard", "main")
                 self.assertBlocks(text + "\n")
 
+    def test_house_doc_path_blocks(self):
+        self.assertBlocks("// see docs/" + "hyprcut/load-meter.md\n")
+
+    def test_public_doc_path_passes(self):
+        self.commit({"src/b.rs": "// see docs/tokigami/licences.md\n"}, "doc link")
+        self.assertEqual(self.run_guard(), 0)
+
     def test_placeholder_paths_pass(self):
         self.commit({"docs/x.md": "/home/user/Videos and /home/<you>/x and /mnt/c/Users and /Users/$USER/\n"}, "doc")
         self.assertEqual(self.run_guard(), 0)
