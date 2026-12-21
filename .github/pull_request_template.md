@@ -1,9 +1,10 @@
-<!-- The title starts with an id, then is a line in the release notes. Write it for a user:
+<!-- The title starts with the issue id, then is a line in the release notes. Write it for a user:
      "#31: Quick import: sync a folder into the film", not "update import.rs".
-     Ids: "#12:" is an issue in this repo, "REL-18:" is a feature id (a planned feature). Never mix
-     them up. Use the issue number when there is one. Commit subjects start with the same id. -->
+     New work always has an issue: "#12:". Old REL- ids are listed in docs/tokigami/feature-ids.md.
+     Commit subjects start with the same id. Label the PR feature, fix, docs, maintenance or
+     upstream. -->
 
-**Issue:** #<!-- number, or a link to the feature write-up -->
+**Issue:** #<!-- number -->
 
 ## What and why
 
@@ -19,13 +20,14 @@
 - [ ] `cargo clippy -p <crate> --all-targets -- -D warnings` for: <!-- crates -->
 - [ ] `cargo nextest run -p <crate> --no-fail-fast` for: <!-- crates -->, on: <!-- x86_64, aarch64, or both. CI runs both -->
 - [ ] leak guard (`scripts/leak-guard.sh`)
-- [ ] every commit subject starts with the id (`#12:` or `REL-18:`)
+- [ ] every commit subject starts with the id (`#12:`)
+- [ ] a line under "Unreleased" in `CHANGELOG.md`, if a user will notice the change
 - [ ] tried it in the app: <!-- what you did -->
 
 ## Screenshots
 
 <!-- Required for anything a user sees. Before and after if it changed. Never real footage of
-     someone who did not agree to it. -->
+     someone who did not agree to it. Pictures for a design choice go here, not in the repo. -->
 
 ## Notes for the reviewer
 

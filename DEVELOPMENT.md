@@ -26,9 +26,6 @@ Leave those names alone.
 | `next` | what the next release will be | PRs only: features, fixes |
 | your branch | one piece of work | you |
 
-`next` is made from `main` right after the switch to this way of working. Until it exists, read
-`main` wherever this file says `next`.
-
 - Branch from `next`. Name it for what it does: `fix/premiere-titles`, `feature/import-sync`,
   `docs/install-arm`. Branch names matter less than PR titles.
 - Never push to `main` or `next` directly. The branch rules refuse it, for maintainers too.
@@ -48,7 +45,9 @@ secrets before they reach GitHub, because a push is public at once.
 Get the code with `gh repo clone jespermakes/tokigami` if you have write access. If you don't, fork
 it: `gh repo fork jespermakes/tokigami --clone`, then `git remote rename upstream tokigami`. Your
 copy is `origin`, ours is `tokigami` (we rename it because in this project `upstream` means
-FilmCraft), so read `origin/next` in the workflow as `tokigami/next`.
+FilmCraft), so fetch `tokigami` and read `origin/next` in the workflow as `tokigami/next`, or you
+start from an old `next`. You still push to `origin`, your fork, and open the PR with
+`--repo jespermakes/tokigami`.
 
 **Every piece of work.**
 
@@ -58,6 +57,7 @@ FilmCraft), so read `origin/next` in the workflow as `tokigami/next`.
 - *One change per PR*, so a review can hold all of it in mind.
 - *The checks* are the same ones CI runs. Running them first saves a slow round trip: a full CI run
   builds on two machines.
+- *Staging files by name*, never `git add -A`, keeps stray files, notes and secrets out.
 - *The id in the commit* ties the commit to its issue in the history (below).
 - *The leak guard* runs again on the push; running it yourself shows the hits before Git refuses.
 - *A draft PR* says "not ready yet, but look". The template asks what changed and why, what you ran,
@@ -82,24 +82,32 @@ Stuck at any step? Ask in the PR or the issue. A half-done draft PR with a quest
    merges his own PRs when he is satisfied with how they work (himself, or through an agent on
    his approval). Every other PR goes to his judgment: he merges it, or says what it needs.
    Reviews from anyone are welcome on any PR. Later a maintainer may merge into `next` too, once
-   Jesper has said yes to that person.
-   (Squash or merge commit for feature PRs is not decided yet. Until it is, write every commit
-   subject as if it could land on `next` as it stands.)
+   Jesper has said yes to that person. Who reviews what, and how agent-written PRs are checked
+   today: `MAINTAINERS.md`.
 7. **Release.** When `next` is ready, Jesper opens a PR `next` into `main`, merges it with a merge
    commit (never squash), and tags `vX.Y.Z`. Not every merge into `next` is released.
 
 **Urgent fix:** branch from `main`, PR into `main`, tag a patch release, then merge `main` into
 `next` right away (below).
 
+## How a PR is merged
+
+- **Feature, fix and docs PRs into `next` are squashed:** one commit per PR, so `next` reads as a
+  list of changes. The commit subject is the PR title with its number:
+  `gh pr merge N --squash --subject "<PR title> (#N)"`. Always pass `--subject`: for a PR with one
+  commit GitHub otherwise takes that commit's subject, which has put wrong ids on `next` before
+  (`docs/tokigami/feature-ids.md`). Because of the squash, delete your branch with `git branch -D`.
+- **Merge commits, never squash or rebase,** for: `next` into `main`, `main` into `next`, and RFCs.
+  These keep history that other branches depend on.
+
 ## Ids in commits and titles
 
 Every commit subject and every PR title starts with an id and a colon:
 
-- `#12:` for an issue in this repository. `#` always means an issue number.
-- `REL-18:` for a feature id: a planned feature with its own write-up. Letters, a dash and a
-  number always mean a feature id.
-
-Use the issue number when there is one. Never write one form where the other belongs. Branch names
+- `#12:` for an issue in this repository. Every job gets an issue before anyone starts it, so
+  there is always one.
+- `REL-18:` was a feature id from a roadmap that was never published. They are retired; the old
+  ids and their PRs are in [`docs/tokigami/feature-ids.md`](docs/tokigami/feature-ids.md). Branch names
 are free; they matter much less than PR titles.
 
 ## PR titles
@@ -110,7 +118,13 @@ The release notes are the list of PR titles. After the id, write what a user wou
 - Good: `#12: Fix: Premiere titles keep their position and size`
 - Bad: `claude/import-window-6e27fe`, `WIP`, `Update hyprcut_import.rs`
 
-Label the PR `feature`, `fix`, `docs` or `upstream`, so it lands in the right group of the notes.
+Label the PR `feature`, `fix`, `docs`, `maintenance` or `upstream`, so it lands in the right group
+of the notes. Issues are labelled by their form: `bug`, `feature` or `maintenance`. A `bug` issue
+is closed by a `fix` PR. An issue opened from the command line gets its label the same way:
+`gh issue create --label bug`.
+
+If a user will notice the change, add one line for it under "Unreleased" in `CHANGELOG.md`, in the
+same PR, ending with the PR number.
 
 ## Checks on every PR
 
@@ -144,46 +158,21 @@ if you delete it. So the leak guard runs before the push, not after:
 Agents write paths from their machine into notes and comments without thinking. Read the diff for
 them before you push.
 
-## House rules for the code
+## Rules for the code
 
-The binding text is in `AGENTS.md` (rules 20 to 42). Here is what they mean in practice:
-
-1. **No GPL code.** Nothing from Kdenlive, MLT or Shotcut, and no reading their source. Project
-   files from those editors are read from the file format only. If you have read GPL source for a
-   feature, someone else writes the code for it.
-2. **Change the code where it belongs.** The files that came from FilmCraft are ours now, and so
-   is `vendor/craft-libs`. Change them directly; there is no upstream merge to keep small.
-3. **No upstream names a user meets.** The FilmCraft and ArtCraft names, links and logos appear
-   only in the credit on the start screen and in About. User-facing text goes through `tl!`; text
-   that bypasses it goes through `hyprcut_names::shown()`.
-4. **The UI thread never touches a drive.** Anything that reads or lists files runs off the UI
-   thread. Films live on slow and network drives; this is where much of the speed comes from.
-5. **Tests are hidden and silent.** A test never opens a window on someone's screen and never plays
-   sound. UI tests run headless or on a virtual display, with audio output blocked.
-6. **Never lose a user's work.** Autosave, recovery, one undo step per action. A crash or lost edit
-   costs a real person a real film.
-7. **Every action is a command.** Panels change state only through registered commands, so the
-   automation interface and agents can do everything a person can (`AGENTS.md` rule 23).
-8. **Measure speed, do not feel it.** A change that could slow opening, playback, scrubbing or
-   export runs `cargo xtask bench` (or `cargo xtask bench-playback`) before and after, on the same
-   machine, and puts both numbers in the PR.
-9. **Keyboard first, theme tokens.** Every action can be reached by keyboard, and colours, sizes
-   and fonts come from the theme, so every Omarchy theme applies (`AGENTS.md` rules 24 and 25).
+The rules for the code are in `AGENTS.md`, sections "What makes it Tokigami", "Code", "Clean room
+and licences" and "Tests", and only there, so they cannot drift apart. The ones people trip over
+first: no GPL code and no reading its source, no upstream names a user meets, the UI thread never
+touches a drive, tests are hidden and silent, never lose a user's work, every action is a command,
+and speed is measured, not felt. Read the rule itself before you rely on this list.
 
 ## Agents
 
-Agents are welcome. Same rules, same review, plus:
+Agents are welcome, under the same rules as people; `AGENTS.md` rules 3, 12, 14 and 18 are the
+ones about agents. How agent-written PRs are reviewed and merged today is in `MAINTAINERS.md`,
+"Review, honestly". The `Co-Authored-By:` line in a commit says which agent wrote it; About credits
+the models from those lines.
 
-- A person reads the whole diff before the PR leaves draft.
-- Say in the PR that an agent wrote it and which one. The `Co-Authored-By:` line in the commit does
-  this; About credits the models from those lines.
-- Agents may open PRs and comment. An agent merges only with its maintainer's approval, for that
-  PR or standing, and writes in the PR on whose behalf it merged. Agents never approve a PR, never
-  tag, never push to `main` or `next` directly, and never push a branch without the leak guard hook
-  installed (`AGENTS.md` rules 7, 12 and 18).
-- An agent asks its person before anything a new commit cannot undo: publishing, releasing,
-  force-pushing anything but its own PR branch, deleting a branch or tag, merging (unless its
-  maintainer gave a standing approval), spending money (`AGENTS.md` rules 3 and 12).
 - Your agent needs no setup of its own. Most agents read `AGENTS.md` on their own, and the root
   `CLAUDE.md` imports it for Claude Code. Keep your own setup's notes in a file outside the repo (a
   gitignored `CLAUDE.local.md` or a parent folder), never in a commit.
@@ -234,8 +223,9 @@ While we are 0.x:
 
 Jesper tags `vX.Y.Z` on `main` after the release PR is merged. The release workflow builds
 the Linux x86_64 and aarch64 archives and `SHA256SUMS` into a draft release; a maintainer checks it
-and publishes. Release notes are generated from PR titles; `CHANGELOG.md` is updated in the release
-PR. Tags are never moved or deleted.
+and publishes. The release notes are the "Unreleased" section of `CHANGELOG.md`, which each PR
+fills in as it lands; the release PR gives the section its version and date. Tags are never moved
+or deleted.
 
 ## Licence
 
@@ -262,22 +252,25 @@ git pins at the commit upstream last used (`AGENTS.md` rule 32).
 
 ## Credits
 
-About › Contributors lists everyone from the commit history by GitHub username. To show a real or
-display name, add your own entry to `contributors/people.toml` in a PR you commit yourself. Each
-person adds only their own name.
+About › Contributors lists everyone from the commit history by GitHub username;
+`scripts/contributors.py` counts it before each release. To show a real or display name, add your
+own entry to `contributors/people.toml` in a PR you commit yourself. Each person adds only their
+own name.
 
 ## Security
 
 Report vulnerabilities through GitHub's private vulnerability report on this repo, never in a public
-issue. The fix is made in private and released before anything is said in public.
+issue. `SECURITY.md` has the response times and how maintainers fix a report in private.
 
 ## Changing the rules
 
-A rule changes only through a Tokigami RFC: a PR that changes `AGENTS.md` or `docs/tokigami/`,
-titled `RFC: ...`, that Jesper and every other maintainer agree to in writing in the PR. The steps
-are at the end of `AGENTS.md`. Better wording here is a normal PR.
+A rule changes only through a Tokigami RFC: a PR that changes `AGENTS.md`, a policy it names or the
+list of maintainers, titled `RFC: ...`, that every maintainer in `MAINTAINERS.md` agrees to in
+writing in the PR, naming the commit they agree to. The steps are at the end of `AGENTS.md`. Better
+wording here is a normal PR. `docs/tokigami/decisions.md` lists the project's decisions so far.
 
 ## Where we talk
 
-Bugs and features in GitHub issues, ideas and bigger questions in Discussions. Decisions about code
-are made in the issue or the PR, so they are written down next to the code.
+Bugs, features and maintenance work in GitHub issues, ideas and bigger questions in Discussions.
+Decisions about code are made in the issue or the PR, so they are written down next to the code.
+Expect a first answer within a week (`MAINTAINERS.md`). `CODE_OF_CONDUCT.md` applies everywhere.

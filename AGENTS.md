@@ -8,15 +8,25 @@ the workflow and these rules for people; it overrides nothing.
 MUST, MUST NOT, SHOULD, SHOULD NOT and MAY mean what RFC 2119 and RFC 8174 say. When you depart
 from a SHOULD, say so and why in the PR.
 
-Only this file and `docs/tokigami/` bind. Every other doc in the tree describes code; where one
-points at another organisation's standards, repositories, CI, release flow or backlog, that does
-not apply here ("Docs we inherited", below).
+Rule numbers are stable ids: cite a rule as "AGENTS.md rule 18". A rule that is dropped keeps its
+number, marked "retired"; a new rule takes the next free number, whatever section it sits in. No
+number is ever reused.
+
+Only this file and the policies it names bind: `docs/tokigami/clean-room.md`,
+`docs/tokigami/licences.md`, and the list of maintainers in `MAINTAINERS.md`. Other files in
+`docs/tokigami/` (the decision log, the old feature ids) are records, not rules. Every other doc in
+the tree describes code; where one points at another organisation's standards, repositories, CI,
+release flow or backlog, that does not apply here ("Docs we inherited", below).
 
 ## Workflow
 
-Follow these steps in order. Nothing on your machine needs to be set up beyond them. `origin` is
-`github.com/jespermakes/tokigami`. If you work from your own fork, push to the fork and read
-`origin/next` as the `next` branch of `jespermakes/tokigami`.
+Follow these steps in order. Nothing on your machine needs to be set up beyond them. The steps
+are written for a clone of `github.com/jespermakes/tokigami`, where `origin` is ours. From a fork
+(no write access needed): clone with `gh repo fork jespermakes/tokigami --clone`, then
+`git remote rename upstream tokigami` (in this project `upstream` means FilmCraft). Your fork is
+`origin` and ours is `tokigami`, so wherever a step fetches or branches from `origin`, use
+`tokigami` (`git fetch tokigami`, `tokigami/next`); you still push to `origin`, and step 8 opens
+the PR with `--repo jespermakes/tokigami`.
 
 **Once per clone**
 
@@ -46,8 +56,9 @@ Follow these steps in order. Nothing on your machine needs to be set up beyond t
 7. Push only your own branch: `git push -u origin fix/short-name`. Never push to `main` or `next`.
 8. Open a draft PR into `next` with the template filled in: copy
    `.github/pull_request_template.md`, fill it in, and run
-   `gh pr create --base next --draft --title "#12: What a user would read" --body-file <your copy>`.
-   A change to this file or `docs/tokigami/` is an RFC instead: title `RFC: ...`, label `rfc`.
+   `gh pr create --repo jespermakes/tokigami --base next --draft --title "#12: What a user would read" --body-file <your copy>`.
+   If a user will notice the change, it also adds a line under "Unreleased" in `CHANGELOG.md`.
+   A change to this file or a policy it names is an RFC instead: title `RFC: ...`, label `rfc`.
 9. Wait for CI once: `gh pr checks --watch --interval 60`. If a check is red, fix it and push more
    commits to the same branch (rule 16 says when to stop).
 10. When the checks are green and a person has read the whole diff, mark it ready: `gh pr ready`.
@@ -55,7 +66,8 @@ Follow these steps in order. Nothing on your machine needs to be set up beyond t
     Never rebase a branch someone has reviewed.
 12. Do not merge it yourself unless rules 11 and 12 let you. A normal PR is merged into `next` by
     Jesper; an RFC needs every maintainer's written yes first (end of this file).
-13. After the merge, delete your branch (`git branch -d fix/short-name`) and start again at step 2.
+13. After the merge, delete your branch. A normal PR is squashed (rule 13), so Git does not see the
+    branch as merged: `git switch --detach && git branch -D fix/short-name`. Start again at step 2.
 
 ## Who decides
 
@@ -82,10 +94,10 @@ Follow these steps in order. Nothing on your machine needs to be set up beyond t
 
 7. `main` holds releases and urgent fixes, `next` the next release. Both change only through a PR,
    for everyone. Branch from `next`; an urgent fix branches from `main`. Never push to either.
-8. Every commit subject and PR title starts with an id: `#12:` for an issue in this repository,
-   `REL-18:` for a feature id. `#` is always an issue; letters, a dash and a number are always a
-   feature id. Use the issue number when there is one. After the id, the PR title is a line in the
-   release notes: write it for a user. Branch names are free.
+8. Every commit subject and PR title starts with the issue it belongs to: `#12:`. Every job gets
+   an issue before anyone starts it, so there is always one. The old `REL-` feature ids are retired;
+   `docs/tokigami/feature-ids.md` maps them to their PRs. After the id, the PR title is a line in
+   the release notes: write it for a user. Branch names are free.
 9. One job per PR. Moving code and changing what it does are separate PRs, so a move reviews as a
    move. Open an issue for other bugs you find.
 10. Every required check is green before a merge: fmt, clippy and tests on Linux x86_64 and Linux
@@ -100,11 +112,15 @@ Follow these steps in order. Nothing on your machine needs to be set up beyond t
     It says in the PR on whose behalf it merged. Agents never approve a PR and never create, move
     or delete a tag.
 13. When a PR conflicts with `next`, its author merges `next` into the branch. Never rebase a branch
-    someone else has reviewed or branched from. A fix on `main` is merged into `next` right away,
-    and `next` into `main` the same way. These merges between `main` and `next` are merge commits,
-    never squash or rebase.
-14. A person reads the whole diff before a PR leaves draft. A PR an agent wrote says so, and which
-    agent.
+    someone else has reviewed or branched from. A feature, fix or docs PR into `next` is squashed,
+    and the commit subject is set to the PR title and number (`--subject "<title> (#N)"`), never
+    left to GitHub's default. A fix on `main` is merged into `next` right away, and `next` into
+    `main` the same way: those merges, and RFCs, are merge commits, never squash or rebase.
+14. A PR an agent wrote says so, and which agent. Before it merges, someone other than its writer
+    reads the whole diff: a maintainer, or, for an agent working for a maintainer, a second agent
+    session on that maintainer's standing approval. A PR from outside the maintainers is read by a
+    maintainer. `MAINTAINERS.md`, "Review, honestly", says why GitHub's approval does not record
+    this yet.
 15. Run the checks ("Workflow" step 4) for the packages you changed and fill in
     `.github/pull_request_template.md`: what ran and what did not. Never report a check that did
     not run as passed.
@@ -245,6 +261,7 @@ Inside, the program and most crates are still called `filmcraft`, and much of ou
   `vendor/craft-libs` is craft-libs `a754ce614e`. How to read upstream and take a fix:
   `DEVELOPMENT.md`, "Taking fixes from upstream".
 - **Backlog:** our GitHub issues.
+- **Maintainers:** `MAINTAINERS.md`: who they are, who votes on an RFC, and how review works today.
 
 ## Docs we inherited
 
@@ -264,12 +281,23 @@ wins where they disagree.
 
 ## RFC: how a rule changes
 
-1. **Propose.** Anyone opens a PR that changes this file or a file in `docs/tokigami/`. Title
-   `RFC: <the rule in a few words>`, label `rfc`. The description says what changes, why, and what
-   it costs.
-2. **Agree.** Jesper and every other maintainer agree in writing in the PR: a comment that says
-   "agree", or an approving review. One no, or one silence, and it does not merge.
-3. **Wait.** It stays open at least two days, so nobody agrees on the run.
-4. **Merge.** Jesper merges it with a merge commit. The rule binds from that commit.
+1. **Propose.** Anyone opens a PR that changes this file, a policy it names
+   (`docs/tokigami/clean-room.md`, `docs/tokigami/licences.md`) or the list of maintainers in
+   `MAINTAINERS.md`. Title `RFC: <the rule in a few words>`, label `rfc`. The description says what
+   changes, why, and what it costs.
+2. **Agree.** Every maintainer listed in `MAINTAINERS.md`, Jesper included, agrees in writing in
+   the PR: a comment that says "agree" and names the commit it agrees to (`agree at 1a2b3c4`), or
+   an approving review, which GitHub ties to a commit. One no, or one silence, and it does not
+   merge.
+3. **Agree again after a change.** A commit pushed after someone agreed needs their agree again,
+   naming the new commit, unless it only fixes spelling or wording and changes no rule; the PR
+   says which it is. A merge of `next` into the RFC branch counts as such a change when it touches
+   the files the RFC changes.
+4. **Wait.** It stays open at least two days after the last change that needed a new agree, so
+   nobody agrees on the run.
+5. **Merge.** Jesper merges the commit everyone agreed to, with a merge commit that names it. The
+   rule binds from that commit.
 
-A change to `DEVELOPMENT.md` that only explains a rule better is a normal PR, not an RFC.
+A change to `DEVELOPMENT.md` that only explains a rule better is a normal PR, not an RFC. So is a
+new line in the decision log. Design drafts and pictures for a choice go in the issue or PR, never
+in `docs/tokigami/`.
