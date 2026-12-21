@@ -82,7 +82,8 @@ Copy it into the release PR's description and tick it off there. The examples us
    unpack the downloaded archive and run `bin/tokigami` from it: `--version` says `tokigami 0.2.0`; open
    a film, play it, cut, save, reopen. The install path itself was tried on the candidate, built
    from the same commit.
-10. **Publish** the draft. The README's install line now gives users this release. Run the install
+10. **Publish** the draft, once `tokigami-site-check` is green on `main` too: the app links to the
+    site, and step 12 cannot deploy a site that fails it. The release workflow does not check this. The README's install line now gives users this release. Run the install
     line once on a test machine to see the update arrive.
 11. **Merge `main` back into `next`**, in a PR, so `next` carries the version and the changelog
     heading.
