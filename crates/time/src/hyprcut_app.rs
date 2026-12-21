@@ -59,9 +59,44 @@ pub fn name() -> &'static str {
     if ours() { HYPRCUT } else { UPSTREAM }
 }
 
-/// `text` with the upstream name replaced by ours, when this build is ours.
+/// `text` with the upstream name replaced by ours, when this build is ours: "FilmCraft" becomes
+/// "Tokigami", and the commands a user types, `filmcraft` and `filmcraft-cli`, become `tokigami` and
+/// `tokigami-cli` (the installer's names, `packaging/tokigami/install.sh`). A path, an identifier or a
+/// URI that only contains the word (`share/filmcraft`, `filmcraft_x`, `filmcraft://`) is left alone.
 pub fn renamed(text: &str) -> std::borrow::Cow<'_, str> {
-    if ours() && text.contains(UPSTREAM) { text.replace(UPSTREAM, HYPRCUT).into() } else { text.into() }
+    if !ours() || !(text.contains(UPSTREAM) || text.contains("filmcraft")) {
+        return text.into();
+    }
+    commands_renamed(&text.replace(UPSTREAM, HYPRCUT)).into()
+}
+
+/// Every whole-word `filmcraft` or `filmcraft-cli` command in `text`, as ours.
+fn commands_renamed(text: &str) -> String {
+    const WORD: &str = "filmcraft";
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(WORD) {
+        let (before, tail) = rest.split_at(at);
+        out.push_str(before);
+        let after = &tail[WORD.len()..];
+        let prev = out.chars().next_back();
+        let joined_before = prev.is_some_and(|c| c.is_alphanumeric() || "_./-~\\".contains(c));
+        let (word_len, next) = if let Some(cli) = after.strip_prefix("-cli") { (WORD.len() + 4, cli) } else { (WORD.len(), after) };
+        let mut next_chars = next.chars();
+        let joined_after = match next_chars.next() {
+            Some(c) if c.is_alphanumeric() || "_/-.\\".contains(c) => !(c == '.' && next_chars.next().is_none_or(char::is_whitespace)),
+            Some(':') => next.starts_with("://") || next.starts_with(":\\"),
+            _ => false,
+        };
+        if joined_before || joined_after {
+            out.push_str(&tail[..word_len]);
+        } else {
+            out.push_str(if word_len > WORD.len() { "tokigami-cli" } else { "tokigami" });
+        }
+        rest = &tail[word_len..];
+    }
+    out.push_str(rest);
+    out
 }
 
 /// What `--version` prints for `program` ("filmcraft" or "filmcraft-cli"): ours, or stock's
@@ -80,6 +115,18 @@ mod tests {
         assert_eq!(name(), UPSTREAM);
         assert_eq!(renamed("FilmCraft 1.0"), "FilmCraft 1.0");
         assert_eq!(version_line("filmcraft-cli", "0.21.1"), "filmcraft-cli 0.21.1");
+    }
+
+    /// The commands a user types are renamed; paths, identifiers and URIs that hold the word are not.
+    #[test]
+    fn only_whole_commands_are_renamed() {
+        assert_eq!(commands_renamed("filmcraft-cli: bad\nRun `filmcraft-cli help`."), "tokigami-cli: bad\nRun `tokigami-cli help`.");
+        assert_eq!(commands_renamed("Usage: filmcraft [options]"), "Usage: tokigami [options]");
+        assert_eq!(commands_renamed("(filmcraft --control PORT)."), "(tokigami --control PORT).");
+        for kept in ["~/.local/share/filmcraft/x", "filmcraft_time", "filmcraft://document", "crates/filmcraft-cli", "FILMCRAFT_X", "ai.storyteller.filmcraft"]
+        {
+            assert_eq!(commands_renamed(kept), kept);
+        }
     }
 
     #[test]

@@ -315,6 +315,10 @@ impl FilmcraftMcp {
 
     /// Why a tool that needs the open window has none in this session.
     fn no_window(&self) -> String {
+        filmcraft_time::hyprcut_app::renamed(&self.no_window_stock()).into_owned() // Hyprcut fork: our name
+    }
+
+    fn no_window_stock(&self) -> String {
         match &*self.backend {
             Backend::Live(_) => "this tool needs the open FilmCraft window, and this MCP session works without one: agents aren't turned on \
                  for FilmCraft (Settings ▸ AI Integrations), \
@@ -631,9 +635,9 @@ fn headless_folders(f: &craft::control::agents::HeadlessFolders) -> craft::contr
 /// agent is not told a limit is enforced that isn't.
 fn folders_reply(mut folders: Value) -> Value {
     folders["confined"] = json!(false);
-    folders["note"] = json!(
+    folders["note"] = json!(filmcraft_time::hyprcut_app::renamed(
         "Use these folders for the files you give FilmCraft and the files you ask it to save. FilmCraft does not yet refuse paths outside them, so stay inside them yourself."
-    );
+    ));
     folders
 }
 
@@ -662,7 +666,7 @@ impl FilmcraftMcp {
             }
             Err(_) => bytes,
         };
-        Ok(png_result(&bytes, "screenshot of the live FilmCraft window"))
+        Ok(png_result(&bytes, &filmcraft_time::hyprcut_app::renamed("screenshot of the live FilmCraft window")))
     }
 }
 
@@ -695,7 +699,10 @@ fn cache_hints(context: &rmcp::service::RequestContext<rmcp::RoleServer>, ttl_ms
 impl ServerHandler for FilmcraftMcp {
     fn get_info(&self) -> rmcp::model::ServerConfig {
         rmcp::model::ServerConfig::new(rmcp::model::ServerCapabilities::builder().enable_tools().enable_resources().build())
-            .with_server_info(rmcp::model::Implementation::new("filmcraft", env!("CARGO_PKG_VERSION")))
+            .with_server_info(rmcp::model::Implementation::new(
+                if filmcraft_time::hyprcut_app::ours() { "tokigami" } else { "filmcraft" },
+                env!("CARGO_PKG_VERSION"),
+            )) // Hyprcut fork
             .with_instructions(filmcraft_time::hyprcut_app::renamed(INSTRUCTIONS).into_owned())
     }
 

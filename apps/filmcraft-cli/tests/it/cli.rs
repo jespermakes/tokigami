@@ -727,7 +727,7 @@ fn export_says_when_the_software_encoder_ran_instead_of_hardware() {
         let stderr = String::from_utf8_lossy(&o.stderr);
         for w in warnings {
             assert!(w.contains("software") && w.ends_with("encoder ran"), "{name}: {w}");
-            assert!(stderr.contains(&format!("filmcraft-cli: warning: {w}")), "{name}: {stderr}");
+            assert!(stderr.contains(&format!("tokigami-cli: warning: {w}")), "{name}: {stderr}"); // Hyprcut fork: the name users type
         }
         assert_eq!(stderr.contains("encoder ran"), warned, "{name}: {stderr}");
         assert!(path.exists(), "{name}");
@@ -912,7 +912,7 @@ fn render_rejects_bad_numbers() {
         let o = cli(&["--demo", "render", "--seconds", secs, "--scale", scale, "--out", &still]);
         let err = String::from_utf8_lossy(&o.stderr);
         assert_eq!(o.status.code(), Some(2), "{opt} {bad}: {err}");
-        assert!(err.contains("filmcraft-cli:") && err.contains(opt), "{opt} {bad}: {err}");
+        assert!(err.contains("tokigami-cli:") && err.contains(opt), "{opt} {bad}: {err}"); // Hyprcut fork: the name users type
         assert!(!std::path::Path::new(&still).exists(), "{opt} {bad} wrote a file");
     }
     let _ = std::fs::remove_dir_all(&dir);

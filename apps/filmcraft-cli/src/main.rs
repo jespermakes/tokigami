@@ -160,7 +160,7 @@ EXIT STATUS
 /// Writes one diagnostic line to `w`, dropping any write error. `eprintln!` panics (exit 101) when stderr's
 /// reader is gone, which would turn a usage error, a failure or a finished export into a crash.
 fn write_diag(w: &mut dyn std::io::Write, msg: std::fmt::Arguments) {
-    let _ = writeln!(w, "{msg}");
+    let _ = writeln!(w, "{}", filmcraft_time::hyprcut_app::renamed(&msg.to_string())); // Hyprcut fork: the name the user typed
 }
 
 fn diag(msg: std::fmt::Arguments) {

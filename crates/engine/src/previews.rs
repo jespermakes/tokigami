@@ -597,7 +597,13 @@ fn default_temp_dir() -> Option<PathBuf> {
     if cfg!(target_arch = "wasm32") {
         return None;
     }
-    Some(untitled_dir(&crate::temp_dir().join("FilmCraft Previews")))
+    Some(untitled_dir(&crate::temp_dir().join(previews_folder())))
+}
+
+/// The name of the folder previews go in: "Tokigami Previews" in our build (the name the cleanup
+/// view lists), FilmCraft's own until the app claims the name.
+fn previews_folder() -> String {
+    format!("{} Previews", filmcraft_time::hyprcut_app::name())
 }
 
 /// A fresh per-process folder for an unsaved project's previews under `root`.
@@ -610,7 +616,7 @@ fn untitled_dir(root: &Path) -> PathBuf {
 pub fn dir_for_project(project_path: &str) -> PathBuf {
     let p = Path::new(project_path);
     let stem = p.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "Untitled".into());
-    p.parent().unwrap_or(Path::new(".")).join("FilmCraft Previews").join(stem)
+    p.parent().unwrap_or(Path::new(".")).join(previews_folder()).join(stem)
 }
 
 // ---------------------------------------------------------------- commands
