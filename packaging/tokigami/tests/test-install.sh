@@ -11,13 +11,14 @@
 #       (tokigami-<version>-linux-<arch>.tar.gz and SHA256SUMS)
 #   --installer FILE   test another copy of install.sh (default: the one in this tree)
 #
-# Covers: fresh install, a rerun that repairs the launcher entry, update, going back with
+# Covers: fresh install, a rerun that repairs the launcher entry or a lost program, update, going back with
 # --version, a release from before the rename (only bin/filmcraft*, as v0.1.0) and going back to
 # it, a corrupted download, a release without SHA256SUMS, a --version that is not a version,
 # missing libraries in either program, the build-record check with and without gh, the
-# tokigami-cli link, the launcher entry and .tokigami file type, removal, and the install lines of
-# the README pasted into a terminal in one go. The missing-library cases need a C compiler (cc)
-# and are skipped without one. Exits 1 if any check fails.
+# tokigami-cli link, the launcher entry and .tokigami file type, removal, the install lines of
+# the README pasted into a terminal in one go, a release candidate packed by build-release.sh, and
+# the archive names in the packaging README. The missing-library cases need a C compiler (cc) and
+# are skipped without one. Exits 1 if any check fails.
 # shellcheck disable=SC2016  # single-quoted $1, $2: they belong to the generated stand-ins and inner sh -c
 set -euo pipefail
 
@@ -29,7 +30,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --archive-dir) ARCHIVE_DIR=$(cd "${2:?--archive-dir needs a folder}" && pwd); shift 2 ;;
         --installer) INSTALL=$(cd "$(dirname "${2:?--installer needs a file}")" && pwd)/$(basename "$2"); shift 2 ;;
-        -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "test-install: unknown option $1 (try --help)" >&2; exit 2 ;;
     esac
 done
@@ -221,6 +222,15 @@ check "no download" has "$out" "nothing to download"
 check "current untouched" [ "$(current_of "$H")" = "releases/$v1" ]
 check "launcher entry and command repaired" sh -c '[ -f "$1" ] && [ -x "$2" ]' _ "$D" "$H/.local/bin/tokigami"
 
+echo "== 2b. second run, same release, but a program is gone from it: downloaded again"
+for gone in tokigami-cli tokigami; do
+    rm "$H/.local/lib/tokigami/releases/$v1/bin/$gone"
+    rc=0; out=$(run "$H") || rc=$?
+    check "without bin/$gone: the run succeeds and says what it did" sh -c '[ "$1" = 0 ] && printf "%s" "$2" | grep -q "downloading it again"' _ "$rc" "$out"
+    check "without bin/$gone: the program is back" [ -x "$H/.local/lib/tokigami/releases/$v1/bin/$gone" ]
+done
+check "current is still $v1" [ "$(current_of "$H")" = "releases/$v1" ]
+
 echo "== 3. a newer release appears: the next run updates"
 serve "v$v1" "v$v2" "v$vbad" "v$vnosums"
 out=$(run "$H" --version "v$v2") || true
@@ -397,6 +407,34 @@ sys.stdout.write(out.decode(errors="replace"))
         bad "a pasted line was swallowed"; printf '%s\n' "$out" | tail -n 15
     fi
 fi
+
+echo "== 12. a release candidate: build-release.sh names it from the tag, install.sh finds it under that name"
+# docs/releasing.md tags v0.2.0-rc.1 and then v0.2.0 on one commit, so the programs in both say 0.2.0.
+PKG="$ROOT/packaging/tokigami"
+cargo_v=$(bash "$PKG/check-version.sh" --cargo)
+core=${cargo_v%%-*}
+case "$cargo_v" in *-*) rc_v=$cargo_v ;; *) rc_v="$cargo_v-rc.1" ;; esac
+fake_tree "$T/prebuilt" "$cargo_v" old   # the names cargo gives the programs
+if out=$(bash "$PKG/build-release.sh" --tag "v$rc_v" --prebuilt "$T/prebuilt/bin" "$REL/v$rc_v" 2>&1); then
+    ok "build-release.sh --tag v$rc_v packs a tree that says $cargo_v"
+else
+    bad "build-release.sh --tag v$rc_v"; printf '%s\n' "$out" | tail -n 5
+fi
+check "the archive carries the tag's name" [ -f "$REL/v$rc_v/tokigami-$rc_v-linux-$ARCH.tar.gz" ]
+serve "v$v1" "v$rc_v"
+HR="$T/home-rc"
+out=$(run "$HR" --version "v$rc_v") || true
+check "installed under the candidate's name" [ "$(current_of "$HR")" = "releases/$rc_v" ]
+check "its program says $cargo_v" sh -c "env -i HOME='$HR' PATH='$SB' '$HR/.local/bin/tokigami' --version | grep -qx 'tokigami $cargo_v'"
+check "its VERSION file says $rc_v" grep -qxF "$rc_v" "$HR/.local/lib/tokigami/current/VERSION"
+check "check-version.sh accepts the final tag v$cargo_v" sh -c 'bash "$1" "$2" >/dev/null 2>&1' _ "$PKG/check-version.sh" "v$cargo_v"
+for wrong in "v$(next_version "$core" 1)-rc.1" "v$(next_version "$core" 1)" "v$core-" "v$core-rc 1" "v${core}rc1"; do
+    check "check-version.sh refuses the tag '$wrong'" sh -c '! bash "$1" "$2" >/dev/null 2>&1' _ "$PKG/check-version.sh" "$wrong"
+done
+
+echo "== 13. the packaging README names archives the way build-release.sh does"
+names=$(grep -oE 'tokigami-[^ `]*\.tar\.gz' "$PKG/README.md" || true)
+check "every archive name has -linux-ARCH" sh -c '[ -n "$1" ] && ! printf "%s\n" "$1" | grep -qvE -- "-linux-(x86_64|aarch64|<arch>)\.tar\.gz$"' _ "$names"
 
 echo "== $passed passed, $failed failed, $skipped skipped ($(basename "$INSTALL"), ${ARCHIVE_DIR:-fake archives})"
 [ "$failed" = 0 ]
