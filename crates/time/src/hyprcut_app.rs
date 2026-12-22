@@ -62,7 +62,10 @@ pub fn name() -> &'static str {
 /// `text` with the upstream name replaced by ours, when this build is ours: "FilmCraft" becomes
 /// "Tokigami", and the commands a user types, `filmcraft` and `filmcraft-cli`, become `tokigami` and
 /// `tokigami-cli` (the installer's names, `packaging/tokigami/install.sh`). A path, an identifier or a
-/// URI that only contains the word (`share/filmcraft`, `filmcraft_x`, `filmcraft://`) is left alone.
+/// URI that only contains the word (`share/filmcraft`, `filmcraft_x`, `filmcraft://`) is left alone,
+/// and so is either word in a piece of text without spaces that holds a `/` or `\\`
+/// (`/films/FilmCraft Previews/a.png`): messages print paths. A file name with spaces in which the
+/// word stands alone (`my filmcraft cut.mp4`) can't be told from a sentence and is renamed.
 pub fn renamed(text: &str) -> std::borrow::Cow<'_, str> {
     if !ours() || !(text.contains(UPSTREAM) || text.contains("filmcraft")) {
         return text.into();
@@ -83,6 +86,7 @@ fn upstream_renamed(text: &str) -> String {
         let tail = &rest[at..];
         let (put, len) = match KEPT.iter().find(|k| tail.starts_with(**k)) {
             Some(kept) => (*kept, kept.len()),
+            None if in_path(&out, &tail[UPSTREAM.len()..]) => (UPSTREAM, UPSTREAM.len()),
             None => (HYPRCUT, UPSTREAM.len()),
         };
         out.push_str(put);
@@ -110,7 +114,7 @@ fn commands_renamed(text: &str) -> String {
             Some(':') => next.starts_with("://") || next.starts_with(":\\"),
             _ => false,
         };
-        if joined_before || joined_after {
+        if joined_before || joined_after || in_path(&out, next) {
             out.push_str(&tail[..word_len]);
         } else {
             out.push_str(if word_len > WORD.len() { "tokigami-cli" } else { "tokigami" });
@@ -119,6 +123,14 @@ fn commands_renamed(text: &str) -> String {
     }
     out.push_str(rest);
     out
+}
+
+/// Whether the word between `before` and `after` sits in a path: the run of non-space text around
+/// it holds a `/` or `\\`.
+fn in_path(before: &str, after: &str) -> bool {
+    let left = before.rsplit(char::is_whitespace).next().unwrap_or("");
+    let right = after.split(char::is_whitespace).next().unwrap_or("");
+    left.contains(['/', '\\']) || right.contains(['/', '\\'])
 }
 
 /// What `--version` prints for `program` ("filmcraft" or "filmcraft-cli"): ours, or stock's
@@ -156,6 +168,17 @@ mod tests {
         {
             assert_eq!(commands_renamed(kept), kept);
         }
+    }
+
+    /// Messages print paths (an export's file, a locked film): a folder named after FilmCraft stays
+    /// as it is on the drive, or the message points at a path that does not exist.
+    #[test]
+    fn paths_in_messages_keep_the_word() {
+        for kept in ["rendered 2 → /films/FilmCraft Previews/a.png", "can't lock C:\\Films\\FilmCraft\\cut.fcproj", "exported /tmp/filmcraft out/x.mp4"] {
+            assert_eq!(commands_renamed(&upstream_renamed(kept)), kept);
+        }
+        assert_eq!(commands_renamed(&upstream_renamed("FilmCraft could not open /films/a.mp4")), "Tokigami could not open /films/a.mp4");
+        assert_eq!(commands_renamed("filmcraft-cli: can't read /films/a.mp4"), "tokigami-cli: can't read /films/a.mp4");
     }
 
     #[test]

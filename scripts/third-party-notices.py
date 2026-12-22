@@ -5,9 +5,12 @@ binaries (filmcraft, filmcraft-cli) on Linux x86_64 and aarch64.
 The crate list comes from `cargo metadata` and the lockfile, so it is the crates we actually ship:
 normal dependencies only (build scripts, proc macros and dev-dependencies never reach a user).
 Each crate's licence files (LICENSE*, LICENCE*, COPYING*, NOTICE*, COPYRIGHT*, UNLICENSE, and its
-`license-file`) are read from its source folder; a crate that ships none inside its own folder gets
-those of the repository it lives in. Identical texts are printed once, with every crate that
-carries them.
+`license-file`) are read from its source folder; a crate from a git checkout that ships none in its
+own folder gets those of the repository it lives in. A crate from crates.io that ships none is
+listed as such, with the licence its manifest names (the text of that licence is printed for other
+crates, but the crate's own copyright line is not there to copy). Identical texts are printed once,
+with every crate that carries them. Rust's standard library, linked into every binary, gets a line
+of its own.
 
     scripts/third-party-notices.py           write THIRD_PARTY_NOTICES.md
     scripts/third-party-notices.py --check   exit 1 if THIRD_PARTY_NOTICES.md is out of date
@@ -118,7 +121,18 @@ def main() -> int:
         "",
     ]
     if missing:
-        lines += ["Crates that ship no licence file; their licence is the one named in the table above:", "", ", ".join(missing), ""]
+        lines += [
+            "Crates that ship no licence file of their own; their licence is the one named in the table above,",
+            "whose text is printed below for other crates:",
+            "",
+            ", ".join(missing),
+            "",
+        ]
+    lines += [
+        "The binaries also contain Rust's standard library (MIT OR Apache-2.0, copyright the Rust project",
+        "contributors); both licence texts are printed below.",
+        "",
+    ]
     for entry in sorted(texts.values(), key=lambda e: (sorted(e["names"])[0], e["file"])):
         names = sorted(entry["names"])
         lines += [f"### {entry['file']}: {', '.join(names)}", "", "```text", entry["text"].rstrip("\n").replace("```", "'''"), "```", ""]

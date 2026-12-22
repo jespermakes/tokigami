@@ -356,15 +356,15 @@ fn desktop_launch_profile_argument(arg: &str) -> bool {
 
 async fn cli() {
     let raw: Vec<String> = std::env::args_os().skip(1).map(|a| a.to_string_lossy().into_owned()).collect();
+    filmcraft_time::hyprcut_app::claim_from_env(); // Hyprcut fork: our name in every message, the help and exported files
     if let Some(found) = raw.iter().find(|arg| desktop_launch_profile_argument(arg)) {
-        eprintln!("filmcraft-cli: {found} belongs to the FilmCraft desktop app's Launcher profile; the CLI has no launch profile");
+        diag(format_args!("filmcraft-cli: {found} belongs to the FilmCraft desktop app's Launcher profile; the CLI has no launch profile"));
         std::process::exit(2);
     }
     // `std::env::args` panics on an argument that is not Unicode (a Linux file name in Latin-1)
     let a = Args::parse(raw);
     // `--help` anywhere (`filmcraft-cli --help`, `filmcraft-cli export --help`) prints the reference:
     // the parser takes it as a flag option, so it never reaches the subcommand match.
-    filmcraft_time::hyprcut_app::claim_from_env(); // Hyprcut fork: our name in the help and in exported files
     filmcraft_engine::hyprcut_data::claim(filmcraft_time::hyprcut_app::ours()); // Hyprcut fork: the window's data folder, so `mcp` finds it
     filmcraft_engine::hyprcut_view::use_folder(a.opt("--data-dir")); // Hyprcut fork: a given data folder is the window's, for .tokigami views
     if a.flag("--help") {

@@ -600,8 +600,9 @@ fn default_temp_dir() -> Option<PathBuf> {
     Some(untitled_dir(&crate::temp_dir().join(previews_folder())))
 }
 
-/// The name of the folder previews go in: "Tokigami Previews" in our build (the name the cleanup
-/// view lists), FilmCraft's own until the app claims the name.
+/// The name of the folder an unsaved project's previews go in, in the temp folder: "Tokigami
+/// Previews" in our build (the cleanup view lists both names), FilmCraft's own until the app
+/// claims the name. A saved film's folder keeps FilmCraft's name ([`dir_for_project`]).
 fn previews_folder() -> String {
     format!("{} Previews", filmcraft_time::hyprcut_app::name())
 }
@@ -616,7 +617,9 @@ fn untitled_dir(root: &Path) -> PathBuf {
 pub fn dir_for_project(project_path: &str) -> PathBuf {
     let p = Path::new(project_path);
     let stem = p.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "Untitled".into());
-    p.parent().unwrap_or(Path::new(".")).join(previews_folder()).join(stem)
+    // Keeps FilmCraft's folder name: films saved before the rename have their previews there, and
+    // finding them under a new name would mean a drive read here or a migration of their files.
+    p.parent().unwrap_or(Path::new(".")).join("FilmCraft Previews").join(stem)
 }
 
 // ---------------------------------------------------------------- commands

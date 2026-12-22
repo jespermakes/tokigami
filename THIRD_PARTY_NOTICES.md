@@ -652,9 +652,13 @@ Tokigami's release binaries are built from these Rust crates besides its own. Th
 
 ## Licence texts (328 distinct)
 
-Crates that ship no licence file; their licence is the one named in the table above:
+Crates that ship no licence file of their own; their licence is the one named in the table above,
+whose text is printed below for other crates:
 
 accesskit 0.25.2, accesskit_atspi_common 0.21.0, accesskit_consumer 0.39.2, accesskit_unix 0.24.0, accesskit_winit 0.34.1, alloc-stdlib 0.2.4, alloc-stdlib 0.3.0, candle-nn 0.11.1, dasp_sample 0.11.0, profiling 1.0.18, pulp-wasm-simd-flag 0.1.1, spirv 0.4.0+sdk-1.4.341.0, symphonia 0.5.5, symphonia-bundle-flac 0.5.5, symphonia-bundle-mp3 0.5.5, symphonia-codec-aac 0.5.5, symphonia-codec-alac 0.5.5, symphonia-codec-pcm 0.5.5, symphonia-codec-vorbis 0.5.5, symphonia-core 0.5.5, symphonia-format-isomp4 0.5.5, symphonia-format-ogg 0.5.5, symphonia-format-riff 0.5.5, symphonia-metadata 0.5.5, symphonia-utils-xiph 0.5.5, wuff 0.2.10, zune-inflate 0.2.54
+
+The binaries also contain Rust's standard library (MIT OR Apache-2.0, copyright the Rust project
+contributors); both licence texts are printed below.
 
 ### LICENSE-0BSD: adler2 2.0.1
 
