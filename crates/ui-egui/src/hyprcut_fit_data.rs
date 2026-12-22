@@ -1,7 +1,7 @@
 //! Fit music wave 2: the data the fit lane draws (Jesper Makes fork, 16 Dec 2026).
 //!
 //! The engine answers four read-only questions about a fitted music clip (the contract is in
-//! `docs/hyprcut/music-fit-2026-12-16.md`, "Wave 2"): `hyprcut.music.fit.info`, `.ghost`, `.match`,
+//! our design notes on music fit, 16 Dec 2026, "Wave 2"): `hyprcut.music.fit.info`, `.ghost`, `.match`,
 //! and the changing commands `hyprcut.music.fit` (with keep, skip, hits, ending, tempo, choice) and
 //! `hyprcut.music.fit.joint`. Every reply is read here into typed structs, and nowhere else.
 //!

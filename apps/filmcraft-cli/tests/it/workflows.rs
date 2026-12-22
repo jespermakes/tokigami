@@ -112,7 +112,7 @@ impl Mcp {
         let mut m = Mcp { child, stdin, stdout, next_id: 1 };
         let init =
             m.request("initialize", json!({"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "workflow-tests", "version": "1"}}));
-        assert_eq!(init["result"]["serverInfo"]["name"], "filmcraft", "{init}");
+        assert_eq!(init["result"]["serverInfo"]["name"], "tokigami", "{init}"); // Hyprcut fork: our name
         m.send(&json!({"jsonrpc": "2.0", "method": "notifications/initialized"}));
         m
     }
@@ -203,7 +203,7 @@ fn frames(ffmpeg: &Path, input: &str, vf: Option<&str>, pix_fmt: &str, gray_via_
 /// Whether this ffmpeg turns YUV into `gray` by the frame's matrix tag: the same YUV red tagged
 /// BT.709 and BT.601 must give different grays. FFmpeg 9 does; FFmpeg 6.1 copies the Y plane
 /// whatever the tag says, so an untagged SD source (BT.601) and our export (tagged BT.709) of the
-/// same picture come out with different lumas (`docs/hyprcut/cli-vfr-2026-12-18.md`).
+/// same picture come out with different lumas (our design notes on variable frame rate in the CLI, 18 Dec 2026).
 fn gray_reads_matrix_tag(ffmpeg: &Path) -> bool {
     let gray = |matrix: &str| {
         let src = format!("color=c=red:s=16x16:d=0.04,format=yuv420p,setparams=colorspace={matrix}:range=tv,format=gray");

@@ -3,7 +3,7 @@
 //! Jesper found the timeline flat ("a little bit meh"): lanes, headers and ruler in one grey, the
 //! two sound tracks in two near-equal greens, and the marked range a muddy brown (the seal's
 //! vermilion washed over grey-blue). Here every part of the timeline gets a grey of its own and the
-//! range a cool tint, with the red playhead kept. Write-up: `docs/hyprcut/timeline-colours-2026-12-17.md`.
+//! range a cool tint, with the red playhead kept. Write-up: our design notes on timeline colours, 17 Dec 2026.
 //!
 //! - **Schemes** ([`Scheme`]): four, picked in View ▸ Timeline Colours (`hyprcut.timelineScheme`),
 //!   kept in `hyprcut-timeline` in the data folder. In the Tokigami look each is a fixed table; in

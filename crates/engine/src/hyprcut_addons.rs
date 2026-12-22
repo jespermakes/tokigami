@@ -1,5 +1,5 @@
 //! Tokigami: the add-ons vo cut and rough cut, and the one question the editor asks them
-//! (Jesper Makes fork, 17 Dec 2026; `docs/hyprcut/workflow-install-2026-12-17.md` §2 to §4).
+//! (Jesper Makes fork, 17 Dec 2026; our design notes on installing workflows, §2 to §4).
 //!
 //! An add-on is a program outside the editor, in its own public repo. The editor finds it (the
 //! `TOKIGAMI_<TOOL>_CMD` override, else the command the user set with [`WHERE`], else the release

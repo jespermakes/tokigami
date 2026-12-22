@@ -17,7 +17,7 @@
 //! latest long moments with their times. Until 19 Dec it kept the first 4000 long moments and then
 //! stopped, and the gaps of the lamp gate's growing timeline filled that about 5 minutes into an
 //! 8 minute run: its heaviest landings went unmeasured and the gate passed blind
-//! (`docs/hyprcut/load-meter-2026-12-19.md`). A reader that wants a window subtracts two reads
+//! (our design notes on the load meter, 19 Dec 2026). A reader that wants a window subtracts two reads
 //! of the totals, and `dropped` says whether the ring still holds every long moment of it.
 
 use std::collections::VecDeque;

@@ -202,7 +202,7 @@ pub fn on_worker<T>(f: impl FnOnce() -> T) -> T {
 /// with its answer held: the save goes to the worker behind everything asked before it and answers
 /// at once with `"held": <job>`; the answer the call would have waited for comes from
 /// [`take_held`] once the write landed. The window keeps drawing meanwhile (the control save held
-/// the frame 222 ms on the door film, `docs/hyprcut/sp02-open-2026-12-19.md`).
+/// the frame 222 ms on the door film, our design notes on opening speed (SP-02), 19 Dec 2026).
 pub fn held<T>(f: impl FnOnce() -> T) -> T {
     struct Reset;
     impl Drop for Reset {

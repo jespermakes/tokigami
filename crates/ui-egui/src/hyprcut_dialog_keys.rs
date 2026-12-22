@@ -27,7 +27,7 @@
 //! (`hyprcut_access_tree`) the tree is built only for a screen reader or an agent, and a window
 //! with no control channel (the public launcher) never built it. On a desktop with accessibility
 //! off, Omarchy's default, craft's dialogs then had no names, no row was found, and the save prompt
-//! on quit showed no default and ignored the arrows (`docs/hyprcut/dialog-keys-2026-12-19.md`).
+//! on quit showed no default and ignored the arrows (our design notes on dialog keys, 19 Dec 2026).
 //! Now [`after`] turns the tree on while craft's dialog host holds a dialog and off again when it
 //! closes, and the gate keeps it on meanwhile ([`wants_tree`]). The tree costs a pass while it
 //! is on, which is fine while a dialog is up and nobody is cutting.

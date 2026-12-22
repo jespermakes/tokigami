@@ -59,9 +59,78 @@ pub fn name() -> &'static str {
     if ours() { HYPRCUT } else { UPSTREAM }
 }
 
-/// `text` with the upstream name replaced by ours, when this build is ours.
+/// `text` with the upstream name replaced by ours, when this build is ours: "FilmCraft" becomes
+/// "Tokigami", and the commands a user types, `filmcraft` and `filmcraft-cli`, become `tokigami` and
+/// `tokigami-cli` (the installer's names, `packaging/tokigami/install.sh`). A path, an identifier or a
+/// URI that only contains the word (`share/filmcraft`, `filmcraft_x`, `filmcraft://`) is left alone,
+/// and so is either word in a piece of text without spaces that holds a `/` or `\\`
+/// (`/films/FilmCraft Previews/a.png`): messages print paths. A file name with spaces in which the
+/// word stands alone (`my filmcraft cut.mp4`) can't be told from a sentence and is renamed.
 pub fn renamed(text: &str) -> std::borrow::Cow<'_, str> {
-    if ours() && text.contains(UPSTREAM) { text.replace(UPSTREAM, HYPRCUT).into() } else { text.into() }
+    if !ours() || !(text.contains(UPSTREAM) || text.contains("filmcraft")) {
+        return text.into();
+    }
+    commands_renamed(&upstream_renamed(text)).into()
+}
+
+/// Phrases that keep FilmCraft's name: its people and the fork's credit to it, and Save a
+/// FilmCraft Copy, which writes a file for FilmCraft and so names it.
+pub const KEPT: [&str; 4] = ["FilmCraft contributors", "FilmCraft authors", "FilmCraft (storytold/filmcraft)", "FilmCraft Copy"];
+
+/// "FilmCraft" as "Tokigami", except inside a [`KEPT`] phrase.
+fn upstream_renamed(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(UPSTREAM) {
+        out.push_str(&rest[..at]);
+        let tail = &rest[at..];
+        let (put, len) = match KEPT.iter().find(|k| tail.starts_with(**k)) {
+            Some(kept) => (*kept, kept.len()),
+            None if in_path(&out, &tail[UPSTREAM.len()..]) => (UPSTREAM, UPSTREAM.len()),
+            None => (HYPRCUT, UPSTREAM.len()),
+        };
+        out.push_str(put);
+        rest = &tail[len..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Every whole-word `filmcraft` or `filmcraft-cli` command in `text`, as ours.
+fn commands_renamed(text: &str) -> String {
+    const WORD: &str = "filmcraft";
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(WORD) {
+        let (before, tail) = rest.split_at(at);
+        out.push_str(before);
+        let after = &tail[WORD.len()..];
+        let prev = out.chars().next_back();
+        let joined_before = prev.is_some_and(|c| c.is_alphanumeric() || "_./-~\\".contains(c));
+        let (word_len, next) = if let Some(cli) = after.strip_prefix("-cli") { (WORD.len() + 4, cli) } else { (WORD.len(), after) };
+        let mut next_chars = next.chars();
+        let joined_after = match next_chars.next() {
+            Some(c) if c.is_alphanumeric() || "_/-.\\".contains(c) => !(c == '.' && next_chars.next().is_none_or(char::is_whitespace)),
+            Some(':') => next.starts_with("://") || next.starts_with(":\\"),
+            _ => false,
+        };
+        if joined_before || joined_after || in_path(&out, next) {
+            out.push_str(&tail[..word_len]);
+        } else {
+            out.push_str(if word_len > WORD.len() { "tokigami-cli" } else { "tokigami" });
+        }
+        rest = &tail[word_len..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Whether the word between `before` and `after` sits in a path: the run of non-space text around
+/// it holds a `/` or `\\`.
+fn in_path(before: &str, after: &str) -> bool {
+    let left = before.rsplit(char::is_whitespace).next().unwrap_or("");
+    let right = after.split(char::is_whitespace).next().unwrap_or("");
+    left.contains(['/', '\\']) || right.contains(['/', '\\'])
 }
 
 /// What `--version` prints for `program` ("filmcraft" or "filmcraft-cli"): ours, or stock's
@@ -80,6 +149,36 @@ mod tests {
         assert_eq!(name(), UPSTREAM);
         assert_eq!(renamed("FilmCraft 1.0"), "FilmCraft 1.0");
         assert_eq!(version_line("filmcraft-cli", "0.21.1"), "filmcraft-cli 0.21.1");
+    }
+
+    /// FilmCraft's people, the credit and Save a FilmCraft Copy keep the name; the app's name changes.
+    #[test]
+    fn kept_phrases_keep_the_name() {
+        assert_eq!(upstream_renamed("FilmCraft could not save. Use Save a FilmCraft Copy…"), "Tokigami could not save. Use Save a FilmCraft Copy…");
+        assert_eq!(upstream_renamed("by the FilmCraft authors"), "by the FilmCraft authors");
+    }
+
+    /// The commands a user types are renamed; paths, identifiers and URIs that hold the word are not.
+    #[test]
+    fn only_whole_commands_are_renamed() {
+        assert_eq!(commands_renamed("filmcraft-cli: bad\nRun `filmcraft-cli help`."), "tokigami-cli: bad\nRun `tokigami-cli help`.");
+        assert_eq!(commands_renamed("Usage: filmcraft [options]"), "Usage: tokigami [options]");
+        assert_eq!(commands_renamed("(filmcraft --control PORT)."), "(tokigami --control PORT).");
+        for kept in ["~/.local/share/filmcraft/x", "filmcraft_time", "filmcraft://document", "crates/filmcraft-cli", "FILMCRAFT_X", "ai.storyteller.filmcraft"]
+        {
+            assert_eq!(commands_renamed(kept), kept);
+        }
+    }
+
+    /// Messages print paths (an export's file, a locked film): a folder named after FilmCraft stays
+    /// as it is on the drive, or the message points at a path that does not exist.
+    #[test]
+    fn paths_in_messages_keep_the_word() {
+        for kept in ["rendered 2 → /films/FilmCraft Previews/a.png", "can't lock C:\\Films\\FilmCraft\\cut.fcproj", "exported /tmp/filmcraft out/x.mp4"] {
+            assert_eq!(commands_renamed(&upstream_renamed(kept)), kept);
+        }
+        assert_eq!(commands_renamed(&upstream_renamed("FilmCraft could not open /films/a.mp4")), "Tokigami could not open /films/a.mp4");
+        assert_eq!(commands_renamed("filmcraft-cli: can't read /films/a.mp4"), "tokigami-cli: can't read /films/a.mp4");
     }
 
     #[test]

@@ -5,7 +5,7 @@
 //!
 //! The media opener (`hyprcut_load.rs`, threads `hyprcut-open-*`) opens every file of a film
 //! before the load is ready. On a cold network drive a file costs a stat, an open and 5 to 11
-//! reads of its header and index (`docs/hyprcut/media-index-2026-12-18.md` has the split): about
+//! reads of its header and index (our design notes on the media index, 18 Dec 2026, have the split): about
 //! 190 ms, and 575 files are half a minute. The container parsing itself lives in craft-libs and
 //! is not touched here (AGENTS.md rule 9): what is kept is the **bytes** the parse read, by
 //! offset, so this works the same for every container and never stores a parsed structure.

@@ -33,7 +33,7 @@ pub enum Step {
 
 /// Every word the Start page's steps say about themselves, in one place: (step, name, promise).
 /// The tools are called vocut and roughcut; on screen they read as the site does (/vo-cut,
-/// /rough-cut). The promises keep the voice of `docs/hyprcut/philosophy-2026-12-17.md`: lowercase,
+/// /rough-cut). The promises keep the voice of our design notes on the philosophy, 17 Dec 2026: lowercase,
 /// short, a fact and then a turn, nothing claimed the code does not do. Each passed the voice check
 /// (17 Dec 2026). Labels: O, ours; record's first sentence is the line bank's 4.10 (O).
 pub const COPY: [(Step, &str, &str); 5] = [

@@ -102,7 +102,7 @@ impl Layout {
         // the lanes end where the panel laid its rows out (before the scroll bar's gutter), and the
         // ruler is the band egui drew at the lanes' left edge right above them. Both come from the
         // panel's own output and egui's widget record, never the access tree, which a user's
-        // window builds only for a screen reader or an agent (docs/hyprcut/dialog-keys-2026-12-19.md)
+        // window builds only for a screen reader or an agent (our design notes on dialog keys, 19 Dec 2026)
         let rows_right = app.tl.rows.iter().map(|r| r.rect.max.x).fold(f32::NEG_INFINITY, f32::max);
         let right = if rows_right > left { rows_right.min(panel.max.x) } else { panel.max.x };
         let content = Rect::from_min_max(pos2(left, top), pos2(right, bottom));

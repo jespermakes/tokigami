@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jesper Makes
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Tokigami: the open film and its file on disk never overwrite each other unseen (improvement
-//! spec RE-04, `docs/hyprcut/lost-work-2026-12-18.md`).
+//! spec RE-04, our design notes on lost work, 18 Dec 2026).
 //!
 //! Before: a save checked only its own revision. A `filmcraft-cli --save` run (the agent's
 //! `hc file`) that edited the film while the editor had it open was wiped by the editor's next

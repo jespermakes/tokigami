@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jesper Makes
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Tokigami: our own film header, and what other builds do with a `.tokigami` (Jesper Makes fork;
-//! AF-6 decided to wait, AF-9 shipped it: `docs/hyprcut/af9-lean-2026-12-18.md`).
+//! AF-6 decided to wait, AF-9 shipped it, 18 Dec 2026).
 //!
 //! Since AF-9 a `.tokigami` can be written lean under our own header,
 //! `{"format": "tokigami.film", "version": 1, "schema_version": N, ...}`

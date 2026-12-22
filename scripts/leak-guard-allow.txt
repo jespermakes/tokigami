@@ -2,6 +2,8 @@
 # * also matches /); RULE is a rule name from scripts/leak_guard.py, or * for every rule.
 # Add a line only for a false hit, in the same PR, and say why.
 
+THIRD_PARTY_NOTICES.md personal email  # generated from the licence files of the crates we ship: authors' addresses in their own copyright lines, which the licences require us to keep
+
 scripts/test_leak_guard.py *  # the guard's own test plants hits on purpose
 
 # Paths into the maintainers' private notes, public since before the rule that refuses them.

@@ -1,4 +1,4 @@
-//! The colour page ("the bench", `docs/hyprcut/color-page-2026-12-14.md`, direction A).
+//! The colour page ("the bench", our design notes on the colour page, 14 Dec 2026, direction A).
 //!
 //! Behind the `Color` tab the dock is not drawn. This page is: the picture and the scope on top, a
 //! strip of the film's shots under them, and along the bottom the balance and light sliders, the

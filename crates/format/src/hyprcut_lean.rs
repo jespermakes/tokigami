@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Jesper Makes
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Hyprcut fork: the lean film file (AF-9, `docs/hyprcut/af9-lean-2026-12-18.md`).
+//! Hyprcut fork: the lean film file (AF-9, 18 Dec 2026).
 //!
 //! A lean `.tokigami` is the same film as a `.fcproj`, written for a reader (an agent, `git diff`):
 //!

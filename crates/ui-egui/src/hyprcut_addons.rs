@@ -1,5 +1,5 @@
 //! Tokigami: the add-ons vo cut and rough cut in the open window (Jesper Makes fork, 17 Dec 2026,
-//! `docs/hyprcut/workflow-install-2026-12-17.md` §2.3, §2.4, §4).
+//! our design notes on installing workflows, 17 Dec 2026, §2.3, §2.4, §4).
 //!
 //! The window knows an add-on only by its own `about --json` (`filmcraft_engine::hyprcut_addons`),
 //! asked on a worker when Start opens, when an install ends and on `hyprcut.addons.check`; never in

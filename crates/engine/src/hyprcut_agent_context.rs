@@ -1,7 +1,7 @@
 //! Hyprcut: what the agent panel tells the agent before it starts (Jesper Makes fork, 16 Dec 2026).
 //!
 //! The agent arrives knowing nothing about the editor or the film. Tests on 15 Dec
-//! (`docs/hyprcut/agent-reach-2026-12-15.md`) showed it doing jobs by hand that one command does
+//! (our design notes on what the agent can reach, 15 Dec 2026) showed it doing jobs by hand that one command does
 //! right (pauses), and missing the film's shape (a 16:9 export of a vertical film). So it gets two
 //! things: [`BRIEF`], how the editor works and which tools fit which job, and [`film`], a few lines
 //! about the open film (frame, length, tracks, markers, transcript), fresh for every request.

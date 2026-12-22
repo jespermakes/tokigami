@@ -1,5 +1,5 @@
-//! The rough cut lands live (18 Dec 2026): `docs/hyprcut/agent-land-contract-2026-12-18.md`
-//! and `docs/hyprcut/agent-visible-2026-12-18.md`.
+//! The rough cut lands live (18 Dec 2026): our design notes on the land contract, 18 Dec 2026
+//! and our design notes on the agent working visibly, 18 Dec 2026.
 //!
 //! A rough cut run writes `status.jsonl` and one land file per chapter draft and final (the
 //! contract, [`crate::hyprcut_live_contract`]). The window's watcher reads them on a worker and

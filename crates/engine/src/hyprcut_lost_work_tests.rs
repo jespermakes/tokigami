@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jesper Makes
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Tokigami: nothing replaces or overwrites his work unseen (improvement spec RE-02 to RE-04,
-//! `docs/hyprcut/lost-work-2026-12-18.md`).
+//! our design notes on lost work, 18 Dec 2026).
 
 use super::*;
 use serde_json::json;

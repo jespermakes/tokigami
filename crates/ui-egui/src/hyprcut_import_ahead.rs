@@ -14,7 +14,7 @@
 //! shortcuts (`menus::invoke_command`), drops from the file manager, Paste of files, the quick
 //! import picker and the kit buttons. Imports run in the order they were asked for.
 //!
-//! **The gesture is kept** (improvement spec RE-01, `docs/hyprcut/lost-work-2026-12-18.md`). A
+//! **The gesture is kept** (improvement spec RE-01, our design notes on lost work, 18 Dec 2026). A
 //! deferred import remembers the film it was asked in: if another film is open by the time the
 //! drive has answered, nothing is imported and the status line says so (a control request gets
 //! that as its error). A drop on the timeline places its files where it was dropped once they are

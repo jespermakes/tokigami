@@ -6,7 +6,7 @@
 //! a copy of the door short (2:53, 77 clips on V1, voice-over on A1, camera sound on A2, vertical
 //! 1080x1350) in a hidden lab, 15 Dec 2026, and checked with `sequence_inspect`, a
 //! screenshot and one undo. Every one of the six worked on its last two runs in a row. Method,
-//! numbers and the candidates that did not make it: `docs/hyprcut/agent-presets-2026-12-15.md`.
+//! numbers and the candidates that did not make it: our design notes on agent presets, 15 Dec 2026.
 //!
 //! Undo since 19 Dec 2026 (AG-01): one Ctrl+Z takes back the whole request.
 //!

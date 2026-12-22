@@ -1,5 +1,5 @@
 //! Tokigami: Essential Sound's "Generate Keyframes" off the window's thread (Jesper Makes fork,
-//! 17 Dec 2026, `docs/hyprcut/communication-2026-12-17.md` item 1).
+//! 17 Dec 2026, our design notes on communication, 17 Dec 2026, item 1).
 //!
 //! Upstream `essentialSound.generateDucking` decodes every speech clip under each music clip on the
 //! thread it is called on, the window's when the panel's button runs it (half a minute to two on a

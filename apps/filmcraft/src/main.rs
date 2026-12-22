@@ -234,7 +234,7 @@ fn main() -> eframe::Result {
     let mut launch = match args::parse(arguments.clone()) {
         Ok(Cli::Run(l)) => l,
         Ok(Cli::Help) => {
-            tell(args::USAGE, false);
+            tell(&filmcraft_time::hyprcut_app::renamed(args::USAGE), false); // Hyprcut fork: our command name
             return Ok(());
         }
         Ok(Cli::Version) => {
@@ -243,13 +243,13 @@ fn main() -> eframe::Result {
             return Ok(());
         }
         Err(e) => {
-            tell(&format!("filmcraft: {e}\n\n{}", args::USAGE), true);
+            tell(&filmcraft_time::hyprcut_app::renamed(&format!("filmcraft: {e}\n\n{}", args::USAGE)), true); // Hyprcut fork: our command name
             std::process::exit(2);
         }
     };
     reject_nightly_cli_overrides(nightly, &launch);
     if !nightly && let Err(e) = args::resolve_control(&mut launch) {
-        tell(&format!("filmcraft: {e}\n\n{}", args::USAGE), true);
+        tell(&filmcraft_time::hyprcut_app::renamed(&format!("filmcraft: {e}\n\n{}", args::USAGE)), true); // Hyprcut fork: our command name
         std::process::exit(2);
     }
     filmcraft_ui_egui::hyprcut_home::claim_data_dir(launch.data_dir.as_deref()); // Hyprcut fork: own data folder

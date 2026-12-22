@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jesper Makes
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Tokigami: the save and open batch of the improvement spec (RE-10 to RE-13, SP-01, SP-07,
-//! `docs/hyprcut/save-path-2026-12-19.md`).
+//! our design notes on the save path, 19 Dec 2026).
 
 use super::*;
 use serde_json::json;

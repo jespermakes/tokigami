@@ -194,6 +194,28 @@ pub struct ControlParams {
     pub params: Option<Value>,
 }
 
+/// Hyprcut fork: an error answer says our name, as the CLI's diagnostics do. Errors only: a
+/// success carries the film's own data (names, paths), which is the user's, not ours to change.
+fn named_error(mut r: CallToolResult) -> CallToolResult {
+    if r.is_error == Some(true) {
+        for c in &mut r.content {
+            if let rmcp::model::ContentBlock::Text(t) = c
+                && let std::borrow::Cow::Owned(n) = filmcraft_time::hyprcut_app::renamed(&t.text)
+            {
+                t.text = n;
+            }
+        }
+    }
+    r
+}
+
+fn named_response(r: rmcp::model::CallToolResponse) -> rmcp::model::CallToolResponse {
+    match r {
+        rmcp::model::CallToolResponse::Complete(c) => rmcp::model::CallToolResponse::Complete(named_error(c)),
+        other => other,
+    }
+}
+
 fn ok_json(v: &Value) -> CallToolResult {
     CallToolResult::success(vec![Content::text(serde_json::to_string_pretty(v).unwrap_or_default())])
 }
@@ -211,15 +233,28 @@ fn wrap(r: Result<Value, AutomationError>) -> Result<CallToolResult, McpError> {
 }
 
 impl FilmcraftMcp {
+    /// Hyprcut fork: the tool router with our name in the tool descriptions an agent reads.
+    fn named_router() -> ToolRouter<Self> {
+        let mut r = Self::tool_router();
+        for route in r.map.values_mut() {
+            if let Some(d) = &route.attr.description
+                && let std::borrow::Cow::Owned(n) = filmcraft_time::hyprcut_app::renamed(d)
+            {
+                route.attr.description = Some(n.into());
+            }
+        }
+        r
+    }
+
     pub fn headless(session: Session) -> Self {
-        Self { backend: Arc::new(Backend::Headless(Arc::new(Mutex::new(session)))), render_lock: Arc::default(), tool_router: Self::tool_router() }
+        Self { backend: Arc::new(Backend::Headless(Arc::new(Mutex::new(session)))), render_lock: Arc::default(), tool_router: Self::named_router() }
     }
     pub fn bridge(addr: &str) -> Result<Self, AutomationError> {
-        Ok(Self { backend: Arc::new(Backend::Bridge(Arc::new(BridgeClient::new(addr)?))), render_lock: Arc::default(), tool_router: Self::tool_router() })
+        Ok(Self { backend: Arc::new(Backend::Bridge(Arc::new(BridgeClient::new(addr)?))), render_lock: Arc::default(), tool_router: Self::named_router() })
     }
     /// Plain `mcp`: the open window while agents may use it, otherwise headless ([`crate::live`]).
     pub fn live(config: LiveConfig) -> Self {
-        Self { backend: Arc::new(Backend::Live(Arc::new(Live::new(config)))), render_lock: Arc::default(), tool_router: Self::tool_router() }
+        Self { backend: Arc::new(Backend::Live(Arc::new(Live::new(config)))), render_lock: Arc::default(), tool_router: Self::named_router() }
     }
 
     pub async fn serve_stdio(self) -> Result<(), AutomationError> {
@@ -315,6 +350,10 @@ impl FilmcraftMcp {
 
     /// Why a tool that needs the open window has none in this session.
     fn no_window(&self) -> String {
+        filmcraft_time::hyprcut_app::renamed(&self.no_window_stock()).into_owned() // Hyprcut fork: our name
+    }
+
+    fn no_window_stock(&self) -> String {
         match &*self.backend {
             Backend::Live(_) => "this tool needs the open FilmCraft window, and this MCP session works without one: agents aren't turned on \
                  for FilmCraft (Settings ▸ AI Integrations), \
@@ -631,9 +670,9 @@ fn headless_folders(f: &craft::control::agents::HeadlessFolders) -> craft::contr
 /// agent is not told a limit is enforced that isn't.
 fn folders_reply(mut folders: Value) -> Value {
     folders["confined"] = json!(false);
-    folders["note"] = json!(
+    folders["note"] = json!(filmcraft_time::hyprcut_app::renamed(
         "Use these folders for the files you give FilmCraft and the files you ask it to save. FilmCraft does not yet refuse paths outside them, so stay inside them yourself."
-    );
+    ));
     folders
 }
 
@@ -662,7 +701,7 @@ impl FilmcraftMcp {
             }
             Err(_) => bytes,
         };
-        Ok(png_result(&bytes, "screenshot of the live FilmCraft window"))
+        Ok(png_result(&bytes, &filmcraft_time::hyprcut_app::renamed("screenshot of the live FilmCraft window")))
     }
 }
 
@@ -695,7 +734,10 @@ fn cache_hints(context: &rmcp::service::RequestContext<rmcp::RoleServer>, ttl_ms
 impl ServerHandler for FilmcraftMcp {
     fn get_info(&self) -> rmcp::model::ServerConfig {
         rmcp::model::ServerConfig::new(rmcp::model::ServerCapabilities::builder().enable_tools().enable_resources().build())
-            .with_server_info(rmcp::model::Implementation::new("filmcraft", env!("CARGO_PKG_VERSION")))
+            .with_server_info(rmcp::model::Implementation::new(
+                if filmcraft_time::hyprcut_app::ours() { "tokigami" } else { "filmcraft" },
+                env!("CARGO_PKG_VERSION"),
+            )) // Hyprcut fork
             .with_instructions(filmcraft_time::hyprcut_app::renamed(INSTRUCTIONS).into_owned())
     }
 
@@ -716,11 +758,11 @@ impl ServerHandler for FilmcraftMcp {
         {
             let params = a.get("params").cloned().filter(Value::is_object).unwrap_or_else(|| json!({}));
             if crate::long_job::is_long(id, &params) {
-                return Ok(self.run_long(id, params, &context).await.into());
+                return Ok(named_error(self.run_long(id, params, &context).await).into());
             }
         }
         let tcc = rmcp::handler::server::tool::ToolCallContext::new(self, request, context);
-        self.tool_router.call(tcc).await
+        self.tool_router.call(tcc).await.map(named_response) // Hyprcut fork: our name in errors
     }
 
     async fn list_resources(

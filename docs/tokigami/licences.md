@@ -29,8 +29,10 @@ Ubuntu-font-1.0, and works in the public domain (say where that is shown, with a
 no licence. Every asset has its sidecar `.attribution` file and its row in `ATTRIBUTION.md`
 (`clean-room.md`).
 
-The ArtCraft marks in `docs/brand/` are FilmCraft's trademark, not open source. They stay as
-FilmCraft ships them; nothing of Tokigami's own uses them.
+The ArtCraft name, wordmark and logos are the ArtCraft Team's trademarks, not open source. Their
+licence (FilmCraft's `docs/brand/LICENSE-brand.txt`) says a modified version must remove them, so
+Tokigami carries none: no ArtCraft logo or mark file comes into this repository, and FilmCraft and
+the ArtCraft team are credited in plain text only (start screen, About, `NOTICE`).
 
 ## A new dependency
 

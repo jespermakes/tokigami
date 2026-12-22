@@ -19,7 +19,7 @@
 //! [`is_file`]; `doc_path::spelled_out` goes through [`spelled`]; `FsServices::{read_file_bounded, file_size, reader}` each start with one replay
 //! lookup; `Services::file_stamp` too.
 //!
-//! SP-02 (improvement spec, `docs/hyprcut/sp02-open-2026-12-19.md`): the prefetch also keeps the
+//! SP-02 (improvement spec, 19 Dec 2026): the prefetch also keeps the
 //! film it decoded, and `project_import::read` takes it during the replay instead of decoding the
 //! same bytes again on the UI thread. It asks, side by side, what `Session::note_saved_reads`
 //! asks at the open (the stamp and spelling of every file a saved read names), which a film saved
