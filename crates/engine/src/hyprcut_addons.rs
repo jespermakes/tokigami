@@ -13,6 +13,9 @@
 //! sees; headless, `hyprcut.addons.install` only says how. Nothing here touches the drive or starts
 //! a program on the calling thread's behalf when that is the UI thread: [`check`] and [`latest_tag`]
 //! are for workers (HYPRCUT.md rule 7).
+//!
+//! An update goes to the release pinned in the script ([`reviewed_tag`]), never to whatever tag is
+//! newest: that one nobody has reviewed for this editor.
 
 use std::collections::BTreeMap;
 use std::ffi::{OsStr, OsString};
@@ -40,11 +43,12 @@ const MAX_ANSWER: u64 = 1 << 20;
 /// it to `<addons>/install-addon.sh` and runs it in a terminal: `bash install-addon.sh TOOL REPO ADDONS`.
 pub const INSTALL_SCRIPT: &str = include_str!("../../../tools/addons/install-addon.sh");
 
-/// Check the add-ons again (`{"tool":?}`), and with `{"updates":true}` ask GitHub for newer releases.
+/// Check the add-ons again (`{"tool":?}`), and with `{"updates":true}` say which of them are not at
+/// the release this editor was reviewed with. Asks no server.
 pub const CHECK: &str = "hyprcut.addons.check";
 /// Install an add-on: a terminal the user sees runs the install script.
 pub const INSTALL: &str = "hyprcut.addons.install";
-/// Install the newest release of an installed add-on, between jobs: the same script.
+/// Bring an installed add-on to the release this editor was reviewed with, between jobs: the same script.
 pub const UPDATE: &str = "hyprcut.addons.update";
 /// After a failed install: the user's agent, in a terminal, with the script and the log.
 pub const FIX: &str = "hyprcut.addons.fix";
@@ -538,6 +542,19 @@ pub fn newest_tag(ls_remote: &str) -> Option<String> {
     ls_remote.lines().find_map(|l| l.split_once("refs/tags/").map(|(_, t)| t.trim().to_string())).filter(|t| !t.is_empty())
 }
 
+/// The release of `tool` that [`INSTALL_SCRIPT`] installs: the tag in its `PINS` table. Read from
+/// the script itself, so what an update promises and what it installs cannot drift apart.
+pub fn reviewed_tag(tool: &str) -> Option<&'static str> {
+    let table = INSTALL_SCRIPT.split_once("\nPINS='")?.1.split_once('\'')?.0;
+    table.lines().map(str::split_whitespace).find_map(|mut words| if words.next() == Some(tool) { words.next() } else { None })
+}
+
+/// The release an update of `tool` would bring: the reviewed one, when another is installed.
+fn update_for(tool: &str, installed: Option<&Installed>) -> Option<String> {
+    let reviewed = reviewed_tag(tool)?;
+    installed.filter(|i| i.tag != reviewed).map(|_| reviewed.to_string())
+}
+
 // ---------------------------------------------------------------------------- rough cut pin
 
 /// The roughcut release a film room was made with (`film-room.json`'s `"roughcut": {"release":...}`).
@@ -585,7 +602,8 @@ pub struct Status {
     pub installed: Option<Installed>,
     pub last_install: Option<LastInstall>,
     pub busy: bool,
-    /// A newer release than the installed one, when asked for (`{"updates":true}`).
+    /// The release this editor was reviewed with, when another one is installed and the check was
+    /// asked for it (`{"updates":true}`).
     pub update: Option<String>,
 }
 
@@ -625,11 +643,7 @@ pub fn check(addon: &'static Addon, updates: bool) -> Status {
     let health = program.as_ref().map_or(Health::NotInstalled, |(p, _)| ask_program(addon.key, p, TIMEOUT));
     let home = addons.as_ref().map(|a| a.join(addon.key));
     let installed: Option<Installed> = home.as_ref().and_then(|h| read_json(&h.join("installed.json")));
-    let update = if updates && installed.is_some() {
-        latest_tag(&addon.repo_now(), Duration::from_secs(15)).ok().filter(|t| installed.as_ref().is_some_and(|i| i.tag != *t))
-    } else {
-        None
-    };
+    let update = if updates { update_for(addon.key, installed.as_ref()) } else { None };
     Status {
         key: addon.key,
         health,
@@ -654,7 +668,7 @@ pub(crate) fn commands() -> Vec<CommandSpec> {
         spec(
             CHECK,
             "Check Add-ons",
-            r#"{"tool":"vocut"|"roughcut"?, "updates":bool?}  (runs each add-on's about --json; updates: also asks GitHub for a newer release)"#,
+            r#"{"tool":"vocut"|"roughcut"?, "updates":bool?}  (runs each add-on's about --json; updates: also names the release this Tokigami was checked with, when another is installed)"#,
             check_headless,
         ),
         spec(
@@ -663,7 +677,12 @@ pub(crate) fn commands() -> Vec<CommandSpec> {
             r#"{"tool":"vocut"|"roughcut"}  (a terminal the user sees runs the install script; then the editor checks again)"#,
             install_headless,
         ),
-        spec(UPDATE, "Update Add-on", r#"{"tool":"vocut"|"roughcut"}  (the newest release, never while one of its jobs runs)"#, update_headless),
+        spec(
+            UPDATE,
+            "Update Add-on",
+            r#"{"tool":"vocut"|"roughcut"}  (to the release this Tokigami was checked with, never while one of its jobs runs)"#,
+            update_headless,
+        ),
         spec(
             FIX,
             "Fix Add-on Install With the Agent",
@@ -897,6 +916,20 @@ mod tests {
     }
 
     #[test]
+    fn an_update_is_offered_only_to_the_release_the_script_installs() {
+        for addon in ADDONS {
+            let pin = reviewed_tag(addon.key).unwrap();
+            let at = |tag: &str| update_for(addon.key, Some(&Installed { tag: tag.into(), ..Installed::default() }));
+            assert_eq!(at(pin), None, "{}: the reviewed release is installed", addon.key);
+            // older than the pin, or a newer one put there with --newest: the script goes to the pin
+            assert_eq!(at("v0.0.1").as_deref(), Some(pin));
+            assert_eq!(at("v99.0.0").as_deref(), Some(pin));
+            assert_eq!(update_for(addon.key, None), None, "not installed: nothing to update");
+        }
+        assert_eq!(reviewed_tag("tool"), None);
+    }
+
+    #[test]
     fn the_newest_tag_is_the_first_line() {
         let out = "abc\trefs/tags/v0.3.0\ndef\trefs/tags/v0.2.0\n";
         assert_eq!(newest_tag(out).as_deref(), Some("v0.3.0"));
@@ -1016,6 +1049,7 @@ mod script_tests {
         lab.release("ready", "v0.1.0");
         let last = lab.run_script(false);
         assert!(!last.ok && last.step == "download" && last.error.contains("not the reviewed"), "{last:?}");
+        assert_eq!(Some(last.tag.as_str()), reviewed_tag("vocut"), "the script goes for the tag an update names");
         assert_eq!(lab.current(), None);
         assert!(!lab.addons.join("vocut/releases/v0.1.0").exists(), "a clone that missed the pin is not kept");
     }

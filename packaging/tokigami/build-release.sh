@@ -7,9 +7,11 @@
 # lines of both in OUT_DIR/SHA256SUMS (other lines already there are kept, so the two architectures
 # can share one OUT_DIR).
 #
-# <version> is `version` under [workspace.package] in the root Cargo.toml. check-version.sh runs
-# first and stops the build when CHANGELOG.md, crates/time/src/hyprcut_app.rs, the PKGBUILD or the
-# --tag say something else. <arch> is `uname -m` (x86_64 or aarch64).
+# <version> is the --tag without its v, or without a --tag `version` under [workspace.package] in
+# the root Cargo.toml. They differ only for a release candidate: v0.2.0-rc.1 packs a tree that says
+# 0.2.0, and install.sh looks for the archive under the tag's name. check-version.sh runs first and
+# stops the build when CHANGELOG.md, crates/time/src/hyprcut_app.rs, the PKGBUILD or the --tag say
+# something else. <arch> is `uname -m` (x86_64 or aarch64).
 #
 # The archive holds the programs as bin/tokigami and bin/tokigami-cli; cargo still builds them as
 # filmcraft and filmcraft-cli (the crate names).
@@ -31,7 +33,7 @@ while [ $# -gt 0 ]; do
         --out) OUT=${2:-}; [ -n "$OUT" ] || usage; shift 2 ;;
         --tag) TAG=${2:-}; [ -n "$TAG" ] || usage; shift 2 ;;
         --prebuilt) PREBUILT=${2:-}; [ -n "$PREBUILT" ] || usage; shift 2 ;;
-        -h|--help) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         -*) usage ;;
         *) [ -z "$OUT" ] || usage; OUT=$1; shift ;;
     esac
@@ -43,12 +45,14 @@ SRC=$(cd "$HERE/../.." && pwd)
 VERSION=$("$HERE/check-version.sh" --cargo)
 "$HERE/check-version.sh" ${TAG:+"$TAG"} || { echo "build-release: fix the versions first" >&2; exit 1; }
 ARCH=$(uname -m)
-NAME="tokigami-$VERSION-linux-$ARCH"
+RELEASE=${TAG:-$VERSION}
+RELEASE=${RELEASE#v}   # the name of the release; VERSION is what the programs say
+NAME="tokigami-$RELEASE-linux-$ARCH"
 APP_ID=com.jespermakes.tokigami
 
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
-echo "build-release: Tokigami $VERSION for $ARCH"
+echo "build-release: Tokigami $RELEASE for $ARCH"
 if [ -n "$PREBUILT" ]; then
     BINDIR=$(cd "$PREBUILT" && pwd)
     echo "build-release: packing the binaries in $BINDIR (no cargo build)"
@@ -92,7 +96,7 @@ done
 for f in THIRD_PARTY_NOTICES.md README.md CHANGELOG.md; do
     if [ -f "$SRC/$f" ]; then cp "$SRC/$f" "$D/"; fi
 done
-echo "$VERSION" > "$D/VERSION"
+echo "$RELEASE" > "$D/VERSION"
 git -C "$SRC" rev-parse HEAD > "$D/COMMIT" 2>/dev/null || true
 
 said=$("$D/bin/tokigami" --version 2>/dev/null) || { echo "build-release: the binary does not answer --version" >&2; exit 1; }

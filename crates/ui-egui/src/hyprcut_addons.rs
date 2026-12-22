@@ -42,7 +42,7 @@ fn shared<T>(f: impl FnOnce(&mut Shared) -> T) -> Option<T> {
     SHARED.lock().ok().map(|mut s| f(&mut s))
 }
 
-/// Asks every add-on again on a worker (`updates`: also GitHub for a newer release). One check at a time.
+/// Asks every add-on again on a worker (`updates`: also whether each is at the reviewed release). One check at a time.
 pub fn recheck(ctx: &egui::Context, updates: bool) {
     if shared(|s| std::mem::replace(&mut s.checking, true)) != Some(false) {
         return;
@@ -243,14 +243,24 @@ fn fix_request(addon: &Addon, command: &str, log: &str) -> String {
     )
 }
 
+/// What the terminal says before an update runs: the release it goes to, which is the one the
+/// script installs.
+fn update_says(addon: &Addon) -> String {
+    match addons::reviewed_tag(addon.key) {
+        Some(tag) => tlf!(
+            "Updating {name} to {tag}, the release this Tokigami was checked with. The version you have stays until that one passes its own check.",
+            name = addon.name,
+            tag = tag
+        ),
+        None => tlf!("This Tokigami names no release of {name} to update to; the script says so and changes nothing.", name = addon.name),
+    }
+}
+
 /// Opens the terminal: the install script after Enter, or the agent in the add-on's folder. On a worker.
 fn launch(addon: &Addon, job: Job, dir: &Path, command: &str, log: &str) -> Result<(), String> {
     let (what, run) = match job {
         Job::Install => (format!("{}\n\n  {}", tlf!("Installing {name} for Tokigami.", name = addon.name), crate::i18n::t(addon.what)), command.to_string()),
-        Job::Update => (
-            tlf!("Updating {name} to its newest release. The version you have stays until the new one passes its own check.", name = addon.name),
-            command.to_string(),
-        ),
+        Job::Update => (update_says(addon), command.to_string()),
         Job::Fix => {
             let (agent, takes_prompt) =
                 fixer().ok_or_else(|| tl!("No coding agent found to fix the install. Install Claude Code or Codex first.").to_string())?;
@@ -312,6 +322,14 @@ pub fn stop_waiting(ctx: &egui::Context, key: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_update_names_the_release_it_installs() {
+        for addon in addons::ADDONS {
+            let says = update_says(addon);
+            assert!(says.contains(addons::reviewed_tag(addon.key).unwrap()) && !says.contains("newest"), "{says}");
+        }
+    }
 
     #[test]
     fn the_agent_is_told_the_rules_and_where_the_error_is() {

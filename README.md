@@ -68,25 +68,25 @@ Claude plan, and a whole film can cost a lot, so start with one chapter and watc
 **set up vocut**
 
 ```text
-Set up vocut for Tokigami. Clone the newest release of https://github.com/jespermakes/tokigami-vocut (its main branch if it has no release) into ~/.local/share/tokigami/addons/vocut/repo and run its bin/setup, as its README says. On Omarchy or Arch the packages it needs are uv and ffmpeg from pacman: ask me before anything needs sudo. Then run it once on its own example (examples/synthetic) to check it works. Keep vocut itself in that folder; its models and caches can go where its setup puts them.
+Set up vocut for Tokigami. Clone release v0.1.0 of https://github.com/jespermakes/tokigami-vocut into ~/.local/share/tokigami/addons/vocut/repo (git clone --depth 1 --branch v0.1.0), then check that git -C ~/.local/share/tokigami/addons/vocut/repo rev-parse HEAD prints 474d005e3fa46b6002b20521ccc81cef28a4eb99. If it prints anything else, stop and tell me, and run nothing from that folder. If it matches, run its bin/setup, as its README says. On Omarchy or Arch the packages it needs are uv and ffmpeg from pacman: ask me before anything needs sudo. Then run it once on its own example (examples/synthetic) to check it works. Keep vocut itself in that folder; its models and caches can go where its setup puts them. v0.1.0 is the release this Tokigami was checked with: take a newer one only when I name it.
 ```
 
 **make a VO cut**
 
 ```text
-Make a VO cut of my takes with vocut (~/.local/share/tokigami/addons/vocut/repo; if it is not set up there yet, set it up first from https://github.com/jespermakes/tokigami-vocut). The script is in ~/films/my-film/script, the takes are in ~/films/my-film/2-sound/vo/raw (Tokigami's recorder puts one WAV per take there, a folder per chapter). Write the result to ~/films/my-film/vocut. Then put it on my timeline: import it from where it is into the film open in Tokigami as a new sequence, through the tokigami MCP server, and tell me the sequence's name. Never change a sequence I made. If you can't reach Tokigami, tell me the file's full path and I'll drop it on Tokigami myself.
+Make a VO cut of my takes with vocut (~/.local/share/tokigami/addons/vocut/repo; if it is not set up there yet, set it up first from release v0.1.0 of https://github.com/jespermakes/tokigami-vocut, and stop if git rev-parse HEAD there does not print 474d005e3fa46b6002b20521ccc81cef28a4eb99). The script is in ~/films/my-film/script, the takes are in ~/films/my-film/2-sound/vo/raw (Tokigami's recorder puts one WAV per take there, a folder per chapter). Write the result to ~/films/my-film/vocut. Then put it on my timeline: import it from where it is into the film open in Tokigami as a new sequence, through the tokigami MCP server, and tell me the sequence's name. Never change a sequence I made. If you can't reach Tokigami, tell me the file's full path and I'll drop it on Tokigami myself.
 ```
 
 **set up roughcut**
 
 ```text
-Set up roughcut for Tokigami. Clone the newest release of https://github.com/jespermakes/tokigami-roughcut (its main branch if it has no release) into ~/.local/share/tokigami/addons/roughcut/repo and run its bin/setup, as its README says. It needs vocut: use the one in ~/.local/share/tokigami/addons/vocut/repo, and if it is not there, set vocut up there first from https://github.com/jespermakes/tokigami-vocut. On Omarchy or Arch ask me before anything needs sudo. Keep roughcut itself in that folder.
+Set up roughcut for Tokigami. Clone release v0.1.0 of https://github.com/jespermakes/tokigami-roughcut into ~/.local/share/tokigami/addons/roughcut/repo (git clone --depth 1 --branch v0.1.0), then check that git -C ~/.local/share/tokigami/addons/roughcut/repo rev-parse HEAD prints b0a750625faac26fa05805c29f66be28f8beead1. If it prints anything else, stop and tell me, and run nothing from that folder. If it matches, run its bin/setup, as its README says. It needs vocut: use the one in ~/.local/share/tokigami/addons/vocut/repo, and if it is not there, set vocut up there first the same way, release v0.1.0 of https://github.com/jespermakes/tokigami-vocut, commit 474d005e3fa46b6002b20521ccc81cef28a4eb99. On Omarchy or Arch ask me before anything needs sudo. Keep roughcut itself in that folder. These are the releases this Tokigami was checked with: take newer ones only when I name them.
 ```
 
 **make a rough cut**
 
 ```text
-Make a rough cut of my film with roughcut (~/.local/share/tokigami/addons/roughcut/repo; set it up first if it is not there). Make its film room at ~/films/my-film/roughcut with its bin/film-room: the footage is in ~/films/my-film/footage (if that folder is empty, ask me where my footage is), the script is in ~/films/my-film/script, the takes are in ~/films/my-film/2-sound/vo/raw. Then work in the film room by its CLAUDE.md and its rough-cut skill: start the film, chapter 1 only, and ask me the brief questions first. When chapter 1 is cut, build its timeline. Then put it on my timeline: import it from where it is into the film open in Tokigami as a new sequence, through the tokigami MCP server, and tell me the sequence's name. Never change a sequence I made. If you can't reach Tokigami, tell me the file's full path and I'll drop it on Tokigami myself.
+Make a rough cut of my film with roughcut (~/.local/share/tokigami/addons/roughcut/repo; if it is not there, stop and tell me to run the set-up prompt first). Make its film room at ~/films/my-film/roughcut with its bin/film-room: the footage is in ~/films/my-film/footage (if that folder is empty, ask me where my footage is), the script is in ~/films/my-film/script, the takes are in ~/films/my-film/2-sound/vo/raw. Then work in the film room by its CLAUDE.md and its rough-cut skill: start the film, chapter 1 only, and ask me the brief questions first. When chapter 1 is cut, build its timeline. Then put it on my timeline: import it from where it is into the film open in Tokigami as a new sequence, through the tokigami MCP server, and tell me the sequence's name. Never change a sequence I made. If you can't reach Tokigami, tell me the file's full path and I'll drop it on Tokigami myself.
 ```
 
 <!-- A video of this goes here once there is one. -->
@@ -170,6 +170,8 @@ in `AGENTS.md`. Want to help build it? `CONTRIBUTING.md` and
 
 MIT or Apache-2.0, your choice, the same as FilmCraft (`LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE`).
 Fonts and other assets carry their own licences, listed in `ATTRIBUTION.md`.
+The name Tokigami and the red seal are not part of the licence: `TRADEMARKS.md` says what you can
+do with them.
 
 ## Feedback, bugs and ideas
 
@@ -177,6 +179,9 @@ Open an issue at [github.com/jespermakes/tokigami/issues](https://github.com/jes
 Anything helps: a crash, a key that didn't do what you expected, a place where you got stuck and
 didn't know what to do next. Say what you tried and what happened. If it crashed, Help › System
 Info copies the version and your graphics card, paste that in too.
+
+Cameron and I read every issue and discussion, and you should hear back within a week. Who looks
+after what is in `MAINTAINERS.md`; how we treat each other is in `CODE_OF_CONDUCT.md`.
 
 If you found a security problem, please don't open a public issue. Use GitHub's private
 vulnerability report on this repo, or write to hello@jespermakes.com.

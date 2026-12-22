@@ -68,16 +68,12 @@ One at a time. Put your own folders in place of `~/films/my-film`.
 
 **Set up roughcut** (once per machine):
 
-> Set up roughcut for Tokigami. Clone the newest release of https://github.com/jespermakes/tokigami-roughcut (its main branch if it has no release) into
-> ~/.local/share/tokigami/addons/roughcut/repo and run its bin/setup, as its README says. It needs
-> vocut: use the one in ~/.local/share/tokigami/addons/vocut/repo, and if it is not there, set vocut
-> up there first from https://github.com/jespermakes/tokigami-vocut. On Omarchy or Arch ask me
-> before anything needs sudo. Keep roughcut itself in that folder.
+> Set up roughcut for Tokigami. Clone release v0.1.0 of https://github.com/jespermakes/tokigami-roughcut into ~/.local/share/tokigami/addons/roughcut/repo (git clone --depth 1 --branch v0.1.0), then check that git -C ~/.local/share/tokigami/addons/roughcut/repo rev-parse HEAD prints b0a750625faac26fa05805c29f66be28f8beead1. If it prints anything else, stop and tell me, and run nothing from that folder. If it matches, run its bin/setup, as its README says. It needs vocut: use the one in ~/.local/share/tokigami/addons/vocut/repo, and if it is not there, set vocut up there first the same way, release v0.1.0 of https://github.com/jespermakes/tokigami-vocut, commit 474d005e3fa46b6002b20521ccc81cef28a4eb99. On Omarchy or Arch ask me before anything needs sudo. Keep roughcut itself in that folder. These are the releases this Tokigami was checked with: take newer ones only when I name them.
 
 **Make a rough cut** (every film):
 
-> Make a rough cut of my film with roughcut (~/.local/share/tokigami/addons/roughcut/repo; set it up
-> first if it is not there). Make its film room at ~/films/my-film/exports/rough-cut with its
+> Make a rough cut of my film with roughcut (~/.local/share/tokigami/addons/roughcut/repo; if it
+> is not there, stop and tell me to run the set-up prompt first). Make its film room at ~/films/my-film/exports/rough-cut with its
 > bin/film-room: the footage is in ~/films/my-film/footage (if that folder is empty, ask me where
 > my footage is), the script is in ~/films/my-film/script, the takes are in
 > ~/films/my-film/sound/vo/raw. Then work in the film room by its CLAUDE.md and its rough-cut
