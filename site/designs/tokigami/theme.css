@@ -1,5 +1,5 @@
 /* tokigami.org: the look of the editor's load screen, the sheet a film opens in
-   (crates/ui-egui/src/hyprcut_fold.rs). A quiet dark room, one card at a time, the seal's red as
+   (crates/ui-egui/src/hyprcut_fold.rs). A quiet dark room, one card at a time, the mark's red as
    the only colour, TOKIGAMI spaced out, monospace for names and labels and a plain sans for the
    reading, the way the app sets its status lines in mono and its quip in a proportional face.
    No desktop bar, no workspaces, no tiles that light up (the earlier Omarchy look, dropped).
@@ -164,7 +164,7 @@ site-search dialog {
   border-top-color: var(--tg-raise);
 }
 
-/* The title: the section in red, spaced out like the tag under the seal, then the name. */
+/* The title: the section in red, spaced out like the tag under the mark, then the name. */
 .tg-eyebrow {
   margin: 1.25rem 0 0;
   font-family: var(--sl-font);

@@ -1,61 +1,73 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # SPDX-FileCopyrightText: 2026 Jesper Makes
-"""Tokigami's app icon set: the red pixel 時 seal. Run from anywhere: writes next to this file.
+"""Tokigami's app icon set: the frame mark. Run from anywhere: writes next to this file.
 
-Provenance (AGENTS.md rule 24): the seal is concept codex-02 (`../svg/codex-02-mark.svg`), drawn
-on 16 Dec 2026 by Codex (`codex exec`) for Jesper Makes from `../brief.md`, and picked by Jesper
-the same day. This script redraws it from the same rectangles; no font, no other source.
+The mark is one frame of film: a red square with sprocket holes along its top and bottom edges
+and its top-right corner folded down onto it, the flap lighter, the crease lit. Drawn on 21 Dec
+2026 by an AI coding agent for Jesper Makes from his feedback on side-by-side options, and picked
+by Jesper the same day (`docs/tokigami/look-less-japanese-2026-12-20.md`). No font, no other
+source. The same geometry draws the mark in the app (`crates/ui-egui/src/hyprcut_fold_look.rs`,
+`frame_mark`).
 
-The seal is a 56 unit square (4 to 60 on the SVG's 64 grid). The icon keeps the SVG's own
-transparent margin; the kanji is cut out in granite (`../editor.py`), not left transparent, so
-it reads on a light launcher as well as a dark one. The same rectangles draw the seal in the
-app (`crates/ui-egui/src/hyprcut_brand.rs`, `paint_mark`).
+The frame is a 56 unit square (4 to 60 on a 64 grid). The holes are cut in granite, not left
+transparent, so the mark reads on a light launcher as well as a dark one; the folded-away corner
+is transparent.
 """
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 RED, GRANITE = "#ff5a3c", "#1d2129"
-SEAL = (4, 4, 60, 60)
-INK = [(8, 12, 28, 52), (40, 8, 46, 30), (32, 14, 54, 20), (30, 24, 56, 30),
-       (46, 32, 52, 56), (30, 36, 56, 42), (40, 50, 52, 56), (32, 44, 38, 50)]
-WINDOWS = [(14, 18, 22, 29), (14, 35, 22, 46)]
+FLAP, UNDER, LIT = "#ff8b77", "#993624", "#ffcec4"  # the red toward white .30, black .40, white .70
 SIZES = (16, 22, 32, 48, 64, 128, 256, 512, 1024)
 
+S0, S1 = 4.0, 60.0  # the square
+FOLD = 24.0  # how far the corner folds (0.42 of the side, as in the app at rest)
+A, B, TIP = (S1 - FOLD, S0), (S1, S0 + FOLD), (S1 - FOLD, S0 + FOLD)
+SHEET = [(S0, S0), A, B, (S1, S1), (S0, S1)]
+SH = 2.8  # the flap's shadow offset
+SHADOW = [(A[0], A[1] + SH), (B[0] - SH, B[1]), (TIP[0] - SH * 0.6, TIP[1] + SH * 0.6)]
+FLAP_TRI = [A, B, TIP]
+CREASE = 2.2  # the lit crease: a band along the fold, inside the flap
+CREASE_BAND = [A, B, (B[0] - CREASE, B[1]), (A[0], A[1] + CREASE)]
+HOLE = 4.0
+HOLE_X = [11.0, 21.5, 32.0, 42.5, 53.0]  # centres
+HOLES = [(x - HOLE / 2, S1 - 4.0 - HOLE, x + HOLE / 2, S1 - 4.0) for x in HOLE_X]
+HOLES += [(x - HOLE / 2, S0 + 4.0, x + HOLE / 2, S0 + 4.0 + HOLE) for x in HOLE_X if x + HOLE / 2 < A[0] - HOLE / 2]
 
-def draw(k):
-    """The icon at 64*k pixels, every edge on a whole pixel."""
-    im = Image.new("RGBA", (64 * k, 64 * k), (0, 0, 0, 0))
+
+def draw(px):
+    """The icon at `px` pixels: drawn 8x larger and scaled down, so the diagonals are smooth."""
+    k = px * 8 / 64
+    im = Image.new("RGBA", (px * 8, px * 8), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    box = lambda r: (r[0] * k, r[1] * k, r[2] * k - 1, r[3] * k - 1)
-    d.rectangle(box(SEAL), fill=RED)
-    for r in INK:
-        d.rectangle(box(r), fill=GRANITE)
-    for r in WINDOWS:
-        d.rectangle(box(r), fill=RED)
-    return im
+    sc = lambda pts: [(x * k, y * k) for x, y in pts]
+    d.polygon(sc(SHEET), fill=RED)
+    for x0, y0, x1, y1 in HOLES:
+        d.rectangle((x0 * k, y0 * k, x1 * k - 1, y1 * k - 1), fill=GRANITE)
+    d.polygon(sc(SHADOW), fill=UNDER)
+    d.polygon(sc(FLAP_TRI), fill=FLAP)
+    d.polygon(sc(CREASE_BAND), fill=LIT)
+    return im.resize((px, px), Image.LANCZOS)
 
 
-def png(size):
-    if size % 64 == 0:
-        return draw(size // 64)
-    return draw(32).resize((size, size), Image.LANCZOS)
+def pts(p):
+    return " ".join(f"{x:g},{y:g}" for x, y in p)
 
 
-def path(rects):
-    return "".join(f"M{x0} {y0}H{x1}V{y1}H{x0}z" for x0, y0, x1, y1 in rects)
-
-
+HOLE_PATH = "".join(f"M{x0:g} {y0:g}H{x1:g}V{y1:g}H{x0:g}z" for x0, y0, x1, y1 in HOLES)
 APP = f'''<?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0
      SPDX-FileCopyrightText: 2026 Jesper Makes
-     Tokigami app icon: the red pixel 時 seal (concept codex-02, by Codex for Jesper Makes,
-     16 Dec 2026), kanji in granite. Made by make_icons.py. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64" shape-rendering="crispEdges">
-  <path fill="{RED}" d="{path([SEAL])}"/>
-  <path fill="{GRANITE}" d="{path(INK)}"/>
-  <path fill="{RED}" d="{path(WINDOWS)}"/>
+     Tokigami app icon: the frame mark, one frame of film with its corner folded (Jesper Makes,
+     21 Dec 2026). Made by make_icons.py. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64">
+  <polygon fill="{RED}" points="{pts(SHEET)}"/>
+  <path fill="{GRANITE}" d="{HOLE_PATH}"/>
+  <polygon fill="{UNDER}" points="{pts(SHADOW)}"/>
+  <polygon fill="{FLAP}" points="{pts(FLAP_TRI)}"/>
+  <polygon fill="{LIT}" points="{pts(CREASE_BAND)}"/>
 </svg>
 '''
 
@@ -64,20 +76,4 @@ if __name__ == "__main__":
     out = HERE / "png"
     out.mkdir(exist_ok=True)
     for s in SIZES:
-        png(s).save(out / f"{s}-apps-tokigami.png")
-    # preview: each size at 1:1 on granite and on a light launcher, the small ones blown up 8x
-    prev = Image.new("RGBA", (1260, 1000), GRANITE)
-    light = Image.new("RGBA", (1260, 280), "#e4e0d6")
-    prev.paste(light, (0, 720))
-    x = 20
-    for s in SIZES[:-1]:
-        im = png(s)
-        prev.alpha_composite(im, (x, 20))
-        if s <= 256:
-            prev.alpha_composite(im, (x, 730))
-        x += s + 20
-    x = 20
-    for s in (16, 22, 32):
-        prev.alpha_composite(png(s).resize((s * 8, s * 8), Image.NEAREST), (x, 440))
-        x += s * 8 + 40
-    prev.save(HERE / "preview.png")
+        draw(s).save(out / f"{s}-apps-tokigami.png")

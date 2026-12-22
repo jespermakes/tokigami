@@ -301,7 +301,7 @@ panels with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>.</kbd> and <kbd>Ctrl</kbd>+<k
 | What | Key | Where |
 |---|---|---|
 | Tokigami Look (View) | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> | anywhere |
-| Busy Seal (View) | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> | anywhere |
+| Busy Mark (View) | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> | anywhere |
 | Zoom In (View) | <kbd>=</kbd> | anywhere |
 | Zoom Out (View) | <kbd>-</kbd> | anywhere |
 | Zoom to Sequence (View) | <kbd>\</kbd> | anywhere |

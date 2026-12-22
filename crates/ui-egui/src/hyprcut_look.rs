@@ -1,6 +1,6 @@
-//! Tokigami's look (plan step 3, Jesper 16 Dec 2026): granite, warm paper text and the seal's
+//! Tokigami's look (plan step 3, Jesper 16 Dec 2026): granite, warm paper text and the mark's
 //! vermilion, on every page, whatever the Omarchy theme is. The other look follows the Omarchy
-//! theme as Hyprcut always did, with the seal still red.
+//! theme as Hyprcut always did, with the mark still red.
 //!
 //! - The switch: command `hyprcut.look` (`{"look":"tokigami"|"omarchy"}`, switches without it),
 //!   View ▸ Tokigami Look, Ctrl+Alt+Shift+T. Kept in `hyprcut-look` in the data folder (a local
@@ -25,9 +25,6 @@ use crate::state::Mode;
 pub const COMMAND: &str = filmcraft_engine::hyprcut_look::LOOK;
 /// The file in the data folder that keeps the look.
 const FILE: &str = filmcraft_engine::hyprcut_settings::LOOK;
-/// The tag line: 時を折る, "fold time".
-pub const TAG_JP: &str = "時を折る";
-pub const TAG: &str = "fold time";
 pub const OMARCHY_LINE: &str = "a video editor for Omarchy";
 pub const MADE_BY: &str = "tokigami.org";
 
@@ -134,78 +131,16 @@ pub fn spaced(painter: &egui::Painter, left_center: egui::Pos2, text: &str, font
     x - gap
 }
 
-/// 時を折る as a picture (`design/tokigami-logo/jp/make_tag.py`): width and height as two
-/// little-endian u16, then one coverage byte per pixel. The app carries it, so the tag line never
-/// needs a Japanese font on the machine (Jesper, 16 Dec 2026).
-const TAG_JP_ALPHA: &[u8] = include_bytes!("../../../design/tokigami-logo/jp/tag-jp.alpha");
-
-thread_local! {
-    static TAG_TEXTURE: std::cell::RefCell<Option<egui::TextureHandle>> = const { std::cell::RefCell::new(None) };
-}
-
-/// The picture's pixels: white, its coverage as alpha. `None` if the bytes do not add up.
-fn tag_image() -> Option<egui::ColorImage> {
-    let (head, body) = TAG_JP_ALPHA.split_at_checked(4)?;
-    let w = usize::from(u16::from_le_bytes([head[0], head[1]]));
-    let h = usize::from(u16::from_le_bytes([head[2], head[3]]));
-    (body.len() == w * h && w > 0).then(|| egui::ColorImage::new([w, h], body.iter().map(|&a| Color32::from_rgba_premultiplied(a, a, a, a)).collect()))
-}
-
-/// Draw 時を折る `height` points tall in `color`, left edge at `left_center`. Returns its width.
-pub fn paint_tag_jp(painter: &egui::Painter, left_center: egui::Pos2, height: f32, color: Color32) -> f32 {
-    let Some(tex) = TAG_TEXTURE.with(|t| {
-        t.borrow_mut()
-            .get_or_insert_with(|| painter.ctx().load_texture("tokigami-tag-jp", tag_image().unwrap_or_default(), egui::TextureOptions::LINEAR))
-            .clone()
-            .into()
-    }) else {
-        return 0.0;
-    };
-    let size = tex.size_vec2();
-    if size.y <= 0.0 {
-        return 0.0;
-    }
-    let w = size.x / size.y * height;
-    let r = Rect::from_min_size(pos2(left_center.x, left_center.y - height / 2.0), vec2(w, height));
-    painter.image(tex.id(), r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), color);
-    w
-}
-
-/// The width [`paint_tag_jp`] takes at `height`.
-pub fn tag_jp_width(height: f32) -> f32 {
-    match TAG_JP_ALPHA {
-        [a, b, c, d, ..] => f32::from(u16::from_le_bytes([*a, *b])) / f32::from(u16::from_le_bytes([*c, *d]).max(1)) * height,
-        _ => 0.0,
-    }
-}
-
 /// The width [`spaced`] takes.
 pub fn spaced_width(ctx: &egui::Context, text: &str, font: &FontId, gap: f32) -> f32 {
     let n = text.chars().count() as f32;
     ctx.fonts_mut(|f| text.chars().map(|c| f.layout_no_wrap(c.to_string(), font.clone(), Color32::WHITE).size().x).sum::<f32>()) + gap * (n - 1.0).max(0.0)
 }
 
-/// The top bar's start in the Tokigami look: the seal, TOKIGAMI and 時を折る fold time in
-/// vermilion. In the Omarchy look the seal and `tokigami` (`hyprcut_brand::topbar_mark`).
+/// The top bar's start in the Tokigami look: the mark and TOKIGAMI (`hyprcut_fold_look`). In
+/// the Omarchy look the mark and `tokigami` (`hyprcut_brand::topbar_mark`).
 pub fn topbar_start(ui: &mut egui::Ui) -> bool {
-    if !tokigami() {
-        return false;
-    }
-    let p = crate::hyprcut::palette();
-    let ctx = ui.ctx().clone();
-    let (seal, word_size, gap) = (22.0, 15.0, 5.0);
-    let word_w = spaced_width(&ctx, "TOKIGAMI", &bold(word_size), gap);
-    let jp = tag_jp_width(15.0);
-    let tag_w = spaced_width(&ctx, TAG, &mono(11.5), 1.5);
-    let width = 6.0 + seal + 14.0 + word_w + 18.0 + jp + 8.0 + tag_w + 14.0;
-    let (rect, _) = ui.allocate_exact_size(vec2(width, ui.available_height().max(seal)), egui::Sense::hover());
-    let painter = ui.painter();
-    let y = rect.center().y;
-    crate::hyprcut_busy::paint_mark(painter, pos2(rect.min.x + 6.0, y - seal / 2.0), seal);
-    let x = spaced(painter, pos2(rect.min.x + 6.0 + seal + 14.0, y), "TOKIGAMI", bold(word_size), p.text, gap);
-    let jw = paint_tag_jp(painter, pos2(x + 18.0, y), 15.0, p.accent);
-    spaced(painter, pos2(x + 18.0 + jw + 8.0, y), TAG, mono(11.5), p.accent, 1.5);
-    true
+    tokigami() && crate::hyprcut_fold_look::topbar_start(ui)
 }
 
 /// The top bar's end, before the workspace switcher: "a video editor for Omarchy", quiet, in
@@ -236,7 +171,6 @@ pub fn key_bar_badge(app: &FilmcraftApp) -> Option<&'static str> {
     if !tokigami() {
         return None;
     }
-    watch_saves(app);
     Some(match app.ui.mode {
         Mode::Edit if crate::hyprcut_record::on(app) => "RECORD",
         Mode::Edit if crate::hyprcut_color::on(app) => "COLOR",
@@ -246,72 +180,19 @@ pub fn key_bar_badge(app: &FilmcraftApp) -> Option<&'static str> {
     })
 }
 
-/// How long the seal stays stamped in the key bar after a save, in seconds.
-const STAMP_SECONDS: f64 = 1.8;
-
-thread_local! {
-    /// The film and its saved revision last frame, and when the seal was last stamped.
-    static SAVES: std::cell::Cell<(u64, u64, f64)> = const { std::cell::Cell::new((0, 0, f64::NEG_INFINITY)) };
-}
-
-/// Stamp the seal when the open film is saved: its saved revision moved while it stayed the
-/// same film. A film opened or made new is not a save. Memory only, no drive.
-fn watch_saves(app: &FilmcraftApp) {
-    let s = &app.session;
-    let film = s.path.as_deref().map_or(0, |p| p.bytes().fold(7u64, |a, b| a.wrapping_mul(31).wrapping_add(u64::from(b))));
-    let (last_film, last_saved, at) = SAVES.with(std::cell::Cell::get);
-    let now = app_time();
-    let saved = film == last_film && s.saved_revision != last_saved && !s.is_dirty() && film != 0;
-    SAVES.with(|c| c.set((film, s.saved_revision, if saved { now } else { at })));
-}
-
-fn app_time() -> f64 {
-    STARTED.with(|t| t.elapsed().as_secs_f64())
-}
-
-thread_local! {
-    static STARTED: std::time::Instant = std::time::Instant::now();
-}
-
-/// How far through its stamp the seal is: `None` when there is none to show.
-fn stamp_phase() -> Option<f64> {
-    let at = SAVES.with(std::cell::Cell::get).2;
-    let t = (app_time() - at) / STAMP_SECONDS;
-    (0.0..1.0).contains(&t).then_some(t)
-}
-
-/// Draw the badge at the start of the key bar as a small seal: the page's name cut into the
-/// vermilion, a thin inner border as a hanko has, and after a save the 時 stamped beside it.
+/// Draw the badge at the start of the key bar: the page's name cut into the vermilion, with a
+/// thin inner border.
 pub fn paint_badge(ui: &mut egui::Ui, badge: Option<&str>) {
     let Some(badge) = badge else { return };
     let p = crate::hyprcut::palette();
     let g = ui.painter().layout_no_wrap(badge.to_string(), bold(11.5), p.desk);
     let size = g.size() + vec2(18.0, 4.0);
-    let stamp = stamp_phase();
-    let extra = if stamp.is_some() { 96.0 } else { 0.0 };
-    let (rect, _) = ui.allocate_exact_size(vec2(size.x + 10.0 + extra, ui.available_height().max(size.y)), egui::Sense::hover());
+    let (rect, _) = ui.allocate_exact_size(vec2(size.x + 10.0, ui.available_height().max(size.y)), egui::Sense::hover());
     let r = Rect::from_center_size(pos2(rect.min.x + size.x / 2.0, rect.center().y), size);
     let painter = ui.painter();
     painter.rect_filled(r, 0.0, p.accent);
     painter.rect_stroke(r.shrink(2.0), 0.0, Stroke::new(1.0, p.desk.gamma_multiply(0.55)), egui::StrokeKind::Inside);
     painter.galley(r.min + vec2(9.0, 2.0), g, p.desk);
-    if let Some(t) = stamp {
-        // pressed down hard, then the ink fades: the 時 lands big and settles to its size
-        let t = t as f32;
-        let land = (1.0 - (t / 0.12).min(1.0)).powi(2);
-        let side = (size.y + 2.0) * (1.0 + 0.6 * land);
-        let fade = if t < 0.7 { 1.0 } else { 1.0 - (t - 0.7) / 0.3 };
-        let at = pos2(r.max.x + 10.0 + (size.y + 2.0) / 2.0 - side / 2.0, rect.center().y - side / 2.0);
-        crate::hyprcut_brand::paint_mark(painter, at, side);
-        painter.text(
-            pos2(r.max.x + 16.0 + size.y + 2.0, rect.center().y),
-            egui::Align2::LEFT_CENTER,
-            tl!("stamped"),
-            mono(12.0),
-            p.accent.gamma_multiply(fade),
-        );
-        ui.ctx().request_repaint();
-    }
 }
 
 /// The key bar's end: "tokigami.org" (no person's name: they are in About, Jesper 19 Dec 2026).
@@ -392,39 +273,7 @@ fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
     Color32::from_rgb(l(a.r(), b.r()), l(a.g(), b.g()), l(a.b(), b.b()))
 }
 
-/// Folded space: squares nested and turned a little each step, like paper folded in on itself,
-/// fading out from `center`; every ninth fold in vermilion. A few hundred line segments.
-pub fn folded_space(painter: &egui::Painter, center: egui::Pos2, outer: f32, inner: f32) {
-    let p = crate::hyprcut::palette();
-    let steps = 46;
-    // turning by `turn` while the square shrinks so its corners sit on the last one's sides
-    let turn = 0.06f32;
-    let shrink = 1.0 / (turn.cos() + turn.sin());
-    let mut half = outer;
-    let mut angle = 0.0f32;
-    for k in 0..steps {
-        if half < inner {
-            break;
-        }
-        let fade = 1.0 - k as f32 / steps as f32;
-        let vermilion = k % 9 == 4;
-        let base = if vermilion { p.accent } else { crate::hyprcut::palette().blue };
-        // faint at the rim, a little stronger toward the seal, so the mark sits in a vortex
-        let near = 1.0 - fade;
-        let color = base.gamma_multiply(if vermilion { 0.18 + 0.30 * near } else { 0.04 + 0.16 * near });
-        let (s, c) = angle.sin_cos();
-        let corner = |i: usize| {
-            let (x, y) = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)][i];
-            center + vec2((x * c - y * s) * half, (x * s + y * c) * half)
-        };
-        let pts: Vec<egui::Pos2> = (0..5).map(|i| corner(i % 4)).collect();
-        painter.add(egui::Shape::line(pts, Stroke::new(if vermilion { 1.4 } else { 1.0 }, color)));
-        half *= shrink;
-        angle += turn;
-    }
-}
-
-/// An empty viewer: 時を折る and a quiet line where there would be nothing. `true` when drawn.
+/// An empty viewer: three frames of film and a quiet line where there would be nothing. `true` when drawn.
 pub fn empty_viewer(ui: &mut egui::Ui, rect: Rect) -> bool {
     if !tokigami() || rect.width() < 160.0 || rect.height() < 90.0 {
         return false;
@@ -433,8 +282,7 @@ pub fn empty_viewer(ui: &mut egui::Ui, rect: Rect) -> bool {
     let painter = ui.painter_at(rect);
     let c = rect.center();
     let h = (rect.height() * 0.09).clamp(14.0, 26.0);
-    let w = tag_jp_width(h);
-    paint_tag_jp(&painter, pos2(c.x - w / 2.0, c.y - h * 0.6), h, p.accent.gamma_multiply(0.75));
+    crate::hyprcut_fold_look::empty_art(&painter, pos2(c.x, c.y - h * 0.9), (rect.width() * 0.3).clamp(120.0, 260.0));
     painter.text(pos2(c.x, c.y + h * 0.7), egui::Align2::CENTER_CENTER, tl!("nothing to fold yet. put a clip here."), mono(12.0), p.dim);
     true
 }
@@ -450,7 +298,7 @@ thread_local! {
 const PEOPLE_STEP: f32 = 22.0;
 
 /// Hook, `panels::about::show`: in the Tokigami look, About is a card (as
-/// `design/tokigami-logo/out/editor/about.png`): the seal, TOKIGAMI, the tag line, the people
+/// `design/tokigami-logo/out/editor/about.png`): the mark, TOKIGAMI, the tag line, the people
 /// (`hyprcut_people`), the version and the credit. Its "credits" button opens the framework's About with the
 /// contributors and models. `Some(open)` when the card drew; `None` leaves About to the framework.
 pub fn about_card(app: &mut FilmcraftApp, ui: &mut egui::Ui) -> Option<bool> {
@@ -463,7 +311,7 @@ pub fn about_card(app: &mut FilmcraftApp, ui: &mut egui::Ui) -> Option<bool> {
     let mut open = !crate::hyprcut_widgets::escape_closes(&ctx);
     let card = Rect::from_center_size(
         screen.center(),
-        vec2(560.0_f32.min(screen.width() - 40.0), (430.0 + crate::hyprcut_people::about_extra(PEOPLE_STEP)).min(screen.height() - 40.0)),
+        vec2(560.0_f32.min(screen.width() - 40.0), (454.0 + crate::hyprcut_people::about_extra(PEOPLE_STEP)).min(screen.height() - 40.0)),
     );
     egui::Area::new(egui::Id::unique("tokigami-about")).order(egui::Order::Foreground).fixed_pos(screen.min).show(&ctx, |ui| {
         let veil = ui.allocate_rect(screen, egui::Sense::click());
@@ -482,11 +330,10 @@ pub fn about_card(app: &mut FilmcraftApp, ui: &mut egui::Ui) -> Option<bool> {
         let w = spaced_width(&ctx, "TOKIGAMI", &word, gap);
         spaced(painter, pos2(cx - w / 2.0, y), "TOKIGAMI", word, p.text, gap);
         y += 38.0;
-        let tag_w = spaced_width(&ctx, TAG, &mono(14.0), 4.0);
-        let line = tag_jp_width(19.0) + 12.0 + tag_w;
-        paint_tag_jp(painter, pos2(cx - line / 2.0, y), 19.0, p.accent);
-        spaced(painter, pos2(cx - line / 2.0 + line - tag_w, y), TAG, mono(14.0), p.accent, 4.0);
+        crate::hyprcut_fold_look::tag_line(painter, cx, y, 14.0);
         y += 28.0;
+        painter.text(pos2(cx, y), egui::Align2::CENTER_CENTER, crate::hyprcut_fold_look::MEANING, mono(12.0), p.dim);
+        y += 24.0;
         painter.text(pos2(cx, y), egui::Align2::CENTER_CENTER, OMARCHY_LINE, mono(13.5), p.dim);
         y += 30.0;
         painter.line_segment([pos2(card.min.x + 50.0, y), pos2(card.max.x - 50.0, y)], Stroke::new(1.0, p.sel));

@@ -192,7 +192,7 @@ impl FilmcraftApp {
         crate::hyprcut_work::show(self, &ctx); // Hyprcut fork: the work card
         crate::hyprcut_live::show(self, &ctx); // Hyprcut fork: the agent at work strip (lab prototype, HYPRCUT_LIVE=on)
         crate::hyprcut_fix_card::show(self, &ctx); // Hyprcut fork: Fix the sound and Fix the colours, on the fix card
-        crate::hyprcut_busy::tick(self, &ctx); // Hyprcut fork: the busy seal
+        crate::hyprcut_busy::tick(self, &ctx); // Hyprcut fork: the busy mark
         crate::hyprcut_record::overlay(self, &ctx); // Hyprcut fork: the teleprompter, full screen
         // after the panels, so a Cancel pressed in this pass wins over a download finishing in it
         panels::speech_model::poll(self, &ctx);

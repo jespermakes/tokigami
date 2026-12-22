@@ -1,7 +1,7 @@
 //! The splash a film opens in (Tokigami plan step 4, Jesper Makes fork, 16 and 17 Dec 2026).
 //!
 //! While a film opens, a sheet of washi lies in the middle of the window, a card at most 760 by
-//! 500 (never the whole screen, Jesper 16 Dec 2026): the seal in its folded space (the busy seal
+//! 500 (never the whole screen, Jesper 16 Dec 2026): the mark on its film strip (the busy mark
 //! while it loads), TOKIGAMI, 時を折る fold time, and under them the whole load: what opens and how
 //! far, the counts (media, waveforms, thumbnails), the flavour line, the bar and the clock. It stays
 //! until the film is all in and then simply closes, in the next frame. One card for the whole open:
@@ -109,7 +109,7 @@ fn card(screen: Rect) -> Rect {
     Rect::from_center_size(screen.center(), size)
 }
 
-/// The splash itself on `r`: the seal in its folded space, the name, the tag line, and the whole
+/// The splash itself on `r`: the mark on its film strip, the name, the tag line, and the whole
 /// load under them.
 fn paint_sheet(p: &egui::Painter, r: Rect, view: &OpenView, now: f64) {
     let pal = crate::hyprcut::palette();
@@ -120,7 +120,7 @@ fn paint_sheet(p: &egui::Painter, r: Rect, view: &OpenView, now: f64) {
     let cx = r.center().x;
     let seal = (r.height() * 0.2).clamp(48.0, 112.0);
     let mid = pos2(cx, r.min.y + r.height() * 0.28);
-    crate::hyprcut_look::folded_space(p, mid, r.height().min(r.width()) * 0.40, seal * 0.72);
+    crate::hyprcut_fold_look::backdrop(p, r, mid, seal);
     let at = mid - vec2(seal / 2.0, seal / 2.0);
     if ready {
         crate::hyprcut_brand::paint_mark(p, at, seal); // at rest once the film is in
@@ -134,12 +134,7 @@ fn paint_sheet(p: &egui::Painter, r: Rect, view: &OpenView, now: f64) {
     let ww = crate::hyprcut_look::spaced_width(ctx, "TOKIGAMI", &word, gap);
     crate::hyprcut_look::spaced(p, pos2(cx - ww / 2.0, y), "TOKIGAMI", word, pal.text, gap);
     y += seal * 0.36;
-    let tag_font = FontId::monospace(14.0);
-    let jh = 20.0;
-    let tw = crate::hyprcut_look::spaced_width(ctx, crate::hyprcut_look::TAG, &tag_font, 5.0);
-    let line = crate::hyprcut_look::tag_jp_width(jh) + 14.0 + tw;
-    let jw = crate::hyprcut_look::paint_tag_jp(p, pos2(cx - line / 2.0, y), jh, pal.accent);
-    crate::hyprcut_look::spaced(p, pos2(cx - line / 2.0 + jw + 14.0, y), crate::hyprcut_look::TAG, tag_font, pal.accent, 5.0);
+    crate::hyprcut_fold_look::tag_line(p, cx, y, 14.0);
 
     // the load, at the foot of the sheet: what and how far, the counts, the flavour line, the bar
     let pad = 36.0;

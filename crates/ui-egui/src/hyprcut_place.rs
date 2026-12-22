@@ -32,7 +32,7 @@ pub fn apply_defaults(session: &mut Session) {
     }
     if let Some(dir) = session.prefs_path.as_ref().and_then(|p| p.parent()).map(Path::to_path_buf) {
         crate::hyprcut_look::load_from(&dir); // the Tokigami look or Omarchy's, as kept
-        crate::hyprcut_busy::load_from(&dir); // the busy seal, as kept
+        crate::hyprcut_busy::load_from(&dir); // the busy mark, as kept
         crate::hyprcut_record_tab::load_from(&dir); // the Record tab kept or following the film
         crate::hyprcut_start::load_from(&dir); // Start's steps folded or open
         apply_defaults_in(session, &dir);

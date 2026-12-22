@@ -911,7 +911,7 @@ fn route_command(
     } // Hyprcut fork: the timeline's colours
     if let Some(r) = crate::hyprcut_busy::command(app, id, &params) {
         return r;
-    } // Hyprcut fork: the busy seal
+    } // Hyprcut fork: the busy mark
     if let Some(r) = crate::hyprcut_fix_card::command(app, ctx, id, &params) {
         return r;
     } // Hyprcut fork: Fix the sound and Fix the colours, on the fix card

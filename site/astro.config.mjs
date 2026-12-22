@@ -20,7 +20,7 @@ export default defineConfig({
     starlight({
       title: 'tokigami',
       description: 'a video editor for Omarchy, made by Jesper Makes.',
-      logo: { src: './src/assets/seal.svg', alt: 'Tokigami' },
+      logo: { src: './src/assets/mark.svg', alt: 'Tokigami' },
       favicon: '/favicon.png',
       customCss: design.css,
       routeMiddleware: './src/routeData.ts',

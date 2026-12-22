@@ -1,10 +1,10 @@
 ---
 // The home page's top: the editor's own load screen, the sheet a film opens in
-// (crates/ui-egui/src/hyprcut_fold.rs, paint_sheet). A dark card with the seal's red round it, the
-// folded squares behind the seal, TOKIGAMI spaced out, 時を折る fold time, and at its foot the
+// (crates/ui-egui/src/hyprcut_fold.rs, paint_sheet). A dark card with the mark's red round it, the
+// film strip behind the mark, TOKIGAMI spaced out, FOLD TIME, and at its foot the
 // "load": what this is, one line of plain facts, one of Jesper's loading quips, and the red bar,
 // which fills once. Under it, install (v0.1.0, out on GitHub since 19 Dec 2026) and the manual.
-import Fold from './Fold.astro';
+import Strip from './Strip.astro';
 
 const PAGE_TITLE_ID = '_top';
 const { data } = Astro.locals.starlightRoute.entry;
@@ -27,11 +27,11 @@ const quips = [
 <section class="tk-hero not-content" aria-labelledby={PAGE_TITLE_ID}>
   <div class="tk-sheet">
     <div class="tk-mark">
-      <Fold class="tk-fold" />
-      <img class="tk-seal" src="/seal.svg" width="112" height="112" alt="" />
+      <Strip class="tk-strip" />
+      <img class="tk-logo" src="/mark.svg" width="112" height="112" alt="" />
     </div>
     <p class="tk-word" aria-label="Tokigami">TOKIGAMI</p>
-    <p class="tk-tag"><span lang="ja">時を折る</span> <span>fold time</span></p>
+    <p class="tk-tag">fold time</p>
 
     <div class="tk-load">
       <h1 id={PAGE_TITLE_ID} class="tk-h1">{tagline}</h1>
@@ -77,19 +77,20 @@ const quips = [
     place-items: center;
     height: clamp(9rem, 22vw, 13rem);
   }
-  .tk-fold {
+  .tk-mark :global(.tk-strip) {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: clamp(22rem, 62vw, 34rem);
+    /* twelve marks wide, so the mark fits the strip's middle frame; the card clips the rest */
+    width: calc(12 * clamp(4.5rem, 11vw, 7rem));
+    max-width: none;
     height: auto;
     transform: translate(-50%, -50%);
   }
-  .tk-seal {
+  .tk-logo {
     position: relative;
     width: clamp(4.5rem, 11vw, 7rem);
     height: auto;
-    image-rendering: pixelated;
   }
   .tk-word {
     position: relative;
@@ -104,16 +105,11 @@ const quips = [
   .tk-tag {
     position: relative;
     margin: 0.55rem 0 0;
+    text-transform: uppercase;
     color: var(--tg-accent);
     font-size: 0.9375rem;
     letter-spacing: 0.32em;
     padding-left: 0.32em;
-  }
-  .tk-tag [lang='ja'] {
-    font-family: 'Noto Serif CJK JP', 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
-    font-size: 1.15em;
-    letter-spacing: 0.08em;
-    margin-right: 0.5em;
   }
 
   .tk-load {

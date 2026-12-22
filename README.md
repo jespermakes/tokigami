@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="design/tokigami-logo/icons/png/256-apps-tokigami.png" width="128" height="128" alt="Tokigami: a red seal with the pixel character 時">
+  <img src="design/tokigami-logo/icons/png/256-apps-tokigami.png" width="128" height="128" alt="Tokigami: a red film frame with its corner folded">
 </p>
 
 <h1 align="center">Tokigami</h1>

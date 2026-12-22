@@ -1,7 +1,0 @@
-asset:        tag-jp.alpha
-title:        Tokigami tag: 時を折る as a coverage mask the app tints
-author:       Jesper Makes (made by design/tokigami-logo/jp/make_tag.py)
-source:       original work: a rasterised picture of four glyphs of Noto Serif CJK JP Regular (Google and Adobe); no font file is included
-license:      OFL-1.1 (the glyph shapes); MIT OR Apache-2.0 (the rest)
-added:        2026-12-21 by Claude (agent) for Jesper Makes
-notes:        The name and the seal are covered by TRADEMARKS.md, not by the code licences.

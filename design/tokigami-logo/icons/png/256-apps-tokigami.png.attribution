@@ -1,7 +1,8 @@
 asset:        256-apps-tokigami.png
-title:        Tokigami seal: the red pixel 時, app icon
-author:       Jesper Makes (concept codex-02, by Codex for Jesper Makes, 16 Dec 2026)
-source:       original work: drawn from a written brief that forbade copying any existing logo, redrawn from rectangles by design/tokigami-logo/icons/make_icons.py
+title:        Tokigami app icon: the frame mark
+author:       Jesper Makes
+source:       original work, drawn by design/tokigami-logo/icons/make_icons.py (no font, no other source)
 license:      MIT OR Apache-2.0
+license-file:
 added:        2026-12-21 by Claude (agent) for Jesper Makes
-notes:        The files are open source; the name and the seal as a mark are covered by TRADEMARKS.md.
+notes:        One frame of film with its corner folded; picked by Jesper Makes on 21 Dec 2026.

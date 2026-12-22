@@ -91,6 +91,7 @@ pub mod hyprcut_fit_lane;
 pub mod hyprcut_fit_wave;
 pub mod hyprcut_fix_card;
 pub mod hyprcut_fold;
+pub mod hyprcut_fold_look; // Hyprcut fork: the frame look (mark, strip, tag line, empty art)
 pub mod hyprcut_format;
 pub mod hyprcut_free_lane;
 pub mod hyprcut_header;

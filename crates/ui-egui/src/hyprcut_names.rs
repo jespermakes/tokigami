@@ -26,10 +26,10 @@ pub const CREDIT_LINES: [&str; 2] = ["a fork of FilmCraft (storytold/filmcraft)"
 /// The one credit, as About shows it. The licence wants it findable.
 pub const CREDIT: &str = "Tokigami is a fork of FilmCraft (storytold/filmcraft), MIT OR Apache-2.0";
 
-/// The window icon: the red seal (`design/tokigami-logo/icons/`), in place of FilmCraft's.
+/// The window icon: the frame mark (`design/tokigami-logo/icons/`), in place of FilmCraft's.
 pub const ICON_PNG: &[u8] = include_bytes!("../../../design/tokigami-logo/icons/png/256-apps-tokigami.png");
 
-/// The red seal as a vector, for About and the stock Import screen in place of the ArtCraft wordmark.
+/// The mark as a vector, for About and the stock Import screen in place of the ArtCraft wordmark.
 pub const SEAL_SVG: &[u8] = include_bytes!("../../../design/tokigami-logo/icons/tokigami-app.svg");
 
 const THEIRS: &str = filmcraft_time::hyprcut_app::UPSTREAM;

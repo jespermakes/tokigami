@@ -31,73 +31,19 @@ pub fn claim_data_dir(given: Option<&std::path::Path>) {
 
 // ------------------------------------------------------------------ wordmark
 
-/// The seal's red, fixed whatever the Omarchy theme is (Jesper, 16 Dec 2026: the red seal).
+/// The mark's red, fixed whatever the Omarchy theme is (Jesper, 16 Dec 2026: the red seal; kept
+/// for the frame mark, 21 Dec 2026).
 pub const SEAL_RED: Color32 = Color32::from_rgb(0xff, 0x5a, 0x3c);
 /// Text on a [`SEAL_RED`] fill: a near-black, since white on the seal red reads at only 3.1:1.
 pub const INK_ON_SEAL_RED: Color32 = Color32::from_rgb(0x1c, 0x12, 0x10);
 
-/// The seal's grid: the square of `design/tokigami-logo/svg/codex-02-mark.svg` (4 to 60 on its
-/// 64 grid), one cell per unit, so every edge of the kanji lands where the SVG puts it.
-pub(crate) const SEAL_CELLS: usize = 56;
-
-/// The pixel 時 cut out of the seal, as rectangles on the SVG's 64 grid `(x0, y0, x1, y1)`: the
-/// 日 frame (its two windows are [`SEAL_WINDOWS`]) and the strokes of 寺.
-pub(crate) const SEAL_INK: [(u8, u8, u8, u8); 8] =
-    [(8, 12, 28, 52), (40, 8, 46, 30), (32, 14, 54, 20), (30, 24, 56, 30), (46, 32, 52, 56), (30, 36, 56, 42), (40, 50, 52, 56), (32, 44, 38, 50)];
-/// The two windows of 日, which stay red.
-const SEAL_WINDOWS: [(u8, u8, u8, u8); 2] = [(14, 18, 22, 29), (14, 35, 22, 46)];
-
-/// Which cells of the seal are red: the square, less the kanji. Row by row, top first.
-pub(crate) fn seal_cells() -> [[bool; SEAL_CELLS]; SEAL_CELLS] {
-    let mut red = [[true; SEAL_CELLS]; SEAL_CELLS];
-    let mut set = |(x0, y0, x1, y1): (u8, u8, u8, u8), value: bool| {
-        let cell = |v: u8| usize::from(v.saturating_sub(4)).min(SEAL_CELLS);
-        for row in red.iter_mut().take(cell(y1)).skip(cell(y0)) {
-            for c in row.iter_mut().take(cell(x1)).skip(cell(x0)) {
-                *c = value;
-            }
-        }
-    };
-    for r in SEAL_INK {
-        set(r, false);
-    }
-    for r in SEAL_WINDOWS {
-        set(r, true);
-    }
-    red
-}
-
-/// Draw the Tokigami mark, the red pixel 時 seal (`design/tokigami-logo/svg/codex-02-mark.svg`),
-/// `side` points square with its top left at `min`. The kanji is cut out: what is behind shows
-/// through, on any theme. One mesh, so no seams between the cells.
+/// Draw the Tokigami mark, one frame of film with its corner folded
+/// ([`crate::hyprcut_fold_look`]), `side` points square with its top left at `min`.
 pub fn paint_mark(painter: &egui::Painter, min: Pos2, side: f32) {
-    paint_mark_shaded(painter, min, side, |_, _| SEAL_RED);
+    crate::hyprcut_fold_look::paint_mark(painter, min, side, None);
 }
 
-/// The seal with each red cell's colour from `shade(column, row)`. One mesh, cells of one colour
-/// side by side drawn as one rect, so no seams.
-fn paint_mark_shaded(painter: &egui::Painter, min: Pos2, side: f32, shade: impl Fn(usize, usize) -> Color32) {
-    let u = side / SEAL_CELLS as f32;
-    let mut mesh = egui::Mesh::default();
-    for (y, row) in seal_cells().iter().enumerate() {
-        let mut x = 0;
-        while x < SEAL_CELLS {
-            if !row[x] {
-                x += 1;
-                continue;
-            }
-            let (from, colour) = (x, shade(x, y));
-            while x < SEAL_CELLS && row[x] && shade(x, y) == colour {
-                x += 1;
-            }
-            let r = Rect::from_min_max(pos2(min.x + from as f32 * u, min.y + y as f32 * u), pos2(min.x + x as f32 * u, min.y + (y + 1) as f32 * u));
-            mesh.add_colored_rect(r, colour);
-        }
-    }
-    painter.add(egui::Shape::mesh(mesh));
-}
-
-/// Draw the seal and then `tokigami` in JetBrains Mono, `height` points tall, left edge at
+/// Draw the mark and then `tokigami` in JetBrains Mono, `height` points tall, left edge at
 /// `left_center` (vertically centred). Returns the drawn rect.
 pub fn paint_wordmark(painter: &egui::Painter, left_center: Pos2, height: f32) -> Rect {
     let p = crate::hyprcut::palette();
@@ -126,7 +72,7 @@ pub fn wordmark_width(ctx: &egui::Context, height: f32) -> f32 {
 /// Top bar hook: the wordmark first in the bar's start row (the bar lays its items out left to
 /// right since the 16 Dec merge). With the skin off it draws nothing and takes no room.
 pub fn topbar_mark(ui: &mut egui::Ui) {
-    if !crate::hyprcut::enabled() || crate::hyprcut_look::topbar_start(ui) {
+    if !crate::hyprcut::enabled() || crate::hyprcut_look::topbar_start(ui) || crate::hyprcut_fold_look::topbar_start(ui) {
         return;
     }
     const H: f32 = 15.0;
@@ -503,7 +449,7 @@ enum Shown {
     Ready(String),
 }
 
-/// True while a film opens or loads (the busy seal moves), until its ready line.
+/// True while a film opens or loads (the busy mark moves), until its ready line.
 pub fn loading() -> bool {
     with(|t| t.load.as_ref().is_some_and(|l| l.done.is_none()))
 }
@@ -657,7 +603,7 @@ const QUIPS: [&str; 51] = [
 ];
 
 /// The Tokigami look's lines (16 Dec 2026): the same dry register, about folding time, creases,
-/// paper, the seal and clocks. Jesper's own [`QUIPS`] stay for the Follow Omarchy look.
+/// paper, film frames and clocks. Jesper's own [`QUIPS`] stay for the Follow Omarchy look.
 const FOLD_QUIPS: [&str; 51] = [
     "folding time. locally. no paper left the house.",
     "{clips} clips. that is a lot of paper.",
@@ -668,8 +614,8 @@ const FOLD_QUIPS: [&str; 51] = [
     "pressing the hours flat under something heavy.",
     "counting pleats. losing count. starting over.",
     "time is paper. paper tears. we are being careful.",
-    "inking the seal. it only goes on straight once.",
-    "the seal is red. the ink was on offer.",
+    "threading the film. it only goes in straight once.",
+    "one frame is red. the others are waiting their turn.",
     "lining up the edges so the cuts meet.",
     "folding the boring part under. it is still there.",
     "a crane takes a thousand folds. a film takes more.",
@@ -947,18 +893,6 @@ mod tests {
         let (text, frac) = opening_text(&p);
         assert_eq!(text, "finding media 251/502");
         assert!(frac.is_some_and(|f| f > 0.4 && f < 0.6));
-    }
-
-    #[test]
-    fn the_seal_is_red_around_a_cut_out_kanji() {
-        let cells = seal_cells();
-        let red = cells.iter().flatten().filter(|c| **c).count();
-        assert!(red > SEAL_CELLS * SEAL_CELLS / 2 && red < SEAL_CELLS * SEAL_CELLS, "mostly red, with the kanji cut out: {red}");
-        // the margin around the kanji is red on every side
-        assert!(cells[0].iter().all(|c| *c) && cells[SEAL_CELLS - 1].iter().all(|c| *c));
-        assert!(cells.iter().all(|row| row[0] && row[SEAL_CELLS - 1]));
-        // inside 日: its frame is cut out and its windows stay red
-        assert!(!cells[8][4] && cells[16][12] && !cells[32][4] && cells[36][12]);
     }
 
     #[test]

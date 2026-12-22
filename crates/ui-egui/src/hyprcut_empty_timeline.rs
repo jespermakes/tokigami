@@ -47,6 +47,12 @@ pub(crate) fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) -> bool {
     }
     let film = film(app);
     let sequences = sequences(app);
+    // the fold-time look trial: a folded strip or a crease above the notice
+    let room = ui.available_rect_before_wrap();
+    if room.height() > 150.0 {
+        let painter = ui.painter_at(room);
+        crate::hyprcut_fold_look::empty_art(&painter, egui::pos2(room.center().x, room.min.y + room.height() * 0.3), (room.width() * 0.22).clamp(120.0, 240.0));
+    }
     // the buttons' closures run when the notice shows, after the loop: a cell they can all share
     let open = std::cell::Cell::new(None);
     {

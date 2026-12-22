@@ -4638,7 +4638,7 @@ fn build() -> Vec<CommandSpec> {
     v.extend(crate::hyprcut_look::commands()); // Hyprcut fork: the Tokigami look switch
     v.extend(crate::hyprcut_tl_colours::commands()); // Hyprcut fork: timeline schemes and audio colours
     v.extend(crate::hyprcut_status::commands()); // Hyprcut fork: how the editor stands, for the bar plugin
-    v.extend(crate::hyprcut_busy::commands()); // Hyprcut fork: the busy seal
+    v.extend(crate::hyprcut_busy::commands()); // Hyprcut fork: the busy mark
     v.extend(crate::hyprcut_workflow::commands()); // Hyprcut fork: the making of a film, on Start
     v.extend(crate::hyprcut_start::commands()); // Hyprcut fork: Start folds its steps, opens Premiere
     v.extend(crate::hyprcut_import_window::commands()); // Hyprcut fork: the quick import window's choices

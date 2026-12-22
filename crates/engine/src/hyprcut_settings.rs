@@ -53,7 +53,7 @@ pub const LOOK: &str = "tokigami-look";
 pub const TIMELINE: &str = "tokigami-timeline";
 /// Whether the Record tab shows.
 pub const RECORD_TAB: &str = "tokigami-record-tab";
-/// The busy seal's setting.
+/// The busy mark's setting (the file keeps the seal's name).
 pub const BUSY_SEAL: &str = "tokigami-busy-seal";
 /// Start's steps, open or folded.
 pub const START_STEPS: &str = "tokigami-start-steps";
