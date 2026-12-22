@@ -180,24 +180,68 @@ same PR, ending with the PR number.
 
 | Check | Run it yourself first |
 |---|---|
-| fmt | `cargo fmt --check` |
+| fmt | `cargo fmt --check` and `cargo xtask layers` |
 | clippy | `cargo clippy -p <crate> --all-targets -- -D warnings` |
 | tests | `cargo nextest run -p <crate> --no-fail-fast` (or `cargo test -p <crate>`) |
 | leak guard | `scripts/leak-guard.sh` (also installs as a pre-push hook: `scripts/leak-guard.sh --install`) |
-| workflows | only `tokigami-*` files under `.github/workflows/` |
+| workflows | `python3 scripts/ci_workflow_policy.py`, `shellcheck -S warning scripts/*.sh`, `actionlint` |
 
-CI runs fmt, clippy and the tests for the crates your change reaches and what depends on them.
-On a PR, clippy and the tests build on Linux x86_64; Linux aarch64 builds after the merge, on the
-push to `next`, because people run Tokigami on ARM machines, Apple Silicon Macs with Linux among
-them. A draft PR gets only the cheap checks (fmt, leak guard, workflows); clippy and the tests
-build when you mark it ready for review. A newer push cancels the older run on the same branch.
-CI time is limited, so run the checks for your crates locally before you push, and keep a PR a
-draft until it is ready.
+`scripts/ci_local.sh` runs all of them at once for your branch, the way CI does.
+
+CI runs fmt, clippy and the tests for the crates your change reaches and what depends on them;
+a push to `next` or `main` checks the whole workspace and runs the doctests. Linux aarch64 builds
+on every push to `next` and `main`, on PRs into `main`, and on PRs into `next` that touch what can
+differ on ARM (the toolchain, `Cargo.lock`, `crates/platform`, build scripts, CI, and any Rust file
+that says `target_arch`, `target_feature`, `std::arch` or the like). On other PRs into `next` the
+aarch64 jobs show as skipped, not passed; a red aarch64 run on `next` opens an issue, and nothing
+else merges into `next` until a fix from a branch named `repair/...` is in.
+
+- **A draft PR** runs the cheap checks (fmt, leak guard, workflows). Its clippy and test checks
+  are red on purpose: nothing was built. Mark it ready for review and a fresh run builds.
+- **A PR moved from `next` to `main`** has no result for main's two aarch64 checks, so it cannot
+  merge yet: close and reopen it, or push, and a run for `main` starts. On PRs into `next` those
+  two are named `clippy (aarch64, next)` and `test (aarch64, next)` for this reason.
+- **The budget job** refuses to build when this repository's CI already ran a lot today (several
+  runs at once, many heavy runs in the hour or the day, or many runs of any length; every re-run
+  counts). The build checks then go red with "the CI budget is spent": push again later. A third
+  attempt of the same run never builds. A maintainer can run the workflow by hand with
+  `budget_override` and says why in the PR.
+- **A newer push cancels the older run** on the same branch (`main` excepted). A push run compares
+  with the last commit its branch proved, so nothing a cancelled run did not prove is skipped. A
+  run you cancel by hand goes red at `fmt`: start it again.
+- **assets** and **licences** run when assets or dependencies change (`cargo xtask assets`,
+  `cargo deny check licenses` with `deny.toml`). They are not required yet.
+- When you edit a PR's title or body, `tokigami-pr-text` scans the new text.
+
+CI time is limited for everyone, so run the checks for your crates locally before you push, push
+once with your commits batched, and keep a PR a draft until it is ready.
 
 - Say in the PR what ran and what did not. Never report a check that did not run as passed.
 - Never delete, weaken, skip or `#[ignore]` a test to make a check pass.
 - Fix what a lint reports; do not silence it.
 - Docs-only PRs skip the tests.
+
+### Keeping CI within limits (both maintainers)
+
+GitHub can switch Actions off for a whole account after a burst of runs.
+The budget job is the repository's own brake for every way a run starts. On top of it:
+
+- Merge one PR into `next`, let its run on `next` finish, then merge the next one.
+- Never re-run a failed run before reading its log; at most one re-run per PR.
+- Mark a PR ready only when it is done; open at most a few PRs an hour.
+
+### When CI cannot run
+
+If Actions is off (an account block or an outage), `next` keeps moving on local checks and `main`
+waits:
+
+- **`next`:** the repository owner takes the required checks off `next`; pull requests only, no
+  force push and admins included all stay. Run `scripts/ci_local.sh` on the branch and paste its
+  record into the PR, with what did not run and which architecture it covers. A PR merges on that.
+- **`main`:** keeps all seven checks, so nothing is released while Actions is off.
+- **When Actions is back:** the checks go back on `next` (the same seven, but the aarch64 pair
+  under the names PRs into `next` report, see above), and a full run on `next` must be
+  green before it goes into `main`.
 
 ## What never goes into the repo
 
