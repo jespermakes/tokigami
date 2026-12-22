@@ -160,6 +160,13 @@ connected**. Click those words, or press `Ctrl+Shift+J`, and a small window walk
 3. **Ask your agent something about the open film.** The window closes by itself when the agent
    connects, and the status bar says **Agent connected**.
 
+If the panel says **agent can't connect**, agents are let in but Tokigami could not open the
+connection. The panel and the window say why and what to do. Most often another program has the
+port: set **Control Port** to 0 in **AI Integrations** and Tokigami picks a free one.
+
+If the panel says **no control door**, you have Tokigami v0.1.0. Its agent panel can't work in an
+installed copy, whatever you turn on. Update to a newer version, or build `next` from source.
+
 `tokigami-cli` is the small command line tool that comes with Tokigami (`~/.local/bin/tokigami-cli`;
 the window gives its full path when it isn't on your `PATH`). `tokigami-cli mcp` is how your agent
 talks to the open window. Through it the agent can list Tokigami's commands, run them (each one a

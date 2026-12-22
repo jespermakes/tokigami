@@ -216,7 +216,10 @@ fn software_h264_keeps_the_filmcraft_encoder_identification() {
     let first = String::from_utf8_lossy(&packets[0].data);
     let expected = format!("filmcraft-h264enc {}", env!("CARGO_PKG_VERSION"));
     assert!(first.contains(&format!("{expected} - clean-room H.264 encoder")), "FilmCraft identification missing from first access unit: {first:?}");
-    assert!(!first.contains("craft-h264enc 0.1.0 - clean-room H.264 encoder"), "shared crate default writer leaked into the FilmCraft bitstream");
+    // The shared crate's default identification is the tail of ours whenever the two versions are
+    // equal, so it only counts as leaked where it stands on its own, not after "film".
+    let shared = "craft-h264enc 0.1.0 - clean-room H.264 encoder";
+    assert!(first.match_indices(shared).all(|(i, _)| first[..i].ends_with("film")), "shared crate default writer leaked into the FilmCraft bitstream");
 }
 
 /// #2142: SDR gets its `colr` box as well (nclc in MOV, nclx in MP4), and no HDR metadata.
