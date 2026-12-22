@@ -23,3 +23,10 @@ threads-required = "num-test-threads"
 [[profile.default.overrides]]
 filter = "package(filmcraft-ui-egui) and binary(play_ahead)"
 threads-required = "num-test-threads"
+
+# The test has its own 120 s watchdog, but where a driver deadlocks (NVIDIA 580 on aarch64 Linux)
+# the process then never exits: the driver's exit handler spins on the stuck threads, and the run
+# waits behind it forever. Ended here it shows as a timeout with the watchdog's message.
+[[profile.default.overrides]]
+filter = "package(filmcraft-gpu) and test(=tests::many_threads_create_use_and_drop_devices_at_once)"
+slow-timeout = { period = "60s", terminate-after = 3, grace-period = "5s" }
