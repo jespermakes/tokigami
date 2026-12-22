@@ -97,7 +97,7 @@ pub fn note(ctx: &egui::Context, key: &'static str, title: &str, summary: &str, 
     ctx.request_repaint();
 }
 
-/// True while a job on the card still runs (the busy seal, `hyprcut_busy`).
+/// True while a job on the card still runs (the busy mark, `hyprcut_busy`).
 pub fn running() -> bool {
     WORK.lock().is_ok_and(|w| w.iter().any(|j| j.ended.is_none()))
 }
@@ -298,7 +298,7 @@ pub fn show(app: &mut FilmcraftApp, ctx: &egui::Context) {
             j.stopping = true;
         }
     }
-    // the seal moves while a job runs; a finished card only needs to go away on time
+    // the mark moves while a job runs; a finished card only needs to go away on time
     ctx.request_repaint_after(std::time::Duration::from_millis(if running { 40 } else { 500 }));
 }
 

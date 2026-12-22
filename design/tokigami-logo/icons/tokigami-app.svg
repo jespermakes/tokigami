@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0
      SPDX-FileCopyrightText: 2026 Jesper Makes
-     Tokigami app icon: the red pixel 時 seal (concept codex-02, by Codex for Jesper Makes,
-     16 Dec 2026), kanji in granite. Made by make_icons.py. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64" shape-rendering="crispEdges">
-  <path fill="#ff5a3c" d="M4 4H60V60H4z"/>
-  <path fill="#1d2129" d="M8 12H28V52H8zM40 8H46V30H40zM32 14H54V20H32zM30 24H56V30H30zM46 32H52V56H46zM30 36H56V42H30zM40 50H52V56H40zM32 44H38V50H32z"/>
-  <path fill="#ff5a3c" d="M14 18H22V29H14zM14 35H22V46H14z"/>
+     Tokigami app icon: the frame mark, one frame of film with its corner folded (Jesper Makes,
+     21 Dec 2026). Made by make_icons.py. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64">
+  <polygon fill="#ff5a3c" points="4,4 36,4 60,28 60,60 4,60"/>
+  <path fill="#1d2129" d="M9 52H13V56H9zM19.5 52H23.5V56H19.5zM30 52H34V56H30zM40.5 52H44.5V56H40.5zM51 52H55V56H51zM9 8H13V12H9zM19.5 8H23.5V12H19.5z"/>
+  <polygon fill="#993624" points="36,6.8 57.2,28 34.32,29.68"/>
+  <polygon fill="#ff8b77" points="36,4 60,28 36,28"/>
+  <polygon fill="#ffcec4" points="36,4 60,28 57.8,28 36,6.2"/>
 </svg>

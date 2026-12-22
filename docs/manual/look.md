@@ -1,12 +1,12 @@
 ---
 title: The look
-description: Tokigami's own look or your Omarchy theme, timeline colours, the busy seal, sizes and screen layouts.
+description: Tokigami's own look or your Omarchy theme, timeline colours, the busy mark, sizes and screen layouts.
 order: 80
 ---
 
 ## Two looks
 
-Tokigami starts in its own look: granite grey, warm paper text and the red 時 seal. The other look
+Tokigami starts in its own look: granite grey, warm paper text and the red mark, one frame of film with its corner folded. The other look
 follows your Omarchy theme.
 
 **View ▸ Tokigami Look** (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>) switches
@@ -17,7 +17,7 @@ is kept for next time.
 
 Following Omarchy, the editor reads the theme's colours and watches them: change the theme and the
 editor changes with it, no restart. Without an Omarchy theme it uses the colours of Omarchy's Ristretto theme. The
-seal stays red in both looks.
+mark stays red in both looks.
 
 ## Timeline colours
 
@@ -30,12 +30,12 @@ Sound tracks can each have their own colour: right-click a track header for **Tr
 track at once. More in
 [Timeline](/manual/timeline).
 
-## The busy seal
+## The busy mark
 
-While Tokigami works (a film opening, a one-click job, an export) the red seal in the top bar
-moves, and a small one rides beside the pointer. **View ▸ Busy Seal**
-(<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>) picks the next of its seven
-animations. It is there so you know the editor is busy and not stuck.
+While Tokigami works (a film opening, a one-click job, an export) the red mark in the top bar
+folds its corner in and out, and a small one rides beside the pointer. **View ▸ Busy Mark**
+(<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>) turns the pointer's mark on or
+off. It is there so you know the editor is busy and not stuck.
 
 ## Sizes
 

@@ -1,0 +1,42 @@
+---
+// The film strip behind the mark, as the load screen draws it (crates/ui-egui/src/hyprcut_fold_look.rs,
+// backdrop): a strip across the card, its frames lined up so one frame sits where the mark is, so
+// the mark is the strip's one red frame. The other frames fade toward the edges. Same numbers as
+// the app (the mark is 100 units), drawn as SVG so it is sharp at any size. Decoration only.
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+
+const mark = 100;
+const fw = mark * 1.25; // one frame and its gap
+const h = mark * 1.22;
+const half = 600; // the strip runs 6 marks each way; the card clips it
+const n = Math.ceil(half / fw);
+const hole = mark * 0.075;
+const frames: { x: number; a: number }[] = [];
+const holes: { x: number; y: number }[] = [];
+for (let k = -n; k <= n; k++) {
+  const cx = k * fw;
+  const a = 1 - Math.min(Math.abs(k) / n, 1) * 0.8;
+  if (k !== 0) frames.push({ x: cx - mark / 2, a: 0.16 * a });
+  for (let i = 0; i < 4; i++) {
+    const x = cx - fw / 2 + (fw * (i + 0.5)) / 4 - hole / 2;
+    for (const y of [-h / 2 + (h - mark) * 0.25, h / 2 - (h - mark) * 0.25]) holes.push({ x, y: y - hole / 2 });
+  }
+}
+---
+
+<svg class={cls} viewBox={`${-half} ${-h / 2 - 1} ${2 * half} ${h + 2}`} aria-hidden="true" focusable="false">
+  <rect x={-half} y={-h / 2} width={2 * half} height={h} fill="var(--tg-text)" fill-opacity="0.08" />
+  <line x1={-half} y1={-h / 2} x2={half} y2={-h / 2} stroke="var(--tg-text)" stroke-opacity="0.2" vector-effect="non-scaling-stroke" />
+  <line x1={-half} y1={h / 2} x2={half} y2={h / 2} stroke="var(--tg-text)" stroke-opacity="0.2" vector-effect="non-scaling-stroke" />
+  {
+    frames.map((f) => (
+      <rect x={f.x} y={-mark / 2} width={mark} height={mark} fill="none" stroke="var(--tg-text)" stroke-opacity={f.a.toFixed(3)} vector-effect="non-scaling-stroke" />
+    ))
+  }
+  {holes.map((o) => <rect x={o.x.toFixed(2)} y={o.y.toFixed(2)} width={hole} height={hole} rx="1" fill="var(--tg-desk)" fill-opacity="0.9" />)}
+  <circle r={mark * 1.1} fill="var(--tg-accent)" fill-opacity="0.04" />
+  <circle r={mark * 0.8} fill="var(--tg-accent)" fill-opacity="0.07" />
+</svg>

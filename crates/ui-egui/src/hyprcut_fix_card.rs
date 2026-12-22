@@ -6,7 +6,7 @@
 //! One card, three moments:
 //! 1. **Before**: the choices, each a plain sentence he can switch on or off, and the button that
 //!    runs it, which has the keyboard: Enter runs, Escape closes, Tab walks the choices.
-//! 2. **While it works**: the steps, the one it is on with the busy seal beside it and a line on how
+//! 2. **While it works**: the steps, the one it is on with the busy mark beside it and a line on how
 //!    far, the done ones ticked; a bar, the clock and about how long is left; Stop (or Escape).
 //! 3. **When it is done**: the card simply closes (no fold-away, Jesper hated it) and one line says
 //!    what changed, on the work card corner (`hyprcut_work::note`) and the status line.
@@ -26,12 +26,12 @@ use crate::FilmcraftApp;
 pub const WIDTH: f32 = 640.0;
 const SEAL: f32 = 56.0;
 
-/// Tools working now, for the busy seal (`hyprcut_busy`).
+/// Tools working now, for the busy mark (`hyprcut_busy`).
 static WORKING: AtomicUsize = AtomicUsize::new(0);
 /// What the live region last said, per card, so a step is heard once.
 static SAID: Mutex<Vec<(&'static str, String)>> = Mutex::new(Vec::new());
 
-/// True while a fix runs (the busy seal moves).
+/// True while a fix runs (the busy mark moves).
 pub fn running() -> bool {
     WORKING.load(Ordering::Relaxed) > 0
 }
@@ -177,7 +177,7 @@ pub fn buttons(app: &mut FilmcraftApp, ui: &mut egui::Ui, main: Option<(&str, &s
     out
 }
 
-/// The work: each step on its own line (ticked, the busy seal beside the one it is on, dim to do),
+/// The work: each step on its own line (ticked, the busy mark beside the one it is on, dim to do),
 /// `line` under the step it is on, then the bar and `time`. Painted with labels, so a screen reader
 /// reads them in order; the step it is on is also said once in a live region.
 pub fn steps(ctx: &egui::Context, ui: &mut egui::Ui, key: &'static str, steps: &[Step], line: &str, fraction: Option<f32>, time: &str) {

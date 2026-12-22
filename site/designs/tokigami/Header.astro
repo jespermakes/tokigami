@@ -1,6 +1,5 @@
 ---
-// The top line: the way the editor's own top left reads, the seal, TOKIGAMI spaced out
-// and 時を折る fold time in red, then three plain links and the search. No workspaces, no status
+// The top line: the way the editor's own top left reads, the mark and TOKIGAMI spaced out, then three plain links and the search. No workspaces, no status
 // modules: Jesper found the desktop-bar look wrong for a website.
 import Search from '@astrojs/starlight/components/Search.astro';
 
@@ -15,9 +14,8 @@ const isOn = (l: (typeof links)[number]) => l.match.some((m) => path === m || pa
 
 <div class="tg-top">
   <a class="tg-name" href="/" aria-label="Tokigami, home">
-    <img src="/seal.svg" width="22" height="22" alt="" />
+    <img src="/mark.svg" width="22" height="22" alt="" />
     <span class="tg-word" aria-hidden="true">TOKIGAMI</span>
-    <span class="tg-tag" aria-hidden="true"><span lang="ja">時を折る</span> fold time</span>
   </a>
   <nav class="tg-links" aria-label="Main">
     {
@@ -50,21 +48,10 @@ const isOn = (l: (typeof links)[number]) => l.match.some((m) => path === m || pa
   .tg-name img {
     width: 22px;
     height: 22px;
-    image-rendering: pixelated;
   }
   .tg-word {
     font-weight: 600;
     letter-spacing: 0.45em;
-  }
-  .tg-tag {
-    color: var(--tg-accent);
-    letter-spacing: 0.12em;
-    white-space: nowrap;
-  }
-  .tg-tag [lang='ja'] {
-    font-family: 'Noto Serif CJK JP', 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
-    letter-spacing: 0;
-    margin-right: 0.35em;
   }
   .tg-links {
     display: flex;
@@ -85,12 +72,7 @@ const isOn = (l: (typeof links)[number]) => l.match.some((m) => path === m || pa
     border-bottom-color: var(--tg-accent);
   }
 
-  @media (max-width: 62rem) {
-    .tg-tag {
-      display: none;
-    }
-  }
-  /* Phone: the seal and the name, the search; the sidebar menu has the rest. */
+  /* Phone: the mark and the name, the search; the sidebar menu has the rest. */
   @media (max-width: 49.99rem) {
     .tg-links {
       display: none;
