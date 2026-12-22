@@ -680,7 +680,10 @@ fn resolve_with(family: &str, style: &str, scanned: bool, scan: impl FnOnce()) -
 }
 
 fn resolve_in(family: &str, style: &str) -> Option<(Resolved, bool)> {
-    let faces = all_faces();
+    resolve_among(&all_faces(), family, style)
+}
+
+fn resolve_among(faces: &[Arc<Face>], family: &str, style: &str) -> Option<(Resolved, bool)> {
     let fam: Vec<&Arc<Face>> = faces.iter().filter(|f| f.info.family.eq_ignore_ascii_case(family)).collect();
     if fam.is_empty() {
         return None;
@@ -754,12 +757,15 @@ mod tests {
         let b = resolve("inter", "bold");
         assert_eq!(face(b.face).info.style, "Bold");
         assert!(!b.synth_bold);
+        // The synthesis checks look at the bundled faces only: a machine may have a real Noto Serif
+        // Bold Italic installed, and `resolve` rightly picks that one over a synthetic style.
+        let bundled: Vec<_> = all_faces().into_iter().filter(|f| f.info.origin == "bundled").collect();
         // Noto Serif has only Regular: Bold Italic is synthesised
-        let s = resolve("Noto Serif", "Bold Italic");
+        let (s, exact) = resolve_among(&bundled, "Noto Serif", "Bold Italic").expect("bundled Noto Serif");
         assert_eq!(face(s.face).info.family, "Noto Serif");
-        assert!(s.synth_bold && s.synth_italic);
+        assert!(!exact && s.synth_bold && s.synth_italic);
         // Inter Bold Italic: nearest is Italic (400) → synth bold
-        let bi = resolve("Inter", "Bold Italic");
+        let (bi, _) = resolve_among(&bundled, "Inter", "Bold Italic").expect("bundled Inter");
         assert!(face(bi.face).info.italic && bi.synth_bold && !bi.synth_italic);
     }
 
