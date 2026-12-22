@@ -13,6 +13,8 @@ same PR. The release PR gives that section its version; it opens the release's n
 - Premiere import brings titles with their words, place and size, and lists what did not come
   across (#10).
 - Connect an Agent window; the agent panel works on installed copies (#11).
+- Fix: when agents are let in but the connection cannot start (a taken port, an unwritable data
+  folder), Connect an Agent and the agent panel say why and what to do.
 - Hardware-decoded frames stay on the GPU, and the editor rests when idle (#9).
 - Dialog keys work for every user, without the accessibility tree (#6).
 - Fix: a film folder that cannot be read is no longer taken for an empty film folder (#12).

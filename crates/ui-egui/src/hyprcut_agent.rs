@@ -1243,6 +1243,8 @@ pub fn panel(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
     let panel = slot.get_or_insert_with(|| new_panel(app));
     let running = panel.running.load(Ordering::Relaxed);
     let port = reach(app).is_some().then_some(());
+    // let in, but the connection could not start: the panel says why
+    let failed = if port.is_none() { connect::problem(app) } else { None };
 
     // ---- the bar: robot, name, state
     let bar = Rect::from_min_size(rect.min, vec2(rect.width(), BAR_H));
@@ -1255,7 +1257,7 @@ pub fn panel(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
     let name = p.text(pos2(bar.min.x + 44.0, bar.center().y), Align2::LEFT_CENTER, tl!("agent"), Tokens::ui(15.0), pal.text);
     let chip_end = picker(app, ui, &p, panel, pos2(name.max.x + 6.0, bar.center().y), running);
     let (state, colour) = match (port, running) {
-        (None, _) => (connect::not_connected().to_string(), pal.warn),
+        (None, _) => (if failed.is_some() { connect::failed() } else { connect::not_connected() }.to_string(), pal.warn),
         (Some(_), true) => {
             let secs = panel.started.get_or_insert_with(std::time::Instant::now).elapsed().as_secs();
             (tlf!("working {clock}", clock = format!("{}:{:02}", secs / 60, secs % 60)), pal.accent)
@@ -1330,9 +1332,10 @@ pub fn panel(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
         let mut lui = ui.new_child(egui::UiBuilder::new().max_rect(log.shrink2(vec2(14.0, 10.0))).id_salt("hyprcut-agent-log"));
         egui::ScrollArea::vertical().auto_shrink([false, false]).stick_to_bottom(!panel.log.is_empty()).show(&mut lui, |ui| {
             if panel.log.is_empty() {
-                let hello = match port {
-                    Some(_) => tl!("Say what you want done to the open film, or start from one of these. A click puts it in the request line: send it as it is, or change it first."),
-                    None => tl!("No agent is connected yet. Tokigami lets agents in only when you say so: Connect an Agent… shows how, in a minute."),
+                let hello = match (port, &failed) {
+                    (Some(_), _) => tl!("Say what you want done to the open film, or start from one of these. A click puts it in the request line: send it as it is, or change it first.").to_string(),
+                    (None, Some(why)) => tlf!("Agents are let in, but the connection could not start. {why}", why),
+                    (None, None) => tl!("No agent is connected yet. Tokigami lets agents in only when you say so: Connect an Agent… shows how, in a minute.").to_string(),
                 };
                 ui.label(egui::RichText::new(hello).font(Tokens::ui(13.0)).color(pal.soft));
                 if port.is_none() {

@@ -22,6 +22,10 @@
 //! and says "Agent connected" in the status bar. Settings › AI Integrations shows step 2 too
 //! ([`settings_steps`]) until an agent has connected.
 //!
+//! Let in is not yet connected: the link can fail to start (its port is taken, its token file can't
+//! be written, there is no data folder). The window and the panel then say why and what to do
+//! ([`problem`]), instead of "Starting the connection…" for ever (22 Dec 2026).
+//!
 //! Hooks: `hyprcut_agent::show` draws the window ([`show`]); `hyprcut_agent::command` answers
 //! [`CONNECT`] ([`command`]); `app/control.rs` calls [`heard`] for each request;
 //! `panels/settings.rs` calls [`settings_steps`]. Automation ids: `agentConnect.turnOn`,
@@ -31,6 +35,7 @@
 use std::cell::Cell;
 use std::time::{Duration, Instant};
 
+use craft::automation::agents::LinkProblem;
 use filmcraft_engine::hyprcut_agents::{CONNECT, KNOWN, mcp_line};
 use filmcraft_engine::hyprcut_workflow::{MCP_NAME, sh_quote};
 use serde_json::{Value, json};
@@ -59,8 +64,52 @@ pub fn not_connected() -> &'static str {
     tl!("agent not connected")
 }
 
+/// The panel's state word while agents are let in but the connection could not start.
+pub fn failed() -> &'static str {
+    tl!("agent can't connect")
+}
+
+/// Why no agent can reach the window although agents are let in, and what to do about it; None
+/// while agents are not let in, the connection runs, or it is still starting.
+pub fn problem(app: &FilmcraftApp) -> Option<String> {
+    match door(app) {
+        Door::Failed(why) => Some(why),
+        _ => None,
+    }
+}
+
+/// A link problem in plain words, with what to do.
+fn problem_words(problem: &LinkProblem) -> String {
+    match problem {
+        LinkProblem::Listen { port, error } if *port != 0 => {
+            tlf!(
+                "Port {port} is in use by another program ({error}). In Settings › AI Integrations set Control Port to 0, and Tokigami picks a free one.",
+                port,
+                error
+            )
+        }
+        LinkProblem::PortOutOfRange(port) => {
+            tlf!("Control Port {port} is not a port. In Settings › AI Integrations set it to 0, and Tokigami picks a free one.", port)
+        }
+        LinkProblem::NotAllowed => tl!("Allow Agent Control is off in Tokigami's preferences file. Turn it on in Settings › AI Integrations.").to_string(),
+        LinkProblem::NoSettingsFolder => {
+            tl!("Tokigami has no data folder to keep the connection in (no home folder). Start it with --data-dir FOLDER.").to_string()
+        }
+        LinkProblem::TokenFile(error) | LinkProblem::TokenFileTimeout(error) => {
+            tlf!(
+                "Tokigami could not write the connection's key in its data folder: {error}. Check that you can write to that folder; Tokigami tries again by itself.",
+                error
+            )
+        }
+        other => crate::hyprcut_names::shown_owned(tlf!("{other} Tokigami tries again by itself.", other)),
+    }
+}
+
 /// The answer to a request sent while no agent can reach the window.
 pub fn not_connected_error(app: &FilmcraftApp) -> String {
+    if let Some(why) = problem(app) {
+        return tlf!("Agents are let in, but the connection could not start. {why}", why);
+    }
     let key = app.session.shortcuts.display(CONNECT).unwrap_or_default();
     tlf!("No agent is connected yet. Connect an Agent… ({key}) shows how; the window is open now.", key)
 }
@@ -118,6 +167,8 @@ enum Door {
     Cannot,
     /// Agents are let in; the link listens on this port (None while it starts).
     On(Option<u16>),
+    /// Agents are let in, but the link could not start: why, and what to do.
+    Failed(String),
     /// Agents are not let in yet.
     Off,
 }
@@ -136,7 +187,13 @@ fn door(app: &FilmcraftApp) -> Door {
     if app.agents.mcp_flag() && !app.agents.allowed(&app.session.prefs.integrations) {
         return Door::Launcher;
     }
-    if app.agents.allowed(&app.session.prefs.integrations) { Door::On(status.port) } else { Door::Off }
+    if !app.agents.allowed(&app.session.prefs.integrations) {
+        return Door::Off;
+    }
+    match (status.port, &status.problem) {
+        (None, Some(problem)) => Door::Failed(problem_words(problem)),
+        (port, _) => Door::On(port),
+    }
 }
 
 /// The command an agent runs to reach Tokigami, ready to paste: bare when it is on the PATH, else
@@ -175,6 +232,7 @@ fn state(app: &FilmcraftApp) -> Value {
         Door::Launcher => (false, None, "launcher"),
         Door::Cannot => (false, None, "cannot"),
         Door::On(port) => (true, *port, "settings"),
+        Door::Failed(_) => (true, None, "settings"),
         Door::Off => (false, None, "settings"),
     };
     let agents: Vec<Value> =
@@ -186,8 +244,14 @@ fn state(app: &FilmcraftApp) -> Value {
         "port": port,
         "connected": ever_heard(),
         "panelReady": super::reach(app).is_some(),
+        "problem": match &door {
+            Door::Failed(why) => Value::from(why.as_str()),
+            _ => Value::Null,
+        },
         "agents": agents,
-        "note": if on {
+        "note": if matches!(door, Door::Failed(_)) {
+            tl!("Agents are let in, but the connection could not start: problem says why and what to do.")
+        } else if on {
             tl!("Agents may use this window. An agent in a terminal needs Tokigami added once: the line for it is under agents.")
         } else {
             tl!("Agents are not let in yet. Only the person can turn that on: Turn On in this window, or Settings › AI Integrations.")
@@ -266,6 +330,10 @@ pub fn show(app: &mut FilmcraftApp, ctx: &egui::Context) {
                         None => tl!("On. Starting the connection…").to_string(),
                     };
                     ui.label(egui::RichText::new(format!("✓ {words}")).color(pal.text));
+                }
+                Door::Failed(why) => {
+                    ui.label(egui::RichText::new(tl!("On, but the connection could not start, so no agent can reach this window yet.")).color(pal.warn));
+                    ui.add(egui::Label::new(egui::RichText::new(why).color(pal.text)).wrap());
                 }
                 Door::Launch => {
                     ui.label(egui::RichText::new(format!("✓ {}", tl!("On. This Tokigami was started with its own agent connection: nothing to turn on."))).color(pal.text));
@@ -424,6 +492,40 @@ mod tests {
         app.synthetic_pass = false;
         turn_on(&mut app).unwrap();
         assert!(app.session.prefs.integrations.connect_agents, "the person's click lets agents in");
+    }
+
+    /// Agents let in, but the link's port is taken: the window's state, the panel's answer and the
+    /// command's answer all say why and what to do, instead of "starting" for ever (22 Dec 2026).
+    #[test]
+    fn a_connection_that_cannot_start_says_why() {
+        use craft::automation::agents::{AgentLink, AgentSwitch};
+        let taken = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let port = taken.local_addr().unwrap().port();
+        let dir = tempfile::tempdir().unwrap();
+        let ctx = egui::Context::default();
+        let mut app = FilmcraftApp::new(filmcraft_engine::Session::default(), &ctx);
+        app.agents = crate::agents::Agents::new(AgentLink::new(Some(dir.path().to_path_buf()), "Tokigami test"), AgentSwitch::fixed(false, true));
+        assert_eq!(door(&app), Door::Off);
+        assert_eq!(problem(&app), None, "not let in is not a failure");
+
+        app.session.prefs.integrations.connect_agents = true;
+        app.session.prefs.integrations.control_port = u32::from(port);
+        let settings = app.session.prefs.integrations.clone();
+        app.agents.sync(&settings, &ctx);
+        let why = problem(&app).expect("let in, nothing listens: the window says why");
+        assert!(why.contains(&port.to_string()), "it names the port: {why}");
+        let state = state(&app);
+        assert_eq!(state["agentsAllowed"], true, "{state}");
+        assert_eq!(state["panelReady"], false, "{state}");
+        assert_eq!(state["problem"], why.as_str(), "{state}");
+        assert!(not_connected_error(&app).contains(&why), "a request sent now gets the reason");
+
+        // a free port: the same switch connects, and nothing is reported
+        app.session.prefs.integrations.control_port = 0;
+        let settings = app.session.prefs.integrations.clone();
+        app.agents.sync(&settings, &ctx);
+        assert!(matches!(door(&app), Door::On(Some(_))), "{:?}", door(&app));
+        assert_eq!(problem(&app), None);
     }
 
     /// Edit › Preferences lists every page of the Settings window, AI Integrations among them: the
