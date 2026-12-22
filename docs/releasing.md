@@ -16,8 +16,14 @@ What goes into which kind of release (minor, patch, 1.0) is in
   `packaging/tokigami/check-version.sh` checks that everything else that names a version agrees
   with it; the workflow runs the same script and stops when it does not.
 - **Strict semver tags only:** `v0.2.0` or `v0.2.0-rc.1`. The workflow refuses anything else.
+  A candidate's tag sits on a commit whose version is already the final one (`0.2.0`): its archives
+  are named after the tag (`tokigami-0.2.0-rc.1-linux-x86_64.tar.gz`), the programs in them say
+  `tokigami 0.2.0`, and the release is a prerelease, so the plain install line does not pick it up.
 - **Releases come from `main`.** The workflow refuses a tag whose commit is not on `main`, or whose
-  checks are not green.
+  required checks are not green. Green is not enough by itself: CI passes a docs-only push without
+  building, so `scripts/release_gate.py` also looks for the run that really built and tested this
+  source, on the commit or on the nearest one before it from which only docs changed. When it finds
+  none, run `tokigami-ci` by hand on `main` (Actions, Run workflow) and wait for it.
 - **Jesper signs the tags** with his own key (`git tag -s`). Setting up that key is his job, not
   part of this checklist.
 
@@ -41,7 +47,8 @@ Copy it into the release PR's description and tick it off there. The examples us
    other PR: checks green, read by a second person when there is one.
 5. **Dry run.** After the merge, start the release workflow by hand on `main` (Actions, Run
    workflow: the `workflow_dispatch` trigger). It builds both archives and runs every check, but
-   makes no release. Do not tag before this run is green.
+   makes no release. Read its warnings too: what the release gate only warns about here stops a
+   tag. Do not tag before this run is green and has none.
 6. **Release candidate for the test machines.** Tag the merge commit on `main` as a prerelease and
    push the tag:
 
@@ -75,7 +82,8 @@ Copy it into the release PR's description and tick it off there. The examples us
    unpack the downloaded archive and run `bin/tokigami` from it: `--version` says `tokigami 0.2.0`; open
    a film, play it, cut, save, reopen. The install path itself was tried on the candidate, built
    from the same commit.
-10. **Publish** the draft. The README's install line now gives users this release. Run the install
+10. **Publish** the draft, once `tokigami-site-check` is green on `main` too: the app links to the
+    site, and step 12 cannot deploy a site that fails it. The release workflow does not check this. The README's install line now gives users this release. Run the install
     line once on a test machine to see the update arrive.
 11. **Merge `main` back into `next`**, in a PR, so `next` carries the version and the changelog
     heading.

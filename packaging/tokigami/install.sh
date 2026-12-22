@@ -82,7 +82,7 @@ missing_libs() {
     command -v ldd >/dev/null 2>&1 || return 0
     local b
     for b in "$(editor_in "$1")" "$(cli_in "$1")"; do
-        [ -n "$b" ] && { ldd "$b" 2>/dev/null || true; }
+        if [ -n "$b" ]; then ldd "$b" 2>/dev/null || true; fi
     done | awk '/not found/ {print $1}' | sort -u
 }
 tell_missing() {
@@ -163,7 +163,8 @@ name="tokigami-$version-linux-$arch"
 
 current=""
 [ -L "$LIB/current" ] && current=$(basename "$(readlink "$LIB/current")")
-if [ "$current" = "$version" ] && [ -n "$(editor_in "$LIB/releases/$version")" ]; then
+if [ "$current" = "$version" ] && [ -n "$(editor_in "$LIB/releases/$version")" ] \
+    && [ -n "$(cli_in "$LIB/releases/$version")" ]; then
     # nothing to download, but the command, icons and launcher entry are written again (step 5):
     # a rerun is how a lost or broken launcher entry is repaired
     say "Tokigami $version is installed and current: nothing to download, repairing the launcher entry"
@@ -171,7 +172,13 @@ if [ "$current" = "$version" ] && [ -n "$(editor_in "$LIB/releases/$version")" ]
     missing=$(missing_libs "$R")
     [ -z "$missing" ] || tell_missing "$missing"
 else
-if [ -n "$current" ]; then say "updating $current to $version"; else say "installing Tokigami $version"; fi
+if [ "$current" = "$version" ]; then
+    say "Tokigami $version is installed, but one of its programs is gone: downloading it again"
+elif [ -n "$current" ]; then
+    say "updating $current to $version"
+else
+    say "installing Tokigami $version"
+fi
 
 # 2 and 3. Download and check.
 tmp=$(mktemp -d)

@@ -10,7 +10,8 @@
 #   - the first "## vX.Y.Z" heading of CHANGELOG.md
 #   - VERSION in crates/time/src/hyprcut_app.rs (what `tokigami --version` prints)
 #   - pkgver in packaging/tokigami/aur/PKGBUILD ("-" in a pre-release becomes "_" there)
-#   - the tag, when one is given
+#   - the tag, when one is given. A release candidate is tagged on the commit that becomes the
+#     release (docs/releasing.md), so vX.Y.Z-SUFFIX is also right when Cargo.toml says X.Y.Z
 # Prints each value and exits 1 if any differs, 2 if one cannot be read.
 set -euo pipefail
 
@@ -58,7 +59,11 @@ row "CHANGELOG.md first ## vX.Y.Z heading" "$changelog"
 row "crates/time/src/hyprcut_app.rs VERSION" "$app"
 row "packaging/tokigami/aur/PKGBUILD pkgver" "$pkgver" "${cargo//-/_}"
 if [ -n "$tag" ]; then
-    row "tag $tag" "${tag#v}"
+    t=${tag#v}
+    want=$cargo
+    # A candidate of this version: the rest of the tree already carries the final number.
+    if [[ "$cargo" != *-* && "$t" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.-]+$ && "${t%%-*}" = "$cargo" ]]; then want=$t; fi
+    row "tag $tag" "$t" "$want"
 fi
 
 case $status in
